@@ -12,10 +12,11 @@ test('التكرار عند آخر الشهر والسنة الكبيسة', asyn
 test('الفلوس والأظرف والديون', async () => { await both(() => { const m = ymOf(noon()), M = [-1, 0, 1, 2].map(i => mStep(m, i)); return JSON.parse(JSON.stringify([M.map(x => mData(x)), M.map(x => envData(x)), hmSafe(), hmDue(), S.debts.map(x => [dRem(x), dDays(x)])])); }); });
 test('المذاكرة ورمضان والختمة', async () => { await both(() => JSON.parse(JSON.stringify([rvAll().map(o => [o.t.t, o.k]), stPick(), [-1, 0, 1].map(i => ramaInfo(i)), klCalc()], (k, v) => k === 'id' ? undefined : v))); });
 test('التقويم والتنبيهات والجرد', async () => { await both(() => JSON.parse(JSON.stringify([[...Array(75)].map((_, i) => evA(add(noon(), i - 15))), ntAll(), jD(), [...Array(30)].map((_, i) => dayPct(key(add(noon(), -i))))]))); });
+// الكروت اللي مش بتظهر في الصفحة المفتوحة v8 مابيرسمهاش، فمابتتقارنش غير في صفحاتها. إنها بتتحدّث أول ما صفحتها تتفتح: flows.mjs
 for (const th of ['night', 'day']) test('محتوى كل صفحة: ' + th, async () => {
   const pages = await a.ev(`S.theme='${th}';paint();return [...new Set([...Object.keys(PNAME),'me'])]`); await b.ev(`S.theme='${th}';paint()`); assert.equal(pages.length, 24);
   for (const v of pages) {
-    const g = `const I=new Map,wk=(o,p)=>{for(const k in o){const v=o[k];if(v&&typeof v==='object'){if(typeof v.id==='string')I.set(v.id,'@'+p+'/'+k);wk(v,p+'/'+k)}}};location.hash='${v}';await new Promise(r=>setTimeout(r,250));wk(S,'');return document.body.innerHTML.replace(/\\n(\\s*\\n)+/g,'\\n').replace(/<script>[\\s\\S]*?<\\/script>/g,'').replace(/blob:[^"')]+/g,'blob').replace(/[\\w-]{8,}/g,x=>I.get(x)||x)`; // رقم كل سجل بيتبدل بمكانه، لأن شكل الأرقام اتغير في v8
+    const g = `const I=new Map,wk=(o,p)=>{for(const k in o){const v=o[k];if(v&&typeof v==='object'){if(typeof v.id==='string')I.set(v.id,'@'+p+'/'+k);wk(v,p+'/'+k)}}};location.hash='${v}';await new Promise(r=>setTimeout(r,250));wk(S,'');const B=document.body.cloneNode(true);B.querySelectorAll('[data-in]').forEach(c=>{if(!c.dataset.in.split(' ').includes('${v}'))c.replaceWith('كارت صفحة تانية')});return B.innerHTML.replace(/\\n(\\s*\\n)+/g,'\\n').replace(/<script>[\\s\\S]*?<\\/script>/g,'').replace(/blob:[^"')]+/g,'blob').replace(/[\\w-]{8,}/g,x=>I.get(x)||x)`; // رقم كل سجل بيتبدل بمكانه، لأن شكل الأرقام اتغير في v8
     const [x, y] = await Promise.all([a.ev(g), b.ev(g)]); if (x !== y) { let i = 0; while (x[i] === y[i]) i++; assert.fail(`${v}: v7 «${x.slice(i - 60, i + 80)}» و v8 «${y.slice(i - 60, i + 80)}»`); }
   }
 });

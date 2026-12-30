@@ -1,7 +1,7 @@
 /* ═════════ v5: وضع رمضان ═════════
    أول رمضان محسوب من تقويم أم القرى، والمستخدم يقدر يزحزحه يوم حسب الرؤية */
 function ramaInfo(adj=S?.rama?.adj||0){const t=noon(),id=key(t)+adj,C=ramaInfo.c;if(C?.id===id)return C;
-  const F=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}),mo=d=>F.formatToParts(d).find(x=>x.type==='month').value;
+  const F=dtf('en-u-ca-islamic-umalqura',{month:'numeric'}),mo=d=>F.formatToParts(d).find(x=>x.type==='month').value;
   let s=-1;for(let i=-32;i<400;i++)if(mo(add(t,i))==='9'&&mo(add(t,i-1))!=='9'){let n=29;while(mo(add(t,i+n))==='9')n++;if(i+adj+n>0){s=i;var len=n;break}}
   return ramaInfo.c={id,start:add(t,s+adj),len,to:s+adj}}
 const ramaIn=()=>ramaInfo().to<=0, ramaMode=ramaIn;
@@ -37,7 +37,7 @@ function boom(msg,auto){toast(msg);sndBoom(auto);if(calm.matches||V!=='ramadan')
 $('#rBoom').onclick=$('#can').onclick=()=>boom(ramaIn()?'بوم! المغرب لسه في معاده':'بوم! المدفع جاهز لرمضان');
 $('#rScene').addEventListener('click',e=>{const f=e.target.closest('.rfl');if(f&&!ramaIn()&&f.classList.toggle('on'))sndBell()});
 
-function vRama(){const R=ramaInfo(),t=key(noon()),y=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{year:'numeric'}).format(add(R.start,3)).replace(/[^٠-٩]/g,'');
+function vRama(){const R=ramaInfo(),t=key(noon()),y=dtf('ar-EG-u-ca-islamic-umalqura',{year:'numeric'}).format(add(R.start,3)).replace(/[^٠-٩]/g,'');
   $('#rT').textContent=`رمضان ${y}`;const pre=!ramaIn(),d1=`أول يوم ${fmt(R.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}، حسب الحساب. الرؤية ممكن تفرق يوم.`;$('#rSub').textContent=pre?d1:`${ar(ramaDayOf(noon()))} رمضان`;$('#rScene').classList.toggle('lit',!pre);$('#rDt').textContent=d1;ramaTick();
   seg('#rAdj',[['-1','قبلها بيوم'],['0','زي الحساب'],['1','بعدها بيوم']],String(S.rama.adj));
   $('#invL').innerHTML=[...S.rama.inv].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{const n=ramaDayOf(dk(x.d));return`<li><span>${x.side==='me'?`عازم ${esc(x.who)}`:`معزوم عند ${esc(x.who)}`}<small>${[n?`${ar(n)} رمضان`:'',fmt(dk(x.d),{weekday:'long',day:'numeric',month:'long'}),x.n?`${ar(x.n)} أفراد`:'',esc(x.dish||'')].filter(Boolean).join('، ')}</small></span><button class="ed" data-ed="${x.id}" aria-label="عدّل عزومة ${esc(x.who)}">عدّل</button></li>`}).join('')||'<li class="empty">مفيش عزومات متسجلة. أول واحدة عند مين؟</li>'}

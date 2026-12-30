@@ -9,4 +9,4 @@ VIEWS.people=vPeople;$('#dA').onclick=()=>debtSheet();$('#qA').onclick=()=>noqSh
 $('#dL').onclick=e=>{const a=e.target.dataset.a,x=a&&S.debts.find(i=>i.id===e.target.closest('li').dataset.id);if(!x)return;if(a==='pay')paySheet(x);if(a==='msg')msgSheet(`فكّر ${x.who}`,debtMsg(x));if(a==='ed')debtSheet(x)};
 $('#qL').onclick=e=>{const w=e.target.dataset.who,r=e.target.closest('.nr');if(w)noqSheet(null,w);else if(r)noqSheet(S.noqta.find(x=>x.id===r.dataset.id))};
 function cPeople(){const L=duties().slice(0,3);$('#cpL').innerHTML=L.map(dutyRow).join('')||'<li class="empty">مفيش واجب قريب.</li>';const s=d=>S.debts.filter(x=>x.dir===d).reduce((a,x)=>a+dRem(x),0);$('#cpS').innerHTML=s('me')||s('on')?`<a href="#people">ليك عند الناس<b class="num">${EGP(s('me'))}</b></a><a class="on" href="#people">عليك للناس<b class="num">${EGP(s('on'))}</b></a>`:''}
-DRAW.push(cPeople);$('#cpL').onclick=dutyClick;
+DRAW.push(onV('today home',cPeople));$('#cpL').onclick=dutyClick;

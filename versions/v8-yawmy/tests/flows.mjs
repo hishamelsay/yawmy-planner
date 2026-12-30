@@ -21,6 +21,17 @@ t('مهمة متكررة: نسخة جديدة لما تخلص، وبتتشال �
   const n = await ev(`items(T).push({id:'rp',title:'جيم',scope:'me',rep:'week'});save();render();const a=find('جيم').length;$('#tasks .chk[data-id="rp"]').click();const b=find('جيم').map(o=>o.k).sort();$('#tasks .chk[data-id="rp"]').click();return [a,b,find('جيم').length]`);
   assert.deepEqual(n, [1, ['2026-12-30', '2027-01-06'], 1]);
 });
+t('كل صفحة بتفتح بآخر بيانات، حتى لو اتغيرت وإنت في صفحة تانية', async () => {
+  const bad = await ev(`const DF={metro,tasks,goal,wkChart,occ,habits,water,mood,batt,sleep,meds,money,gam,pot,bills,shop,cook,note,potUi,cMonth,cPages,cPeople,cStudy},IN=c=>c.dataset.in.split(' ').includes(V),
+    see=()=>[...document.querySelectorAll('[data-in]')].filter(IN).map(c=>[c.id||c.className,c.innerHTML+[...c.querySelectorAll('input,textarea')].map(i=>i.value)]),bad=[];
+  for(const v of ['today','health','home','notes']){await goto('week');S.items[T].push({id:'z'+v,title:'مهمة '+v,scope:'me'},{id:'y'+v,title:'محطة '+v,scope:'me',time:'18:00'});S.spend[T].push({id:'s'+v,c:'أكل',a:7});S.water[T]=(S.water[T]||0)+1;S.batt[T]=(S.batt[T]||50)-9;S.bills.push({id:'b'+v,n:'فاتورة '+v,a:9,d:28,paid:{}});S.shop.push({id:'h'+v,t:'طلب '+v});S.pot.has+=5;S.notes[key(add(noon(),-1))]='كلام '+v;S.pages.push({...S.pages[0],id:'p'+v,t:'ملاحظة '+v});S.debts.push({id:'d'+v,who:v,dir:'me',a:50,d:T,paid:[]});save();
+    await goto(v);await w(400);const a=see();for(const f of Object.values(DF))f();arrange();DRAW.forEach(f=>f());await w(100);const b=see();a.forEach(([n,h],i)=>{if(h!==b[i][1])bad.push(v+': '+n)})}return bad`);
+  assert.deepEqual(bad, []);
+});
+t('التواريخ والأرقام بنفس الشكل بعد تخزين أداة التنسيق', async () => {
+  assert.deepEqual(await ev(`const O=[{weekday:'long'},{day:'numeric',month:'long'},{weekday:'long',day:'numeric',month:'long'},{month:'long',year:'numeric'}],bad=[];for(const x of [0,-0,7,-3,1234567,0.5,'12',NaN,1e9,3.14159]){if(ar(x)!==Number(x).toLocaleString('ar-EG',{useGrouping:false}))bad.push('ar '+x);if(money3(x)!==Number(x).toLocaleString('ar-EG'))bad.push('money3 '+x)}
+    for(let i=-400;i<400;i+=13){const d=add(noon(),i);for(const o of O)if(fmt(d,o)!==new Intl.DateTimeFormat('ar-EG',o).format(d))bad.push(key(d));for(const c of ['coptic','islamic-umalqura'])if(cal(d,c)!==new Intl.DateTimeFormat('ar-EG-u-ca-'+c,{day:'numeric',month:'long'}).format(d))bad.push(c+key(d))}return bad`), []);
+});
 t('المهام المتأخرة بتتنقل للنهاردة', async () => {
   assert.equal(await ev(`return !$('#old').hidden&&find('تجديد رخصة العربية')[0].k<T`), true);
 });

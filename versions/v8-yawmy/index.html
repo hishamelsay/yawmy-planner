@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-YFcYWi2Yl77H10jJC4P99sBWr07zmsooByqRHpmwp2I='; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-UGG5x+YlCOigG6TLptnX+mbqz1mqaJipQE5cssXcHdM='; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1893,10 +1893,13 @@ function mvs(b,m,t){for(const g of ['items','spend','move']){const at=s=>{const 
     for(const[s,I]of[[b,B],[m,M],[t,T]]){const f=I.get(i);if(f===undefined||f===to)continue;const l=ls(s,f);ls(s,to).push(...l.splice(l.findIndex(x=>String(x.id)===i),1))}}}}
 const merge3=(b,m,t,u)=>{mvs(b,m,t);return mrg(b,m,t,u)};
 const $=s=>document.querySelector(s), esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ar=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false}), MQ=matchMedia('(prefers-reduced-motion:reduce)'), calm={get matches(){return MQ.matches||!!window.__still}};
+/* أداة التنسيق تجهيزها بطيء، فكل شكل بيتجهّز مرة واحدة. لو الجهاز غيّر المنطقة الزمنية بيتجهّزوا من الأول */
+const NFA=new Intl.NumberFormat('ar-EG',{useGrouping:false}), NFG=new Intl.NumberFormat('ar-EG'), DTF=new Map;let DTZ;
+const dtf=(l,o)=>{const z=new Date().getTimezoneOffset(),k=l+JSON.stringify(o);if(z!==DTZ){DTF.clear();DTZ=z}let f=DTF.get(k);if(!f)DTF.set(k,f=new Intl.DateTimeFormat(l,o));return f};
+const ar=n=>NFA.format(Number(n)), MQ=matchMedia('(prefers-reduced-motion:reduce)'), calm={get matches(){return MQ.matches||!!window.__still}};
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x}, noon=()=>{const d=new Date();d.setHours(12,0,0,0);return d};
-const fmt=(d,o)=>new Intl.DateTimeFormat('ar-EG',o).format(d), cal=(d,c)=>new Intl.DateTimeFormat('ar-EG-u-ca-'+c,{day:'numeric',month:'long'}).format(d);
+const fmt=(d,o)=>dtf('ar-EG',o).format(d), cal=(d,c)=>dtf('ar-EG-u-ca-'+c,{day:'numeric',month:'long'}).format(d);
 const mins=t=>{const[h,m]=t.split(':');return h*60+ +m};
 const clock=t=>{let[h,m]=t.split(':').map(Number);return `${ar(h%12||12)}:${m<10?ar(0):''}${ar(m)} ${h<12?'ص':'م'}`};
 const satOf=d=>add(d,-((d.getDay()+1)%7)), CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.500l4 4 8-9"/></svg>';
@@ -2009,19 +2012,19 @@ const save=()=>{jStamp(S);const cur=store.get('main');if(cur&&cur!==BASE&&pull(c
 function undo(now,was){const X=[];merge3(JSON.parse(now),S,JSON.parse(was),X);if(X.length)trIn(X);save()}
 if(BAD&&!noSv)try{store.set('main',snap())}catch{}
 own();BJ=snap();
-const money3=n=>S.prefs?.hm?'•••':Number(n).toLocaleString('ar-EG');
+const money3=n=>S.prefs?.hm?'•••':NFG.format(Number(n));
 const items=(k=key(day))=>S.items[k]??=[];
 const loc=id=>{for(const k in S.items){const x=S.items[k].find(i=>i.id===id);if(x)return{k,x}}};
 /* الإجازات والمواسم */
 const hc={};function holiday(d){const k=key(d);if(k in hc)return hc[k];const md=k.slice(5),F={'01-07':'عيد الميلاد المجيد','01-25':'٢٥ يناير','04-25':'عيد تحرير سيناء','05-01':'عيد العمال','06-30':'٣٠ يونيو','07-23':'ثورة يوليو','10-06':'نصر أكتوبر'};
-  const p=Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(d).map(x=>[x.type,x.value]));
+  const p=Object.fromEntries(dtf('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(d).map(x=>[x.type,x.value]));
   const H={'1/1':'راس السنة الهجرية','3/12':'المولد النبوي','9/1':'أول رمضان','10/1':'عيد الفطر','12/9':'وقفة عرفات','12/10':'عيد الأضحى'};
   const y=d.getFullYear(),A=y%4,B=y%7,C=y%19,e=(19*C+15)%30,g=(2*A+4*B-e+34)%7,mo=Math.floor((e+g+114)/31),da=(e+g+114)%31+1,sham=key(add(new Date(y,mo-1,da,12),14));
   return hc[k]=H[p.month+'/'+p.day]||(k===sham?'شم النسيم':F[md])||''}
 /* ── مواقيت القاهرة (طريقة الهيئة المصرية ١٩٫٥/١٧٫٥) ── */
 function prayers(d){const R=Math.PI/180,[lat,lng]=GOV[S.gov]||GOV['القاهرة'],s=x=>Math.sin(x*R),c=x=>Math.cos(x*R);
   const u=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),12);
-  const tz=(+new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',hour:'numeric',hourCycle:'h23'}).format(u))-12;
+  const tz=(+dtf('en-US',{timeZone:'Africa/Cairo',hour:'numeric',hourCycle:'h23'}).format(u))-12;
   const D=(u-Date.UTC(2000,0,1,12))/864e5,g=357.529+.98560028*D,q=280.459+.98564736*D,L=q+1.915*s(g)+.02*s(2*g),e=23.439-.00000036*D;
   let ra=Math.atan2(c(e)*s(L),c(L))/R/15;const dec=Math.asin(s(e)*s(L))/R;let eq=((q/15-ra)%24+24)%24;if(eq>12)eq-=24;
   const n=12+tz-lng/15-eq,T=a=>Math.acos((-s(a)-s(dec)*s(lat))/(c(dec)*c(lat)))/R/15,asr=-Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*R)))/R;
@@ -2104,18 +2107,20 @@ const all=()=>Object.entries(S.items).flatMap(([k,l])=>l.map(x=>({k,x}))).sort((
 const SUBS={today:[['today','النهاردة'],['tasks','المهام'],['calendar','التقويم'],['work','الشغل'],['timer','المؤقّت']],home:[['home','البيت']]}, ALLP=()=>Object.values(SUBS).flat().map(x=>x[0]);
 /* كل صفحة جديدة بتسجّل نفسها هنا: VIEWS للصفحات، وDRAW للكروت */
 const VIEWS={tasks:()=>vTasks(),calendar:()=>vCal(),work:()=>vWork(),timer:()=>vTimer()}, DRAW=[];
+/* كارت بيترسم في الصفحات اللي بيظهر فيها بس (نفس data-in بتاعه)، وأول ما تفتح صفحته بيترسم من جديد */
+const onV=(p,f)=>()=>{if(p.split(' ').includes(V))f()};
 function go(){const h=location.hash.slice(1).split('/')[0];V=[...ALLP(),...CARDS].includes(h)?h:'today';document.body.dataset.v=V;nav();
   $('#cards').hidden=!CARDS.includes(V);document.querySelectorAll('[data-in]').forEach(c=>c.hidden=!c.dataset.in.split(' ').includes(V));
   Object.keys(VIEWS).forEach(v=>$('#v-'+v).hidden=v!==V);render();scrollTo(0,0)}
 addEventListener('hashchange',go);
 
-function render(){const t=noon(),w=satOf(day);paint();
+function render(){const t=noon(),w=satOf(day),T=V==='today',TH=T||V==='home',TS=T||V==='health';items();S.spend[key(day)]??=[];paint();
   $('#year').textContent='نتيجة '+ar(day.getFullYear());leaf(top_,day);leaf($('#under'),add(day,1));calHint();$('#prev').textContent=isToday()?'امبارح':'اللي قبله';$('#subDate').textContent=fmt(t,{weekday:'long',day:'numeric',month:'long'});
   $('#week').innerHTML=[...Array(7)].map((_,i)=>{const d=add(w,i),k=key(d);return`<button class="press ${d.getDay()===5?'fri':''} ${k===key(t)?'today':''}" data-k="${i}" ${k===key(day)?'aria-current="date"':''}>${fmt(d,{weekday:'long'})}<b>${ar(d.getDate())}</b></button>`}).join('');
-  metro();tasks();habits();money();water();mood();batt();sleep();meds();gam();pot();goal();wkChart();bills();shop();cook();occ();note();tea();bell();me();dbar();arrange();DRAW.forEach(f=>f());VIEWS[V]?.()}
+  if(T){metro();tasks();goal();wkChart();occ()}if(TS){habits();water();mood();batt();sleep();meds()}if(TH){money();gam();pot();bills();shop();cook()}if(T||V==='notes')note();tea();bell();me();dbar();arrange();DRAW.forEach(f=>f());VIEWS[V]?.()}
 $('#wPrev').onclick=()=>setDay(add(day,-7));$('#wNext').onclick=()=>setDay(add(day,7));
 /* ── المتابعات ── */
-function note(){const k=key(day);if(document.activeElement!==$('#note'))$('#note').value=S.notes[k]||'';$('#h8').textContent='كشكول '+(isToday()?'النهاردة':fmt(day,{weekday:'long',day:'numeric',month:'long'}));noteSum();$('#arc').innerHTML=Object.keys(S.notes).filter(x=>x!==k&&S.notes[x].trim()).sort().reverse().map(x=>`<button data-k="${x}"><b>${fmt(dk(x),{weekday:'long',day:'numeric',month:'long'})}</b>${esc(S.notes[x].split('\n')[0])}</button>`).join('')||'<p class="empty">الصفحات اللي هتكتبها هتتجمع هنا.</p>'}
+function note(){const k=key(day);if(document.activeElement!==$('#note'))$('#note').value=S.notes[k]||'';$('#h8').textContent='كشكول '+(isToday()?'النهاردة':fmt(day,{weekday:'long',day:'numeric',month:'long'}));noteSum();if(V==='notes')$('#arc').innerHTML=Object.keys(S.notes).filter(x=>x!==k&&S.notes[x].trim()).sort().reverse().map(x=>`<button data-k="${x}"><b>${fmt(dk(x),{weekday:'long',day:'numeric',month:'long'})}</b>${esc(S.notes[x].split('\n')[0])}</button>`).join('')||'<p class="empty">الصفحات اللي هتكتبها هتتجمع هنا.</p>'}
 const noteSum=()=>{const n=$('#note').value.split('\n').filter(x=>x.trim()).length;$('#noteSum').textContent=n?n===1?'سطر واحد':n===2?'سطرين':`${ar(n)} ${n<=10?'سطور':'سطر'}`:''};
 $('#note').oninput=e=>{S.notes[key(day)]=e.target.value;save();noteSum()};$('#arc').onclick=e=>{const b=e.target.closest('button');if(b)setDay(dk(b.dataset.k)),scrollTo(0,0)};
 /* ── البيت ── */
@@ -2620,7 +2625,7 @@ const mBar=d=>{const T=Math.max(d.inc,d.out+d.due+Math.max(0,d.save),1),w=x=>Mat
 const mNow=d=>{if(!d.inc||d.left<0||!d.days)return mSay(d);const A=hmSafe();return A.left<0?`عدّيت مصروف النهاردة بـ ${EGP(-A.left)}`:`تقدر تصرف منهم النهاردة ${EGP(A.left)}`};
 const mSay=d=>!d.inc?'اكتب دخلك الأول عشان نحسب الباقي':d.left<0?'الشهر أطول من المرتب، امسك إيدك شوية':d.days?`يعني ${EGP(Math.floor(d.left/d.days))} في اليوم لحد آخر الشهر`:'ده اللي فضل من الشهر ده';
 function cMonth(){const d=mData(ymOf(noon()));$('#cmB').innerHTML=`<div class="mleft"><b class="big num ${d.left<0?'neg':''}">${money3(Math.abs(d.left))} <small>${d.left<0?'جنيه بالسالب':'جنيه فاضلين'}</small></b><p>${V==='home'?mNow(d):mSay(d)}</p></div>${mBar(d)}`;$('#cmT').textContent='دفتر '+fmt(noon(),{month:'long'})}
-DRAW.push(cMonth);
+DRAW.push(onV('today home',cMonth));
 function vMonth(){const d=mData(MM),p=mData(mStep(MM,-1)),now=ymOf(noon()),nm=fmt(dk(MM+'-01'),{month:'long',year:'numeric'}),L=d.R.filter(x=>mf==='all'||x.t===mf||mf==='out'&&x.t==='save');
   $('#mT').textContent='دفتر '+nm;$('#mNow').hidden=MM===now;
   $('#mTop').innerHTML=`<p>${d.left<0?'زايد عن دخلك':MM===now?'فاضل معاك لآخر الشهر':MM<now?'فضل من الشهر':'المتوقع يفضل'}</p><b class="huge num ${d.left<0?'neg':''}">${money3(Math.abs(d.left))} <small>جنيه</small></b><p class="ms">${MM===now?mNow(d):mSay(d)}</p>${mBar(d)}`;
@@ -2678,7 +2683,7 @@ const envBell=()=>S.env.length?envData(ymOf(noon())).E.filter(o=>o.l<0||(o.s&&o.
 /* ═════════ v5: وضع رمضان ═════════
    أول رمضان محسوب من تقويم أم القرى، والمستخدم يقدر يزحزحه يوم حسب الرؤية */
 function ramaInfo(adj=S?.rama?.adj||0){const t=noon(),id=key(t)+adj,C=ramaInfo.c;if(C?.id===id)return C;
-  const F=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}),mo=d=>F.formatToParts(d).find(x=>x.type==='month').value;
+  const F=dtf('en-u-ca-islamic-umalqura',{month:'numeric'}),mo=d=>F.formatToParts(d).find(x=>x.type==='month').value;
   let s=-1;for(let i=-32;i<400;i++)if(mo(add(t,i))==='9'&&mo(add(t,i-1))!=='9'){let n=29;while(mo(add(t,i+n))==='9')n++;if(i+adj+n>0){s=i;var len=n;break}}
   return ramaInfo.c={id,start:add(t,s+adj),len,to:s+adj}}
 const ramaIn=()=>ramaInfo().to<=0, ramaMode=ramaIn;
@@ -2714,7 +2719,7 @@ function boom(msg,auto){toast(msg);sndBoom(auto);if(calm.matches||V!=='ramadan')
 $('#rBoom').onclick=$('#can').onclick=()=>boom(ramaIn()?'بوم! المغرب لسه في معاده':'بوم! المدفع جاهز لرمضان');
 $('#rScene').addEventListener('click',e=>{const f=e.target.closest('.rfl');if(f&&!ramaIn()&&f.classList.toggle('on'))sndBell()});
 
-function vRama(){const R=ramaInfo(),t=key(noon()),y=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{year:'numeric'}).format(add(R.start,3)).replace(/[^٠-٩]/g,'');
+function vRama(){const R=ramaInfo(),t=key(noon()),y=dtf('ar-EG-u-ca-islamic-umalqura',{year:'numeric'}).format(add(R.start,3)).replace(/[^٠-٩]/g,'');
   $('#rT').textContent=`رمضان ${y}`;const pre=!ramaIn(),d1=`أول يوم ${fmt(R.start,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}، حسب الحساب. الرؤية ممكن تفرق يوم.`;$('#rSub').textContent=pre?d1:`${ar(ramaDayOf(noon()))} رمضان`;$('#rScene').classList.toggle('lit',!pre);$('#rDt').textContent=d1;ramaTick();
   seg('#rAdj',[['-1','قبلها بيوم'],['0','زي الحساب'],['1','بعدها بيوم']],String(S.rama.adj));
   $('#invL').innerHTML=[...S.rama.inv].sort((a,b)=>a.d.localeCompare(b.d)).map(x=>{const n=ramaDayOf(dk(x.d));return`<li><span>${x.side==='me'?`عازم ${esc(x.who)}`:`معزوم عند ${esc(x.who)}`}<small>${[n?`${ar(n)} رمضان`:'',fmt(dk(x.d),{weekday:'long',day:'numeric',month:'long'}),x.n?`${ar(x.n)} أفراد`:'',esc(x.dish||'')].filter(Boolean).join('، ')}</small></span><button class="ed" data-ed="${x.id}" aria-label="عدّل عزومة ${esc(x.who)}">عدّل</button></li>`}).join('')||'<li class="empty">مفيش عزومات متسجلة. أول واحدة عند مين؟</li>'}
@@ -3033,7 +3038,7 @@ function subjSheet(x){sheet({i:'i-book',h:x?'عدّل المادة':'مادة ج
   del:x?()=>{const s=snap();S.subj=S.subj.filter(i=>i!==x);put(s,'المادة اتمسحت')}:0,delTxt:'امسح المادة'})}
 function cStudy(){const w=wkKeys(),L=[...S.subj].sort((a,b)=>(a.exam||'9').localeCompare(b.exam||'9')).slice(0,3);
   $('#csL').innerHTML=L.map(x=>{const m=studyMin(x.id,w);return`<li><i class="swt" style="background:${SC5[x.c]}"></i><span>${esc(x.n)}<small>${exTxt(toExam(x))}، ${m?hrs(m)+' الأسبوع ده':'لسه مابدأتش'}</small></span><button class="btn quiet" data-id="${x.id}">ذاكر</button></li>`}).join('')||'<li class="empty">ضيف موادك وامتحاناتك، وذاكرها بكوباية الشاي.</li>'}
-DRAW.push(cStudy);$('#csL').onclick=e=>{const id=e.target.dataset.id;if(id)studyNow(id)};$('#csA').onclick=()=>subjSheet();
+DRAW.push(onV('today',cStudy));$('#csL').onclick=e=>{const id=e.target.dataset.id;if(id)studyNow(id)};$('#csA').onclick=()=>subjSheet();
 /* حكم الأسبوع. الصفحة نفسها في jard.js */
 const VER=[[.75,'أسبوع معلّم','الله ينوّر، كمّل بنفس النَفَس'],[.5,'أسبوع مظبوط','ماشي زي الفل، وفيه مكان لأحسن'],[.25,'أسبوع نص نص','شيل حاجتين من الأسبوع الجاي وهتلحق'],[-1,'أسبوع واقع','حصل خير، السبت بداية جديدة']];
 const verd=D=>VER.find(x=>D.score>=x[0]);
@@ -3238,7 +3243,7 @@ VIEWS.people=vPeople;$('#dA').onclick=()=>debtSheet();$('#qA').onclick=()=>noqSh
 $('#dL').onclick=e=>{const a=e.target.dataset.a,x=a&&S.debts.find(i=>i.id===e.target.closest('li').dataset.id);if(!x)return;if(a==='pay')paySheet(x);if(a==='msg')msgSheet(`فكّر ${x.who}`,debtMsg(x));if(a==='ed')debtSheet(x)};
 $('#qL').onclick=e=>{const w=e.target.dataset.who,r=e.target.closest('.nr');if(w)noqSheet(null,w);else if(r)noqSheet(S.noqta.find(x=>x.id===r.dataset.id))};
 function cPeople(){const L=duties().slice(0,3);$('#cpL').innerHTML=L.map(dutyRow).join('')||'<li class="empty">مفيش واجب قريب.</li>';const s=d=>S.debts.filter(x=>x.dir===d).reduce((a,x)=>a+dRem(x),0);$('#cpS').innerHTML=s('me')||s('on')?`<a href="#people">ليك عند الناس<b class="num">${EGP(s('me'))}</b></a><a class="on" href="#people">عليك للناس<b class="num">${EGP(s('on'))}</b></a>`:''}
-DRAW.push(cPeople);$('#cpL').onclick=dutyClick;
+DRAW.push(onV('today home',cPeople));$('#cpL').onclick=dutyClick;
 /* التنبيهات الجديدة في الجرس */
 function v5Bell(){return[...envBell(),...(modOff('work')?[]:S.jobs.filter(j=>!j.dn&&j.due&&jobD(j)<=2).map(j=>[`تسليم ${j.n}`,jobDue(j)])),...S.debts.filter(x=>dRem(x)&&x.due&&dDays(x)<=3).map(x=>[x.dir==='me'?`ليك عند ${x.who}`:`عليك لـ ${x.who}`,`${EGP(dRem(x))}، ${dTxt(dDays(x))}`]),...duties().filter(x=>dutyN(x).n<=1).map(x=>[`${KD[x.k][0]}: ${x.who}`,dutyTxt(x)]),...S.hand.filter(h=>!h.ok&&-rvLate(h.d)<=2).map(h=>[`تسليم ${h.n}`,rvLate(h.d)>0?`فات من ${nDay(rvLate(h.d))}`:when(h.d)]),...rvDue().slice(0,3).map(o=>[`راجع ${o.t.t}`,o.x.n]),...S.subj.filter(x=>x.exam&&toExam(x)>=0&&toExam(x)<=7).map(x=>[`امتحان ${x.n}`,exTxt(toExam(x))])]}
 document.querySelectorAll('[data-bug]').forEach(b=>b.onclick=()=>sheet({i:'i-bug',h:'بلّغ عن مشكلة',note:'لسه مفيش سيرفر يستقبل البلاغات، فهننسخ البلاغ بتفاصيله وتبعته بنفسك.',btn:'انسخ البلاغ',f:[{k:'x',l:'إيه اللي حصل؟',t:'area',p:'دوست على كذا، وكنت مستني كذا',req:'اكتب المشكلة'}],ok(v){copyT(`بلاغ من يومي v5\nالصفحة: ${V}\nالشاشة: ${innerWidth}×${innerHeight}\n\n${v.x}`,'البلاغ اتنسخ')}}));
@@ -3564,7 +3569,7 @@ function ksList(){const L=S.pages.filter(p=>(!ksK||ksKn(p).id===ksK)&&nz(p.t+' '
 function cPages(){if(ksK&&!S.kash.some(k=>k.id===ksK))ksK='';$('#npQ').hidden=S.pages.length<4&&!nq;$('#noteTask').hidden=!(S.notes[key(day)]||'').trim();
   $('#ksShelf').innerHTML=`<button class="ksb all" data-k="" aria-pressed="${!ksK}"><span><b>كل الورق</b><small>${ar(S.pages.length)}</small></span></button>${S.kash.map(k=>ksCov(k,S.pages.filter(p=>ksKn(p)===k).length,ksK===k.id)).join('')}<button class="ksb new" data-new="1">${PLUS}كشكول جديد</button>`;$('#ksKe').hidden=!ksK;
   ksList();const p=ksPg();if(!p)return ksId=ksL='',ksNone();if(ksE()?.dataset.id!==p.id)ksShow(p);else if(ksL!==ksSt(p))ksPaint(p);if(document.activeElement!==$('#ksT'))$('#ksT').value=p.t;ksDress(p)}
-DRAW.push(cPages);
+DRAW.push(onV('notes',cPages));
 function ksNone(){$('#ksS').innerHTML=`<div class="ks0"><svg viewBox="0 0 200 130" aria-hidden="true"><path d="M34 18h132q8 0 8 8v90H26V26q0-8 8-8z" fill="#0E5344"/><path d="M42 12h122v96H42z" fill="#FBF5E4"/><path d="M42 34h122M42 48h122M42 62h122M42 76h122M42 90h122" stroke="#A9C9DC" stroke-width="1.500"/><path d="M150 12v96" stroke="#C9323A" stroke-width="2"/><path d="M58 88q18-22 34-8t34-12" stroke="#1D5C94" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M120 70l34-46 9 7-34 46-12 5z" fill="#F5B01C"/><path d="M117 82l3-12 9 7z" fill="#2B1A12"/></svg><h3>${S.pages.length?'اختار ورقة، أو افتح واحدة جديدة':'الورقة بيضا، والحبر عليك'}</h3><p>اكتب، ارسم، حط صورة، أو سجّل صوتك لو مكسّل تكتب.</p><div class="ksq">${KST.map(([k,n])=>`<button class="btn ${k?'quiet':'go'}" data-t="${k}">${k?n:'ورقة فاضية'}</button>`).join('')}</div></div>`}
 function ksNew(tp='',t=''){const s=snap(),T=KST.find(x=>x[0]===tp)||KST[0],p={id:uid(),t:t||(tp?T[1]:''),x:'',h:T[2]||'<p><br></p>',pin:0,d:key(noon()),tm:hhmm(new Date()),k:ksK||S.kash[0].id,pp:tp==='sum'?'grid':'lined',tn:0};p.x=ksTxt(p.h);S.pages.push(p);nq=$('#npQ').value='';ksGo(p.id);put(s,'ورقة جديدة، سمّي الله وابدأ');$('#ksT').focus();$('#ksT').select()}
 /* فتح ورقة من أي مكان */
@@ -4705,7 +4710,7 @@ $('#hmX').onclick=e=>{const b=e.target.closest('[data-hm]');if(!b)return;const a
 const hmLate=e=>{if(V!=='home'||!e.target.closest('#cards')||e.target.closest('#hmX'))return;const f=()=>{if(V==='home'){hmX();cMonth();potUi()}};setTimeout(f);if(e.type==='submit')setTimeout(f,700)};
 ['click','submit','change'].forEach(t=>document.addEventListener(t,hmLate));
 const hmBell=()=>(S.fix||[]).filter(x=>fxD(x)<=2).map(x=>[x.n,fxD(x)<0?`متأخرة ${nDay(-fxD(x))}`:hmWh(fxD(x))]);
-DRAW.push(potUi,hmX);
+DRAW.push(onV('today home',potUi),hmX);
 /* ═════════ جرد الأسبوع ═════════
    الصفحة مابتخزنش أرقام: كل حاجة بتتقري من نفس بيانات باقي الصفحات، والتعديل هنا بيتعدّل هناك.
    #week الداشبورد، #week/spend تفاصيل قسم، #week/2026-01-01 تفاصيل يوم */
@@ -5352,11 +5357,11 @@ $('#sbZ').onclick=()=>{clearTimeout(sbT);S.rama.sb.n=0;save();vSb()};
 const zkS=()=>{const R=ramaInfo();return R.to>285?add(R.start,-354):R.start}, zkY=()=>zkS().getFullYear(), zkL=()=>{const a=key(add(zkS(),-60)),b=key(add(zkS(),80));return(S.rama.sad||[]).filter(x=>x.d>=a&&x.d<=b)};
 const zkAdd=(a,c)=>{const t=key(noon()),id=uid();(S.spend[t]??=[]).push({id,c,a});return{id,d:t,a}}, zkDel=x=>{if(S.spend[x.d])S.spend[x.d]=S.spend[x.d].filter(i=>i.id!==x.id)};
 /* حصاد رمضان: بيظهر آخر يومين في الشهر ولحد شهر بعد العيد، ولو فيه حاجة اتسجلت بس */
-function hsR(){const R=ramaInfo(),t=noon(),o=ramaDayOf(t);if(o)return o>=R.len-1?{start:R.start,len:R.len}:null;if(R.to<290)return null;const F=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}),a=S.rama.adj||0,is=i=>F.formatToParts(add(t,i-a)).find(x=>x.type==='month').value==='9';let i=0;while(i>-32&&!is(i))i--;if(!is(i))return null;let n=0;while(is(i-n))n++;return{start:add(t,i-n+1),len:n}}
+function hsR(){const R=ramaInfo(),t=noon(),o=ramaDayOf(t);if(o)return o>=R.len-1?{start:R.start,len:R.len}:null;if(R.to<290)return null;const F=dtf('en-u-ca-islamic-umalqura',{month:'numeric'}),a=S.rama.adj||0,is=i=>F.formatToParts(add(t,i-a)).find(x=>x.type==='month').value==='9';let i=0;while(i>-32&&!is(i))i--;if(!is(i))return null;let n=0;while(is(i-n))n++;return{start:add(t,i-n+1),len:n}}
 function hsD(){const R=hsR();if(!R)return null;const a=key(R.start),b=key(add(R.start,R.len)),D=[...Array(R.len)].map((_,i)=>key(add(R.start,i))),A=S.rama,c=klCalc(b),sum=(o,f)=>D.reduce((n,k)=>n+(o?.[k]?f(o[k]):0),0),r={R,F:D.map(k=>!!A.fast[k]),kh:c.n+ +(c.pos>=604)-klCalc(a).n,pg:D.reduce((n,k)=>n+klDay(k),0),sd:zkL().reduce((n,x)=>n+x.a,0)+(A.zf?.y===zkY()?A.zf.a:0),sb:sum(A.sb?.d,n=>n)};r.f=r.F.filter(Boolean).length;return r.f||r.pg||r.sd||r.sb?r:null}
 let hsN=0;
 function vHs(){const h=hsD(),E=$('#hsS');E.hidden=!h;if(!h)return;const T=[h.f&&[nDay(h.f),'صيام'],h.kh?[nKh(h.kh),nPg(h.pg)]:h.pg&&[nPg(h.pg),'قرآن'],h.sd&&[EGP(h.sd),'زكاة وصدقة'],h.sb&&[ar(h.sb),'تسبيحة']].filter(Boolean);
-  E.innerHTML=`<div><h2>حصاد رمضان ${new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-arab',{year:'numeric'}).formatToParts(add(h.R.start,10)).find(x=>x.type==='year').value}</h2><p>${ramaDayOf(noon())?'الشهر عدّى هوا، تقبّل الله':'كل سنة وإنت طيب، تقبّل الله'}</p></div><ul class="hsf" aria-label="صمت ${ar(h.f)} من ${ar(h.R.len)}">${h.F.map((f,i)=>`<li class="${f?'on':''}" style="--i:${i};--fc:${FCL[(i+1)%4]}"><svg aria-hidden="true"><use href="#fan1"/></svg></li>`).join('')}</ul><dl>${T.map(([n,l],i)=>`<div style="--i:${i}"><dd>${n}</dd><dt>${l}</dt></div>`).join('')}</dl>`;
+  E.innerHTML=`<div><h2>حصاد رمضان ${dtf('ar-EG-u-ca-islamic-umalqura-nu-arab',{year:'numeric'}).formatToParts(add(h.R.start,10)).find(x=>x.type==='year').value}</h2><p>${ramaDayOf(noon())?'الشهر عدّى هوا، تقبّل الله':'كل سنة وإنت طيب، تقبّل الله'}</p></div><ul class="hsf" aria-label="صمت ${ar(h.f)} من ${ar(h.R.len)}">${h.F.map((f,i)=>`<li class="${f?'on':''}" style="--i:${i};--fc:${FCL[(i+1)%4]}"><svg aria-hidden="true"><use href="#fan1"/></svg></li>`).join('')}</ul><dl>${T.map(([n,l],i)=>`<div style="--i:${i}"><dd>${n}</dd><dt>${l}</dt></div>`).join('')}</dl>`;
   E.classList.toggle('go',!hsN&&V==='ramadan');if(V==='ramadan')hsN=1}
 function vZk(){const R=S.rama,n=R.zp||1,a=R.za||0,f=R.zf?.y===zkY(),L=zkL(),T=L.reduce((s,x)=>s+x.a,0);
   $('#zkS').innerHTML=`<div class="head"><h2>زكاة وصدقة</h2></div><div class="zkf ${f?'ok':''}"><h3>زكاة الفطر</h3>${f?`<p><b>${EGP(R.zf.a)}</b> طلعت، تقبّل الله</p><button class="btn quiet" data-z="un">رجّعها</button>`:`<div class="zkr"><span>كام فرد؟</span><div><button class="btn quiet" data-z="-" aria-label="قلّل فرد" ${n<2?'disabled':''}>−</button><b>${ar(n)}</b><button class="btn quiet" data-z="+" aria-label="زوّد فرد">+</button></div></div><label class="zkr"><span>على الفرد كام؟</span><input id="zkA" type="number" inputmode="decimal" min="0" value="${a||''}" placeholder="حسب دار الإفتا"></label><button class="btn go wide" data-z="ok" ${a?'':'disabled'}>${a?`طلّعت ${EGP(n*a)}`:'طلّعتها'}</button>`}</div>

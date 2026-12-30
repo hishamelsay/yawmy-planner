@@ -16,4 +16,4 @@ function subjSheet(x){sheet({i:'i-book',h:x?'عدّل المادة':'مادة ج
   del:x?()=>{const s=snap();S.subj=S.subj.filter(i=>i!==x);put(s,'المادة اتمسحت')}:0,delTxt:'امسح المادة'})}
 function cStudy(){const w=wkKeys(),L=[...S.subj].sort((a,b)=>(a.exam||'9').localeCompare(b.exam||'9')).slice(0,3);
   $('#csL').innerHTML=L.map(x=>{const m=studyMin(x.id,w);return`<li><i class="swt" style="background:${SC5[x.c]}"></i><span>${esc(x.n)}<small>${exTxt(toExam(x))}، ${m?hrs(m)+' الأسبوع ده':'لسه مابدأتش'}</small></span><button class="btn quiet" data-id="${x.id}">ذاكر</button></li>`}).join('')||'<li class="empty">ضيف موادك وامتحاناتك، وذاكرها بكوباية الشاي.</li>'}
-DRAW.push(cStudy);$('#csL').onclick=e=>{const id=e.target.dataset.id;if(id)studyNow(id)};$('#csA').onclick=()=>subjSheet();
+DRAW.push(onV('today',cStudy));$('#csL').onclick=e=>{const id=e.target.dataset.id;if(id)studyNow(id)};$('#csA').onclick=()=>subjSheet();

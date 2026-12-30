@@ -16,7 +16,7 @@ const mBar=d=>{const T=Math.max(d.inc,d.out+d.due+Math.max(0,d.save),1),w=x=>Mat
 const mNow=d=>{if(!d.inc||d.left<0||!d.days)return mSay(d);const A=hmSafe();return A.left<0?`عدّيت مصروف النهاردة بـ ${EGP(-A.left)}`:`تقدر تصرف منهم النهاردة ${EGP(A.left)}`};
 const mSay=d=>!d.inc?'اكتب دخلك الأول عشان نحسب الباقي':d.left<0?'الشهر أطول من المرتب، امسك إيدك شوية':d.days?`يعني ${EGP(Math.floor(d.left/d.days))} في اليوم لحد آخر الشهر`:'ده اللي فضل من الشهر ده';
 function cMonth(){const d=mData(ymOf(noon()));$('#cmB').innerHTML=`<div class="mleft"><b class="big num ${d.left<0?'neg':''}">${money3(Math.abs(d.left))} <small>${d.left<0?'جنيه بالسالب':'جنيه فاضلين'}</small></b><p>${V==='home'?mNow(d):mSay(d)}</p></div>${mBar(d)}`;$('#cmT').textContent='دفتر '+fmt(noon(),{month:'long'})}
-DRAW.push(cMonth);
+DRAW.push(onV('today home',cMonth));
 function vMonth(){const d=mData(MM),p=mData(mStep(MM,-1)),now=ymOf(noon()),nm=fmt(dk(MM+'-01'),{month:'long',year:'numeric'}),L=d.R.filter(x=>mf==='all'||x.t===mf||mf==='out'&&x.t==='save');
   $('#mT').textContent='دفتر '+nm;$('#mNow').hidden=MM===now;
   $('#mTop').innerHTML=`<p>${d.left<0?'زايد عن دخلك':MM===now?'فاضل معاك لآخر الشهر':MM<now?'فضل من الشهر':'المتوقع يفضل'}</p><b class="huge num ${d.left<0?'neg':''}">${money3(Math.abs(d.left))} <small>جنيه</small></b><p class="ms">${MM===now?mNow(d):mSay(d)}</p>${mBar(d)}`;
