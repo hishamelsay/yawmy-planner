@@ -1,0 +1,61 @@
+<div class="page two" id="v-tasks" hidden>
+  <div class="t7n" id="tkNums" role="group" aria-label="اختار تشوف إيه"></div>
+  <section class="panel t7"><div class="head"><h2 id="tkTitle"></h2><p id="tkCount"></p><div class="seg" id="tkS" role="group" aria-label="المجال"></div><button class="btn go" id="tkNew"><svg aria-hidden="true"><use href="#i-plus"/></svg>ضيف مهمة</button></div><div class="t7p" id="tkP"><div class="bar"><i></i></div><p></p></div><div id="tkWk" hidden></div><div class="old" id="tkLate" hidden><span></span><button class="btn"></button></div><div class="old" id="tkFat" hidden><span></span><button class="btn">خفّف يومي</button></div><div id="tkList"></div></section>
+  <aside class="side"><div class="panel t7w" id="tkNow"></div><div class="panel" id="tkEdit"></div></aside>
+</div>
+
+<div class="page two" id="v-calendar" hidden>
+  <section><div class="tq-bar"><h2 id="cTitle"></h2><button class="btn quiet" id="cPrev" aria-label="اللي فات">›</button><button class="btn quiet" id="cNow">النهاردة</button><button class="btn quiet" id="cNext" aria-label="اللي جاي">‹</button><div class="seg" id="cMode"></div></div><ul id="cIns" aria-label="ملخص"></ul><div class="kfil" id="cFil" role="group" aria-label="اعرض إيه في التقويم"></div><div id="cGrid"></div></section>
+  <aside class="side"><div class="panel" id="cDay"></div></aside>
+</div>
+
+<div class="page" id="v-work" hidden>
+  <section id="wkDesk"></section>
+  <section class="panel" id="wkHow" hidden><h2>بتشتغل إزاي؟</h2><ol><li><b>افتح ملف للشغلانة</b>اسمها، ولمين، وتتسلّم إمتى، وبكام لو ليها فلوس.</li><li><b>اكتب خطواتها</b>كل خطوة في سطر، وهتتوزع على أيامك وتظهر في مهامك لوحدها.</li><li><b>سلّم واقبض</b>هتشوف كل يوم هتلحق ولا لأ، ولما تقبض الفلوس بتتسجل في دخلك.</li></ol></section>
+  <div id="wkHead"></div><div id="wkJobs"></div>
+  <section><div id="wkFile"></div><div id="wkLate" hidden></div><form class="addh panel" id="wkAdd"><label class="sr" for="wkN">ضيف خطوة أو مهمة شغل</label><input id="wkN" autocomplete="off"><button class="btn solid">ضيف</button></form><div class="kan" id="kan"></div></section>
+</div>
+
+<div class="page" id="v-board" hidden>
+  <div id="lwH"><div id="lwX" role="toolbar" aria-label="أدوات اللوحة"></div><div id="lwE"></div><div id="lwO" hidden></div></div>
+  <div id="lwW"><div id="lwG"><div id="lwF"><div id="lwB" role="group" aria-label="لوحة الأحلام"></div><div id="lw0" hidden><h3>علّق أحلامك هنا</h3><p>شقة، سفرية، شهادة، عربية. اللي قدام عينك كل يوم أقرب إنه يحصل. تقدر كمان تسحب صورك وترميها هنا.</p><button type="button" data-l="start:">حط لي بداية</button></div></div><div id="lwV"></div></div></div>
+  <dialog id="lwD" aria-labelledby="lwDh"></dialog>
+</div>
+
+<div class="page tm" id="v-timer" hidden>
+  <section class="focus big tms" id="tmS"><div class="tmh"><div class="seg" id="tmMode" role="group" aria-label="نوع المؤقّت"></div><button class="btn gh" id="tmZ" aria-pressed="false">ركّز بس</button></div>
+    <div id="tmH"></div>
+    <div class="clock num" role="timer"></div><p class="tme" id="tmEnd"></p>
+    <div class="tmq" id="tmAsk" hidden></div>
+    <div class="tmo" id="tmO"><div class="tmu"><label class="tmw" id="tmW">هتشتغل على إيه؟<select id="tmTask"></select></label><button class="btn gh ahm" aria-label="غيّر طلبك"></button></div><div class="tmp" id="pre" role="group" aria-label="المدة"></div><label class="tmw" id="tmC">كام دقيقة؟<input id="tmCN" inputmode="numeric"></label></div>
+    <div class="dbtn"><button class="btn" id="tmGo"></button><button class="btn gh" id="tmPl">زوّد ٥ دقايق</button><button class="btn gh" id="tmWa">شربت مية</button><button class="btn gh ahd" hidden>ارمي الزهر</button><button class="btn gh" id="tmSkip"></button><button class="btn gh" id="tmReset"></button></div>
+    <div class="tmr" id="tmRo"><div class="rounds" id="rounds"></div><p></p></div></section>
+  <div class="side">
+    <div class="panel" id="tmJ"><div id="tmJb"></div><form class="addh" id="tmD"><label class="sr" for="tmDi">حاجة جت في بالك</label><input id="tmDi" autocomplete="off" placeholder="حاجة جت في بالك؟ اكتبها وارجع"><button class="btn quiet">شيلها عني</button></form><p class="tmn">بتتحفظ في «بعدين» في المهام، وتفضل مركّز.</p></div>
+    <div class="panel"><div class="head"><h2>تركيز النهاردة</h2><p id="tmGn"></p></div><div class="bar" id="tmGb" style="--a:var(--mango)"><i></i></div><div class="seg tmgs" id="tmGs" role="group" aria-label="هدف اليوم"></div><p class="ahr"></p></div>
+    <div class="nota"><div class="blp" id="tmT"></div><button class="btn quiet" id="ntC">انسخ الحساب</button></div>
+    <div class="panel"><h2>صوت القعدة</h2><div class="mood" id="snd"></div><label class="fld">الراحة تبدأ لوحدها<input type="checkbox" id="tmAuto"></label><label class="fld">نبّهني لو أنا في صفحة تانية<input type="checkbox" id="tmNo"></label></div>
+    <div class="panel"><div class="head"><h2>تركيز الأسبوع</h2><p id="fcSum"></p></div><div class="s7c t7c" id="chart"></div><p class="tmn" id="tmIn"></p><h3 class="day">وقتك راح فين؟</h3><ul class="tml" id="tmL"></ul></div>
+  </div>
+</div>
+
+<div class="page two" id="v-month" hidden>
+  <section class="panel ledger"><div class="head calh"><h2 id="mT"></h2><button class="btn quiet" id="mPrev" aria-label="الشهر اللي فات">›</button><button class="btn quiet" id="mNow">الشهر ده</button><button class="btn quiet" id="mNext" aria-label="الشهر الجاي">‹</button></div><div id="mTop"></div>
+    <div class="fil"><div class="seg" id="mF"></div><button class="btn go" id="mSp">سجّل مصروف</button></div><ul id="mL"></ul></section>
+  <section class="panel envs"><div class="head"><h2>ظروف الشهر</h2><p id="enS"></p><button class="btn quiet" id="enM">انقل بينهم</button><button class="plus" id="enA"><svg aria-hidden="true"><use href="#i-plus"/></svg>ظرف</button></div><div class="enl" id="enL"></div><div class="eno" id="enO"><p>مصاريف واقفة برّه الظروف، دوس عليها تدخلها:</p><div class="chips" id="enOl"></div></div></section>
+  <aside class="side"><div class="panel fore" id="foP"><p class="fdc">هتكمّل الشهر ولا لأ؟</p><h2 id="foH"></h2><div class="fbar" id="foB"></div><div class="fk" id="foK"></div><p id="foT"></p></div><div class="panel" style="--a:var(--teal)"><div class="head"><h2>ثابت كل شهر</h2><button class="plus" id="fxA"><svg aria-hidden="true"><use href="#i-plus"/></svg>ضيف</button></div><ul class="lst" id="fxL"></ul></div><div class="panel" style="--a:var(--teal)"><div class="head"><h2>داخلك</h2><button class="plus" id="mInc"><svg aria-hidden="true"><use href="#i-plus"/></svg>دخل</button></div><ul class="lst" id="mI"></ul></div><div class="panel"><h2>راحوا فين؟</h2><ul class="cats" id="mC"></ul><p class="fdc" id="mV"></p></div></aside>
+</div>
+@@V5PAGES@@
+</main>
+
+<div class="dock" id="dock"><p class="hint" id="hint" aria-live="polite"></p><form class="quick" id="quick"><button type="button" class="icon" id="mic" aria-label="اتكلم" title="اتكلم"><svg><use href="#i-mic"/></svg></button><label class="sr" for="q">ضيف حاجة ليومك</label><input id="q" autocomplete="off" placeholder="قول عايز إيه"><kbd>Ctrl K</kbd><button class="fadb" id="fadB" type="button" title="دماغك مليانة؟ فضفض للقهوجي"><svg aria-hidden="true"><use href="#i-cup"/></svg>فضفض</button><button class="btn solid">ضيف</button></form></div>
+<footer><p>كل حاجة بتضيفها بتتحفظ لوحدها في المتصفح ده، على الجهاز ده بس.</p><div class="sv"><button id="bkOut">نزّل نسخة احتياطية</button><button id="bkIn">رجّع نسخة</button><button id="fresh">ابدأ على نضافة</button><button id="reset">رجّع البيانات التجريبية</button></div><input type="file" id="bkF" accept=".json,application/json" hidden></footer>
+
+<div popover id="pBell" class="pop blp"><div class="blh"><h2>التنبيهات</h2><button class="btn quiet" id="ntG" aria-expanded="false" aria-controls="ntS"><svg aria-hidden="true"><use href="#i-gear"/></svg>ظبّطها</button></div>
+  <div id="ntS" hidden><label class="fld"><span>نبّهني بصوت وإشعار<small id="ntT"></small></span><input type="checkbox" class="sw" id="ntP"></label>
+    <div class="blq"><label>قبل الميعاد<select id="ntL"></select></label><label>ملخص الصبح<select id="ntD"></select></label></div>
+    <p class="bla">بيسمع من</p><div class="blc" id="blSrc"></div><button class="btn quiet wide" id="ntX">جرّب تنبيه</button><button class="btn quiet wide" id="ntIcs" style="margin-top:8px">حط مواعيدي في تقويم الموبايل</button></div>
+  <div id="bellList"></div></div>
+<dialog id="find" aria-label="دوّر"><input id="fq" placeholder="دوّر في مهامك وملاحظاتك وصفحاتك" autocomplete="off" aria-label="دوّر"><ul id="fr"></ul></dialog>
+<dialog id="dlg" aria-labelledby="dh"><form method="dialog"><h2 id="dh">تقفيل اليوم</h2><p class="sum" id="dsum"></p><div id="dlist"></div><div class="dbtn"><button class="btn solid" value="ok">قفّل واقطع الورقة</button><button class="btn quiet" value="no">لسه شوية</button></div></form></dialog>
+<div class="toast" id="toast" role="status"><span></span><button>رجّعها</button></div>

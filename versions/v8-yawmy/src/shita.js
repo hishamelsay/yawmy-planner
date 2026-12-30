@@ -1,0 +1,29 @@
+/* ═════════ الشتا: تلج على الكروت، أو لمبات فرح فوق. كل واحد لوحده ═════════
+   التلج طبقة لوحدها فوق الصفحة: بتقيس مكان كل كارت وترسم حافته، والكروت نفسها ما بتتلمسش */
+const SHTA={off:['مقفول','الشمس طلعت، والتلج ساح'],snow:['تلج','تلج في القاهرة؟ البس تقيل'],lit:['أنوار بس','نوّرت الشارع']}, wnS=()=>SHTA[S.prefs.snow]?S.prefs.snow:'off';
+document.body.insertAdjacentHTML('beforeend','<div id="tlg" aria-hidden="true"></div><canvas id="tlf" aria-hidden="true"></canvas>');
+document.querySelector('.zina').insertAdjacentHTML('afterend',`<svg class="lmb" aria-hidden="true"><defs><pattern id="lmp" width="300" height="50" patternUnits="userSpaceOnUse" x="150"><path d="M0 3Q75 34 150 3T300 3" fill="none" stroke="#1E3A34" stroke-width="1.600"/><path d="M0 3Q75 34 150 3Q225 34 300 3" fill="none" stroke="#1E3A34" stroke-width="1.600"/>${[[20,10.200],[48,16.400],[75,18.500],[102,16.400],[130,10.200],[170,10.200],[198,16.400],[225,18.500],[252,16.400],[280,10.200]].map(([x,y],i)=>`<g class="lm${i%3}" style="--c:${['#FFD873','#FF7A6B','#5FE0C0','#7CC4FF','#FFB04A'][i%5]}"><circle cx="${x}" cy="${y+7}" r="11" fill="var(--c)" opacity=".22"/><path d="M${x-2} ${y}h4v3h-4z" fill="#1E3A34"/><path d="M${x} ${y+2.500}q4.500 4 3 8q-1 3-3 4.500q-2-1.500-3-4.500q-1.500-4 3-8z" fill="var(--c)"/></g>`).join('')}</pattern></defs><rect width="100%" height="50" fill="url(#lmp)"/></svg>`);
+/* حافة تلج واحدة: فوقها تِلال وتحتها نقط سايحة، وماشية مع دوران الكارت */
+function tlCap(w,r,n){let q=n*7919+Math.round(w);const rnd=()=>(q=(q*16807+11)%2147483647)/2147483647,ph=rnd()*9,b=Math.min(1,.62+w/1400),edge=x=>{const d=Math.min(x,w-x);return d<r?r-Math.sqrt(Math.max(0,r*r-(r-d)**2)):0},fade=x=>Math.min(1,Math.min(x,w-x)/(r+16))**.6,x0=r*.3,N=Math.max(10,Math.round(w/14)),T=[],B=[];
+  for(let i=0;i<=N;i++){const x=x0+(w-2*x0)*i/N,f=i&&i<N?fade(x):0;T.push([x,16+edge(x)-f*b*(7+3.500*Math.sin(x/47+ph)+2.500*Math.sin(x/19+ph*2))]);B.push([x,16+edge(x)+f*b*(3.500+2.200*Math.sin(x/31+ph)+(rnd()<.2?4+rnd()*5:rnd()*1.800))])}
+  const cv=P=>P.slice(1).map((p,i)=>{const a=P[i],m=(a[0]+p[0])/2;return`C${m.toFixed(1)} ${a[1].toFixed(1)} ${m.toFixed(1)} ${p[1].toFixed(1)} ${p[0].toFixed(1)} ${p[1].toFixed(1)}`}).join('');B.reverse();
+  return`M${T[0].map(v=>v.toFixed(1)).join(' ')}${cv(T)}L${B[0].map(v=>v.toFixed(1)).join(' ')}${cv(B)}Z`}
+function tlFind(){const O=[],walk=(el,d)=>{for(const c of el.children){if(/^(BUTTON|INPUT|SVG|DIALOG|UL|TABLE|A|CANVAS)$/i.test(c.tagName)||c.hidden)continue;const b=c.getBoundingClientRect();if(b.width<150||b.height<64)continue;const s=getComputedStyle(c),r=parseFloat(s.borderTopLeftRadius);if(c.id==='scene'){O.push([c,b,22]);continue}if(r>=12&&s.visibility==='visible'&&(s.backgroundColor!=='rgba(0, 0, 0, 0)'||s.backgroundImage!=='none'))O.push([c,b,r]);else if(d<6)walk(c,d+1)}};walk($('main'),0);const n=$('#nav');if(innerWidth>820)O.push([n,n.getBoundingClientRect(),20]);return O}
+let tlSig='',tlRaf=0,tlOut=0;const tlRO=new ResizeObserver(()=>tlAsk()),tlAsk=()=>{if(wnS()==='snow'&&!tlRaf)tlRaf=requestAnimationFrame(()=>{tlRaf=0;tlDraw()})};
+function tlDraw(){if(wnS()!=='snow')return;const T=$('#tlg'),o=T.getBoundingClientRect(),L=tlFind().map(([c,b,r])=>{tlRO.observe(c);return[Math.round(b.left-o.left),Math.round(b.top-o.top),Math.round(b.width),Math.min(r,b.height/2)]}),g=JSON.stringify(L);if(g===tlSig)return;tlSig=g;
+  T.innerHTML=L.map(([x,y,w,r],i)=>`<svg style="left:${x}px;top:${y-16}px" width="${w}" height="64" viewBox="0 0 ${w} 64"><path d="${tlCap(w,r,i+1)}"/></svg>`).join('')}
+/* التلج النازل */
+const tlF=[];let tlT=0,tlL=0;
+function tlFall(t){tlT=0;const c=$('#tlf');if(wnS()!=='snow'||document.hidden||calm.matches){c.getContext('2d').clearRect(0,0,c.width,c.height);return}
+  if(t-tlL>30){const dt=Math.min(60,t-tlL)/1000,k=Math.min(1.500,devicePixelRatio||1),W=innerWidth,H=innerHeight,x=c.getContext('2d');tlL=t;if(c.width!==Math.round(W*k)||c.height!==Math.round(H*k)){c.width=Math.round(W*k);c.height=Math.round(H*k)}
+    const N=Math.round(clamp(W*H/15000,24,90));while(tlF.length<N)tlF.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()**2*2.600,v:18+Math.random()*34,p:Math.random()*7,s:Math.random()<.09});tlF.length=N;
+    x.setTransform(k,0,0,k,0,0);x.clearRect(0,0,W,H);x.fillStyle=x.strokeStyle=S.theme==='night'?'#FFFFFF':'#8FB9D2';x.lineWidth=1;x.lineCap='round';
+    for(const f of tlF){f.y+=f.v*dt;f.x+=Math.sin(t/1600+f.p)*10*dt;if(f.y>H+10){f.y=-10;f.x=Math.random()*W}x.globalAlpha=.3+f.r/6;if(f.s){const a=t/3000+f.p;x.beginPath();for(let i=0;i<3;i++){const z=a+i*Math.PI/3,u=Math.cos(z)*6,v=Math.sin(z)*6;x.moveTo(f.x-u,f.y-v);x.lineTo(f.x+u,f.y+v)}x.stroke()}else{x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}}}
+  tlT=requestAnimationFrame(tlFall)}
+const tlGo=()=>{if(!tlT&&wnS()==='snow')tlT=requestAnimationFrame(tlFall)};
+function wnPaint(){const s=wnS(),B=document.body,was=B.dataset.wn;B.dataset.wn=s;document.querySelectorAll('.wnb').forEach(b=>{b.dataset.state=s;press(b,s!=='off');if(b.matches('.wnt'))b.lastElementChild.textContent=`الشتا: ${SHTA[s][0]}`;else{b.title=b.ariaLabel=`الشتا: ${SHTA[s][0]}`}b.querySelector('use').setAttribute('href',s==='lit'?'#i-bulb':'#i-snow')});
+  clearTimeout(tlOut);if(s==='snow'){if(was&&was!=='snow'){tlSig='';$('#tlg').className='new'}tlAsk();tlGo()}else if($('#tlg').innerHTML)tlOut=setTimeout(()=>{$('#tlg').innerHTML='';tlSig=''},600)}
+document.querySelectorAll('.wnb').forEach(b=>b.onclick=()=>{const K=['off','snow','lit'],n=K[(K.indexOf(wnS())+1)%3];S.prefs.snow=n;save();wnPaint();V==='me'&&pfDraw();toast(SHTA[n][1])});
+DRAW.push(wnPaint);addEventListener('resize',tlAsk);document.addEventListener('visibilitychange',tlGo);document.fonts?.ready.then(tlAsk);tlRO.observe($('main'));addEventListener('hashchange',()=>[60,400,900].forEach(n=>setTimeout(tlAsk,n)));
+/* أي كارت اتحرك من غير ما مقاسه يتغير */
+setInterval(()=>{if(!document.hidden)tlAsk()},1200);

@@ -1,0 +1,24 @@
+<svg class="pic" viewBox="0 0 820 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--s1)"/><stop offset="1" stop-color="var(--s2)"/></linearGradient>
+          <pattern id="win" width="16" height="20" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="7" height="9" fill="var(--lite)"/></pattern>
+          <pattern id="win2" width="32" height="40" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="7" height="9" fill="var(--lite)"/><rect x="20" y="25" width="7" height="9" fill="var(--lite)"/></pattern>
+          <pattern id="lat" width="8" height="10" patternUnits="userSpaceOnUse"><path d="M0 0l8 10M8 0L0 10" stroke="var(--far)" stroke-width="1.200"/></pattern></defs>
+        <rect width="820" height="440" fill="url(#sky)"/>
+        <g class="stars" fill="#FDFEFA"><circle cx="90" cy="60" r="1.800"/><circle cx="210" cy="110" r="1.300"/><circle cx="330" cy="46" r="1.800"/><circle cx="410" cy="130" r="1.300"/><circle cx="60" cy="170" r="1.300"/><circle cx="470" cy="70" r="1.500"/><circle cx="270" cy="170" r="1.200"/></g>
+        <circle id="orb" r="30" fill="var(--orb)"/>
+        <g fill="var(--far)"><path d="M0 330v-62h44v-20h40v30h34v-46h36v98zM250 330v-70h38v-26h44v52h30v-34h42v78zM700 330v-54h36v-30h48v22h36v62z"/>
+          <!-- قلعة ومآذن -->
+          <path d="M470 330v-52h28q2-32 38-46 1-9 4-14 3 5 4 14 36 14 38 46h28v52z"/><path d="M480 278q0-15 13-19 13 4 13 19zM574 278q0-15 13-19 13 4 13 19z"/>
+          <path d="M452 330V190h-3v-5h3v-30l5-30 5 30v30h3v5h-3v140zM622 330V190h-3v-5h3v-30l5-30 5 30v30h3v5h-3v140z"/></g>
+        <!-- برج القاهرة -->
+        <g><path d="M190 330l6-192h14l6 192z" fill="var(--near)"/><path d="M190 330l6-192h14l6 192z" fill="url(#lat)"/><path d="M190 138q-2-16-8-22h42q-6 6-8 22zM194 112h18v-10h-18zM201 102h4V62h-4z" fill="var(--near)"/></g>
+        <!-- عمارات البر -->
+        <g fill="var(--near)"><path d="M0 352v-66h58v66zM66 352v-92h52v92zM124 352v-52h46v52zM290 352v-60h54v60zM350 352v-94h46v94zM402 352v-46h40v46zM650 352v-74h50v74zM706 352v-104h50v104zM762 352v-62h58v62z"/><path d="M84 260v-12M78 246q6 6 12-2M722 248v-14M716 232q6 7 13-2M364 258v-10M358 246q6 6 12-2" fill="none" stroke="var(--near)" stroke-width="3"/></g>
+        <path d="M4 290h48v48H4zM70 264h44v72H70zM354 262h38v72h-38zM710 254h42v84h-42z" fill="url(#win)"/><path d="M128 306h38v34h-38zM294 298h46v40h-46zM654 284h42v54h-42zM766 296h48v44h-48z" fill="url(#win2)"/>
+        <!-- نخل -->
+        <g id="palm" transform="translate(262 352)" stroke="var(--near)" fill="none" stroke-linecap="round"><path d="M0 0Q3-34-1-66" stroke-width="5"/><path d="M-1-66Q-16-82-30-66M-1-66Q-20-68-26-50M-1-66Q14-84 29-68M-1-66Q18-70 25-52M-1-66Q-8-86-20-86M-1-66Q6-88 19-86" stroke-width="4"/></g>
+        <use href="#palm" transform="translate(208 6) scale(.9 .97)"/><use href="#palm" transform="translate(362 -20) scale(1.060)"/>
+        <rect y="350" width="820" height="90" fill="var(--water)"/><rect y="348" width="820" height="7" fill="var(--bank)"/>
+        <g class="rip" stroke="var(--rip)" stroke-width="3" stroke-linecap="round"><path d="M60 378h70M180 402h44M300 374h52M420 412h90M560 384h48M680 404h70M740 372h40M20 418h60M330 426h50"/></g>
+        <g id="boat"><g class="bob"><path d="M-46 0h92q-8 20-24 20h-42q-20 0-26-20z" fill="#7A3B1E"/><path d="M-46 0h92l-2 5h-88z" fill="#FDFEFA"/><path d="M6 0V-70" stroke="#4B2412" stroke-width="4"/><path d="M34-6Q30-70-26-132-44-60-40-8-2-14 34-6z" fill="#FDFEFA"/><path d="M34-6Q30-70-26-132" fill="none" stroke="#4B2412" stroke-width="3.500"/><path d="M-39-34Q-6-40 32-30L33.500-19Q-4-29-40-22z" fill="#C41F2B"/><circle cx="20" cy="-8" r="6" fill="#4B2412"/><path d="M12 1q8-9 16 0z" fill="#2F7FA8"/></g></g>
+      </svg>
