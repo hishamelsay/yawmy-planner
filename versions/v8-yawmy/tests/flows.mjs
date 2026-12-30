@@ -32,6 +32,26 @@ t('التواريخ والأرقام بنفس الشكل بعد تخزين أد�
   assert.deepEqual(await ev(`const O=[{weekday:'long'},{day:'numeric',month:'long'},{weekday:'long',day:'numeric',month:'long'},{month:'long',year:'numeric'}],bad=[];for(const x of [0,-0,7,-3,1234567,0.5,'12',NaN,1e9,3.14159]){if(ar(x)!==Number(x).toLocaleString('ar-EG',{useGrouping:false}))bad.push('ar '+x);if(money3(x)!==Number(x).toLocaleString('ar-EG'))bad.push('money3 '+x)}
     for(let i=-400;i<400;i+=13){const d=add(noon(),i);for(const o of O)if(fmt(d,o)!==new Intl.DateTimeFormat('ar-EG',o).format(d))bad.push(key(d));for(const c of ['coptic','islamic-umalqura'])if(cal(d,c)!==new Intl.DateTimeFormat('ar-EG-u-ca-'+c,{day:'numeric',month:'long'}).format(d))bad.push(c+key(d))}return bad`), []);
 });
+// مهام على ٤ شهور: خلصانة، و٣٥ فات معادها
+const OLD = `for(const[k,n]of[['2026-12-10',2],['2026-11-20',3],['2026-11-05',1],['2025-10-02',1]])for(let i=0;i<n;i++)items(k).push({id:k+i,title:'قديمة '+k+' '+i,scope:i%2?'work':'me',done:true,st:'done',dn:k});for(let i=0;i<35;i++)items(key(add(noon(),-40-i))).push({id:'lt'+i,title:'فايتة '+i,scope:'me'});S.later.push({id:'bb',title:'أصلّح العجلة',scope:'me'});save();`;
+t('«الكل»: فات معادها والنهاردة والجاي، وبعدهم شهور مقفولة بتترسم لما تتفتح', async () => {
+  const r = await ev(OLD + `await goto('tasks');$('#tkNums [data-v=all]').click();const L=$('#tkList'),H=()=>[...L.querySelectorAll(':scope>h3')].map(h=>h.textContent),a=H(),rows=()=>L.querySelectorAll('.it').length,n=rows(),inM=()=>L.querySelectorAll('.it[data-k^="2026-11"].fin1').length,c=inM();
+    L.querySelector('[data-mo="2026-11"]').click();const o=inM(),f=document.activeElement.dataset.mo;await goto('home');await goto('tasks');const back=inM();const m=L.querySelectorAll('.it.fin1[data-k^="2026-11"] .chk')[0];const id=m.closest('.it').dataset.id;m.click();await w(500);const un=[loc(id).x.done,inM()];
+    const lt=()=>[...L.children].findIndex(e=>e.matches('h3:not(.late)')),l1=lt();L.querySelector('[data-more]').click();return{a,c,o,f,back,un,l1,l2:lt(),more:!!L.querySelector('[data-more]')}`);
+  assert.equal(r.a[0], 'فات معادها'); assert.equal(r.a[1], 'النهاردة'); assert.deepEqual(r.a.slice(-3), ['ديسمبر ٢٠٢٦خلصت ٣ مهام', 'نوفمبر ٢٠٢٦خلصت ٤ مهام', 'أكتوبر ٢٠٢٥خلصت مهمة واحدة']);
+  assert.deepEqual([r.c, r.o, r.f, r.back], [0, 4, '2026-11', 4]); assert.deepEqual(r.un, [false, 3]); assert.equal(r.l1, 32); assert.equal(r.l2, 38); assert.equal(r.more, false);
+});
+t('البحث في المهام: كل المهام، والأحدث الأول، وبيرجّع القايمة زي ما كانت', async () => {
+  const r = await ev(OLD + `items(T).push({id:'nt',title:'مشوار',scope:'me',note:'رقم المكتب ٥٥٠'},{id:'sb',title:'أوضة',scope:'work',subs:[{t:'أدهن الحيطة',d:0}]});save();await goto('tasks');const before=$('#tkList').innerHTML,L=$('#tkList'),q=v=>{$('#tkQ').value=v;$('#tkQ').dispatchEvent(new Event('input'));return[...L.querySelectorAll('.it')].map(e=>e.dataset.id||e.dataset.lt)};
+    $('#tkQb').click();const foc=document.activeElement.id,a=q('قديمه'),b=q('550'),c=q('الحيطه'),d=q('اصلح'),e=q('فايتة').length;L.querySelector('[data-more]').click();const e2=L.querySelectorAll('.it').length,x=q('<b>مفيش'),em=L.textContent;q('قديمة 2026-11-05');L.querySelector('.chk').click();await w(500);const un=loc('2026-11-050').x.done,still=L.querySelectorAll('.it').length;L.querySelector('.chk').click();await w(500);
+    $('#tkQ').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',cancelable:true}));return{foc,a,b,c,d,e,e2,x,em,un,still,same:L.innerHTML===before,hid:$('#tkQB').hidden,seg:$('#tkS').hidden}`);
+  assert.equal(r.foc, 'tkQ'); assert.deepEqual(r.a.map(x => x.slice(0, 10)), ['2026-12-10', '2026-12-10', '2026-11-20', '2026-11-20', '2026-11-20', '2026-11-05', '2025-10-02']);
+  assert.deepEqual([r.b, r.c, r.d], [['nt'], ['sb'], ['bb']]); assert.deepEqual([r.e, r.e2, r.x], [30, 35, []]); assert.match(r.em, /مفيش مهمة/); assert.deepEqual([r.un, r.still, r.same, r.hid, r.seg], [false, 1, true, true, false]);
+});
+t('بحث الموقع بيفتح شهر المهمة القديمة وينزل عليها', async () => {
+  const go = s => ev(`$('#bSearch').click();$('#fq').value='${s}';$('#fq').dispatchEvent(new Event('input'));$('#fr button').click();await w(500);const e=$('#tkList .it.sel'),b=e?.getBoundingClientRect();return[V,e?.dataset.id,!!b&&b.top>=0&&b.bottom<=innerHeight]`);
+  await ev(OLD + `return 1`); assert.deepEqual(await go('قديمة 2025-10-02'), ['tasks', '2025-10-020', true]); assert.deepEqual(await go('فايتة 34'), ['tasks', 'lt34', true]);
+});
 t('المهام المتأخرة بتتنقل للنهاردة', async () => {
   assert.equal(await ev(`return !$('#old').hidden&&find('تجديد رخصة العربية')[0].k<T`), true);
 });

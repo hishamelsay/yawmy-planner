@@ -107,3 +107,8 @@ body.tmz :is(.hd,.sub,.zina,.dock,footer,.nav,.tabs,#v-timer .side){display:none
 .jd6{grid-template-columns:repeat(4,minmax(0,1fr))}.jmis h4{font-weight:800;font-size:.94rem;margin:14px 0 8px}.lst .jnt{white-space:pre-line;overflow-wrap:anywhere}
 @media(max-width:1080px){#jL>li,#jL>.g3{grid-column:span 6}}
 @media(max-width:820px){.jd6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* البحث في المهام، والشهور القديمة في «الكل» */
+#tkQb{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--sunk)}#tkQb svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}#tkQb[aria-expanded=true]{background:var(--ink);color:var(--surface)}#tkQB{order:5;flex:1 0 100%}#tkQB .fin{margin:0}#tkQB[hidden],.t7 #tkS[hidden]{display:none}
+.t7 #tkS[hidden]~#tkNew{margin-inline-start:auto}.t7mo{border-top:1px solid var(--line);margin:0}.t7mo button{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:0 8px;border-radius:14px;text-align:start}.t7mo b{font-weight:800}.t7mo span{margin-inline-start:auto;color:var(--muted);font-weight:600;font-size:.88rem}.t7mo svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--muted);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .18s var(--ease-out)}.t7mo [aria-expanded=true] svg{transform:rotate(180deg)}:is(.it,.wide)+.t7mo{margin-top:14px}.t7mo+.t7mo{margin-top:0}
+@media(max-width:620px){.t7 #tkS,.t7 #tkQB{order:3;flex:1 1 calc(100% - 70px);min-width:0}.t7 #tkS button{padding:0 6px}#tkQb{order:4;width:50px;height:50px}}
+@media(hover:hover) and (pointer:fine){.t7mo button:hover{background:var(--sunk)}}@media(prefers-reduced-motion:reduce){.t7mo svg{transition:none}}
