@@ -1,0 +1,40 @@
+# أسرار وبيانات دخول
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets.*
+*.sqlite
+*.db
+
+# النسخ الاحتياطية من بيانات المستخدم (زرار "نزّل نسخة احتياطية")
+yawmy-[0-9]*.json
+
+# إعدادات شخصية على الجهاز
+.claude/settings.local.json
+.vscode/
+.idea/
+
+# بايثون (build.py)
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Node، لو الباك اند احتاجه بعدين
+node_modules/
+dist/
+.next/
+
+# ملفات مؤقتة ونظام التشغيل
+*.log
+*.tmp
+*.bak
+~$*
+Thumbs.db
+desktop.ini
+.DS_Store

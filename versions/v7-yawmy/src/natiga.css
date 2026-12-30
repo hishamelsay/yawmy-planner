@@ -1,0 +1,40 @@
+/* ═════════ كارت النتيجة: برواز أخضر، خيامية، وخط رقعة ═════════ */
+.cal{--frame:#0E5344;--ruqaa:"Rakkas","Cairo",serif}
+.board{background:var(--frame);border:0;border-radius:18px;padding:0 16px 14px}
+.board header{height:74px;margin:0 -16px;border-radius:18px 18px 0 0}
+.board header span{background:var(--frame);color:#F4FBFA;font:400 1.7rem/1.3 var(--ruqaa);border-radius:8px;padding:9px 20px 3px}
+.leaf{background:#FDFEFA;color:#17233F;--paper-ink:#17233F;--paper-muted:#55616E;--paper-line:#D5DDD6;border-radius:0 0 7px 7px;box-shadow:none;padding:22px 20px 12px}
+#under{box-shadow:0 4px 0 -1px #C9D6CE,0 8px 0 -3px #A9BDB2}
+.leaf .dname{font:400 2.5rem/1.15 var(--ruqaa);margin-top:2px}
+.leaf .big{font:400 15rem/.7 var(--ruqaa);padding-bottom:52px}
+.leaf .big,[data-theme=night] .leaf .big{color:#0E5344}
+.leaf.fri .big,.leaf.fri .dname,[data-theme=night] .leaf.fri .big{color:#C41F2B}
+.leaf q{font-weight:700;font-size:.92rem;min-height:3em;padding-inline:26px}
+.calbtns{margin-top:18px}
+.calbtns .btn{background:rgb(255 255 255/.15);color:#F4FBFA}
+.calbtns .go{background:#F5B01C;color:#17233F}
+.calhint{color:#C5DCD5;font-size:.78rem;line-height:1.5;text-align:center;margin-top:10px}
+
+/* طرف الورقة المتني */
+.leaf.top::after{content:"";position:absolute;bottom:0;left:0;width:30px;height:30px;border-radius:0 9px 0 0;background:linear-gradient(225deg,#DDE6DE 0 46%,#B9C9BF 50%,#0E5344 51%);transform-origin:0 100%;transition:transform .25s var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.leaf.top:hover::after{transform:scale(1.45)}}
+.leaf.drag::after,.leaf.torn::after{opacity:0}
+
+/* القطة */
+.cat{position:absolute;top:-46px;left:14px;width:66px;height:62px;padding:0;border-radius:14px}
+.cat svg{width:100%;height:100%;display:block;overflow:visible}
+.cat .body{transition:transform .35s var(--ease-out)}
+@media(hover:hover) and (pointer:fine){.cat:hover .body{transform:translateY(-5px)}}
+.cat .lid{transform-box:fill-box;transform-origin:50% 0;animation:catlid 5.2s infinite}
+@keyframes catlid{0%,94%,100%{transform:scaleY(0)}96.5%{transform:scaleY(1)}}
+.cat .ear{transform-box:fill-box;transform-origin:50% 100%;animation:ear 6.4s ease-in-out infinite}
+@keyframes ear{0%,88%,96%,100%{transform:none}91%{transform:rotate(-14deg)}94%{transform:rotate(8deg)}}
+.cat .eyes{transform-box:fill-box;transform-origin:50% 50%}
+.paws{position:absolute;top:-6px;left:23px;width:48px;height:15px;z-index:3;pointer-events:none}
+
+/* ختم التقفيل */
+.seal{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.seal b{font:400 2.5rem/1 var(--ruqaa);color:#C41F2B;background:rgb(253 254 250/.9);border:5px solid #C41F2B;outline:2px solid #C41F2B;outline-offset:4px;border-radius:10px;padding:14px 22px 18px}
+
+@media(max-width:1080px){.leaf .big{font-size:13rem}}
+@media(max-width:820px){.leaf .big{font-size:15rem}.stack{min-height:410px}}

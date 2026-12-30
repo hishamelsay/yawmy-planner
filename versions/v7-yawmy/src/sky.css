@@ -1,0 +1,33 @@
+/* ═════════ الوايت مود: سما الصبح. بالنهار بس، والدارك زي ما هو ═════════ */
+[data-theme=day]{--wall:#D0E4F1;--surface:#EEF5FA;--sunk:#D4E4EF;--line:#B4CDDD;--bl:#C3D8E6;--ink:#12212E;--muted:#43576A;--teal:#0A7466;--red:#B0282F;--cg:linear-gradient(180deg,#F1F7FB,#E0EDF6);--lf:0 1px 2px rgb(24 62 96/.10),0 10px 24px -8px rgb(24 62 96/.26)}
+[data-theme=day] body{background:linear-gradient(#A9D3EC 0,#BDDCEE 420px,#D0E4F1 1000px) 0 0/100% 1000px no-repeat,#D0E4F1}
+[data-theme=day] :is(.hd,.sub){--muted:#3A4E5E}
+/* الكروت طالعة عن السما بضل خفيف */
+[data-theme=day] :is(.nav,.hd .icon,.wk>.week,.wk>.btn,#cards>.card,#cards>.kk,#v-notes .card,main .panel,#tkNums>button,#stQ>button,.kash,#glK>button,.jbar>.btn,.pfc,.pfk,.pft,.ksi,#lwX,#jL a,#cIns button,#occ>li){box-shadow:var(--lf);border-color:var(--bl)}
+[data-theme=day] .panel .panel{box-shadow:none}
+/* الكروت نفسها فيها تدرّج السما، من غير أبيض بيلمع */
+[data-theme=day] :is(.nav,.wk>.week,#cards>.kk,main .panel,#tkNums>button:not([aria-pressed=true],[aria-current]),#stQ>button,.kash,.pfc,.pfk,.pft,.ksi,#lwX,#jL a,#cIns button,#occ>li,#ppS li>button:not(.add)){background-image:var(--cg)}
+[data-theme=day] :is(#cards,#v-notes) .card:not(.arc,#cPages){background-image:radial-gradient(110% 80% at 0% 100%,color-mix(in srgb,var(--a,transparent) 11%,transparent),transparent 72%),var(--cg)}
+[data-theme=day] #cards .card.gam{background-image:radial-gradient(70% 90% at 100% 0%,color-mix(in srgb,var(--a,transparent) 14%,transparent),transparent 70%),var(--cg)}
+[data-theme=day] .panel .panel{background-image:none}
+/* الزراير اللي على الخلفية على طول فاتحة عشان تبان */
+[data-theme=day] :is(.tq-bar>.btn,.tq-bar>.seg,#cFil>[aria-pressed=true],#hzR>.chips>button,.lb-hd>.btn,.gl-f>.fin,#glM,.h8h>.btn,.ksq>.btn,#lwE){background:var(--surface);box-shadow:var(--lf)}
+[data-theme=day] #kan>div{background:rgb(238 245 250/.6);border-color:var(--bl)}
+/* المتحدد لونه واحد في كل الموقع */
+[data-theme=day] :is(.seg:not(.meal) [aria-pressed=true],.pre [aria-pressed=true],.subg [aria-current],.prj [aria-pressed=true],#glK [aria-pressed=true],.h8 .chips [aria-pressed=true]){background:var(--ac2,var(--shish));color:#fff;border-color:var(--ac2,var(--shish))}
+[data-theme=day] .sub .plus:not([data-state=snow],[data-state=lit]){--a:#A85510;background:color-mix(in srgb,#F5B01C 30%,var(--surface))}
+/* مربعات الفلوس، كل واحد من لون أيقونته */
+[data-theme=day] .hmks :is(button,a){background:color-mix(in srgb,var(--c) 15%,var(--surface))}
+[data-theme=day] .hmks :is(button,a):hover{background:color-mix(in srgb,var(--c) 23%,var(--surface))}
+/* الكلام اللي كان باهت */
+[data-theme=day] #lcL .now7 .dy{color:#9A4A0C}
+[data-theme=day] .dty>em.l{background:color-mix(in srgb,var(--red) 13%,var(--surface));color:#A3202A}
+[data-theme=day] .hot2{color:#A8431A!important}
+/* الموبايل: النسبة ماتركبش على الاسم */
+@media(max-width:820px){.say h2{font-size:1.4rem;line-height:1.5}.pct b{font-size:1.8rem}}
+@media(max-width:820px){.say:has(.lng){max-width:68%}}
+[data-theme=day] .chips [aria-pressed=true]{background:color-mix(in srgb,var(--a,var(--teal)) 86%,#000)}
+[data-theme=day] .notes button{background:color-mix(in srgb,var(--n) 88%,#000)}
+[data-theme=day] #cTasks .row:not(.sw) .fg{background:none}
+/* أيقونة زرار الشتا على الموبايل تبان في كل وضع */
+.sub .mwn[data-state=snow]{--a:#17506E}.sub .mwn[data-state=lit]{--a:#17233F}
