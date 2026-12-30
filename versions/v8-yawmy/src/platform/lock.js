@@ -5,8 +5,8 @@ document.body.insertAdjacentHTML('beforeend',`<dialog id="qfD" aria-labelledby="
   <div id="qfN"><div class="qfo" id="qfO" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="qfk" id="qfK">${[1,2,3,4,5,6,7,8,9].map(n=>`<button type="button" data-n="${n}">${ar(n)}</button>`).join('')}<span><button type="button" data-n="b" id="qfF" aria-label="افتح بالبصمة"><svg aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.500 5M8 17a9 9 0 0 0 .8-4v-2a3.200 3.200 0 0 1 6.400 0v2a14 14 0 0 1-1 6M5 14v-3a7 7 0 0 1 11.500-5.300M19 9.500V13a16 16 0 0 1-.6 4"/></svg></button></span><button type="button" data-n="0">${ar(0)}</button><button type="button" data-n="x" aria-label="امسح رقم"><svg aria-hidden="true"><path d="M21 5H9l-7 7 7 7h12ZM17 9l-6 6M11 9l6 6"/></svg></button></div></div>
   <form class="qfr" id="qfR" hidden><input id="qfC" inputmode="numeric" autocomplete="off" maxlength="9" aria-label="كود الطوارئ" placeholder="0000 0000"><button class="btn go">افتح</button></form>
   <button type="button" class="qfl" id="qfL"></button></div></dialog>`);
-const LKO=K+'.ok',LKX=K+'.lx',lkS=o=>localStorage.setItem(K+'.lk',JSON.stringify(o));
-function lkG(){try{const o=JSON.parse(localStorage.getItem(K+'.lk'));return o?.h&&o.s?o:null}catch{return null}}
+const lkS=o=>store.set('lock',JSON.stringify(o));
+function lkG(){try{const o=store.json('lock');return o?.h&&o.s?o:null}catch{return null}}
 const lkP=p=>{const o=lkG();if(o)lkS(Object.assign(o,p))}, lkLog=(o,k)=>o.l=[[Date.now(),k],...(o.l||[])].slice(0,20);
 const lk64=b=>btoa(String.fromCharCode(...new Uint8Array(b))), lk8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt()), lkD=s=>s.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/\D/g,'');
 async function lkH(p,s){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveBits']);return lk64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:lk8(s),iterations:150000},k,256))}
@@ -20,7 +20,7 @@ const lkWait=()=>{const o=lkG(),s=Math.ceil(((o?.u||0)-Date.now())/1000);return 
 function lkMiss(){const o=lkG();if(!o)return;o.f=(o.f||0)+1;if(o.f%5===0)o.u=Date.now()+30000*Math.min(20,o.f/5);lkLog(o,'no');lkS(o)}
 /* الرقم أو البصمة طلعوا صح */
 function lkYes(how){const m=Q.m,go=Q.go,o=lkG(),bad=o?.f||0;if(o){o.f=0;o.u=0;if(m==='in')lkLog(o,how);lkS(o)}Q=null;$('#qfD').close();if(m==='ask')return go();
-  sessionStorage.setItem(LKO,'1');lkAt=Date.now();document.documentElement.classList.remove('lkd');try{const r=localStorage.getItem(K);if(r&&r!==BASE)pull(r)}catch{}render();if(bad)toast(bad===1?'حد كتب رقم غلط قبل ما تدخل':`اتكتب رقم غلط ${ar(bad)} مرات قبل ما تدخل`)}
+  store.open.set();lkAt=Date.now();document.documentElement.classList.remove('lkd');try{catchUp()}catch{}render();if(bad)toast(bad===1?'حد كتب رقم غلط قبل ما تدخل':`اتكتب رقم غلط ${ar(bad)} مرات قبل ما تدخل`)}
 async function lkKey(n){if(!Q||Q.busy||Q.rec)return;if(n==='b')return lkBio();if(n==='x'){Q.v=Q.v.slice(0,-1);return lkDraw()}if(Q.v.length>3)return;const chk=Q.m==='in'||Q.m==='ask',w=chk&&lkWait();if(w)return lkNo(w);Q.v+=n;lkDraw();if(Q.v.length<4)return;
   Q.busy=1;await new Promise(r=>setTimeout(r,140));if(!Q)return;const v=Q.v,m=Q.m;
   try{if(m==='new'){Q.one=v;Q.v='';Q.m='again';lkDraw()}
@@ -29,13 +29,13 @@ async function lkKey(n){if(!Q||Q.busy||Q.rec)return;if(n==='b')return lkBio();if
   }finally{if(Q)Q.busy=0}}
 /* القفل ما بيشتغلش غير لما يقول إنه كتب كود الطوارئ عنده. من غير رقم: كود جديد بس */
 async function lkMake(v){const old=lkG(),s=v?lk64(crypto.getRandomValues(new Uint8Array(16))):old.s,c=[...crypto.getRandomValues(new Uint32Array(8))].map(n=>n%10).join(''),r=await lkH(c,s),h=v?await lkH(v,s):old.h;
-  sheet({i:'i-plock',h:'اكتب الكود ده عندك',note:'لو نسيت الرقم السري، ده الطريق الوحيد اللي يفتحلك.',btn:v&&!old?'كتبته، شغّل القفل':'كتبته',f:[{k:'c',l:'بعد ما تكتبه، اكتب آخر ٤ أرقام منه',max:4}],ok(x){if(lkD(x.c)!==c.slice(4))return'مش هما آخر ٤ أرقام، بص على الكود تاني';lkS({a:5,...(lkG()||{}),s,h,r,f:0});sessionStorage.setItem(LKO,'1');lkAt=Date.now();pfDraw();toast(!old?'القفل اشتغل':v?'الرقم اتغيّر':'الكود القديم مابقاش شغال')}});
+  sheet({i:'i-plock',h:'اكتب الكود ده عندك',note:'لو نسيت الرقم السري، ده الطريق الوحيد اللي يفتحلك.',btn:v&&!old?'كتبته، شغّل القفل':'كتبته',f:[{k:'c',l:'بعد ما تكتبه، اكتب آخر ٤ أرقام منه',max:4}],ok(x){if(lkD(x.c)!==c.slice(4))return'مش هما آخر ٤ أرقام، بص على الكود تاني';lkS({a:5,...(lkG()||{}),s,h,r,f:0});store.open.set();lkAt=Date.now();pfDraw();toast(!old?'القفل اشتغل':v?'الرقم اتغيّر':'الكود القديم مابقاش شغال')}});
   $('#shB').insertAdjacentHTML('afterbegin',`<div class="qfc"><b class="num">${c.slice(0,4)} ${c.slice(4)}</b><button type="button" class="btn quiet" id="qfCp">انسخه</button></div>`);$('#qfCp').onclick=()=>navigator.clipboard?.writeText(c).then(()=>$('#qfCp').textContent='اتنسخ',()=>{})}
 $('#qfK').onclick=e=>{const b=e.target.closest('button');if(b)lkKey(b.dataset.n)};
 $('#qfD').addEventListener('keydown',e=>{if(e.key==='Escape'&&Q?.m==='in')return e.preventDefault();if(Q?.rec||e.ctrlKey||e.metaKey)return;const d=lkD(e.key);if(e.key.length===1&&d){e.preventDefault();lkKey(d)}else if(e.key==='Backspace'){e.preventDefault();lkKey('x')}});
 $('#qfD').addEventListener('cancel',e=>{if(Q?.m==='in')e.preventDefault()});$('#qfD').addEventListener('close',()=>{if($('#qfD').open)return;if(Q?.m==='in')$('#qfD').showModal();else Q=null});
 $('#qfL').onclick=()=>{if(Q.m==='in'){Q.rec=!Q.rec;Q.v='';$('#qfC').value='';lkDraw();if(Q.rec)$('#qfC').focus()}else $('#qfD').close()};
-$('#qfR').onsubmit=async e=>{e.preventDefault();if(Q.busy)return;const w=lkWait();if(w)return lkDraw(w,1);const o=lkG(),c=lkD($('#qfC').value);Q.busy=1;const ok=!o||await lkH(c,o.s)===o.r;Q.busy=0;if(!ok){lkMiss();return lkDraw(lkWait()||'الكود ده مش مظبوط',1)}localStorage.removeItem(K+'.lk');lkYes('rec');toast('فتحنالك، والقفل اتشال. اعمل رقم جديد من حسابك')};
+$('#qfR').onsubmit=async e=>{e.preventDefault();if(Q.busy)return;const w=lkWait();if(w)return lkDraw(w,1);const o=lkG(),c=lkD($('#qfC').value);Q.busy=1;const ok=!o||await lkH(c,o.s)===o.r;Q.busy=0;if(!ok){lkMiss();return lkDraw(lkWait()||'الكود ده مش مظبوط',1)}store.drop('lock');lkYes('rec');toast('فتحنالك، والقفل اتشال. اعمل رقم جديد من حسابك')};
 
 /* بصمة الجهاز أو الوش: الجهاز نفسه اللي بيتأكد، ومفيش بصمة بتوصل ليومي */
 let lkBOk=false;window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable?.().then(v=>{lkBOk=v;if(V==='me')pfDraw()}).catch(()=>{});
@@ -47,13 +47,13 @@ const lkNew=()=>crypto.subtle?lkShow('new'):toast('القفل محتاج يوم�
 const lkWhen=t=>`${trD(t)}، ${new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}`;
 function lkUi(){const o=lkG(),t=(q,x)=>$(q).textContent=x;$('#pfLs').hidden=!!o;$('#pfLc').parentNode.hidden=!o;document.querySelectorAll('[data-lk]').forEach(x=>x.hidden=!o);
   t('#pfLt',o?'شغال على الجهاز ده':'٤ أرقام قبل ما يومي يفتح');$('#pfLb').checked=!!o?.b;$('#pfLb').closest('.pfl').hidden=!lkBOk&&!o?.b;t('#pfLbt',o?.b?'والرقم السري احتياطي':'');$('#pfLa').value=String(o?.a??5);$('#pfLg').checked=!!o?.g;const n=(o?.l||[]).find(x=>x[1]==='no');t('#pfLlt',n?`آخر رقم غلط ${lkWhen(n[0])}`:'مفيش محاولات غلط')}
-$('#pfLs').onclick=lkNew;$('#pfLc').onclick=()=>lkShow('ask',()=>lkShow('new'));$('#pfLx').onclick=()=>lkShow('ask',()=>{localStorage.removeItem(K+'.lk');pfDraw();toast('القفل اتشال')});$('#pfLr').onclick=()=>lkShow('ask',()=>lkMake());
+$('#pfLs').onclick=lkNew;$('#pfLc').onclick=()=>lkShow('ask',()=>lkShow('new'));$('#pfLx').onclick=()=>lkShow('ask',()=>{store.drop('lock');pfDraw();toast('القفل اتشال')});$('#pfLr').onclick=()=>lkShow('ask',()=>lkMake());
 $('#pfLb').onchange=e=>{if(!lkG())return lkNeed();const on=e.target.checked;pfDraw();lkShow('ask',on?lkBioOn:()=>{lkP({b:0});pfDraw();toast('البصمة اتقفلت')})};
 $('#pfLa').onchange=e=>{if(!lkG())return lkNeed();const v=+e.target.value;pfDraw();lkShow('ask',()=>{lkP({a:v});pfDraw();toast('اتظبط')})};
 $('#pfLg').onchange=e=>{if(!lkG())return lkNeed();const v=e.target.checked;if(v){lkP({g:1});return pfDraw()}pfDraw();lkShow('ask',()=>{lkP({g:0});pfDraw()})};
 $('#pfLl').onclick=()=>{sheet({i:'i-plock',h:'محاولات الدخول',btn:'تمام',f:[],ok(){}});const L=lkG()?.l||[];$('#shB').innerHTML=`<ul class="pflog">${L.map(([t,k])=>`<li class="${k==='no'?'no':''}">${{pin:'دخول بالرقم',bio:'دخول بالبصمة',no:'رقم غلط'}[k]||''}<small>${lkWhen(t)}</small></li>`).join('')||'<li>لسه مفيش</li>'}</ul>`};
-const lkNow=()=>{sessionStorage.removeItem(LKO);if(Q?.m!=='in')lkShow('in')};
-$('#pfLn').onclick=()=>{localStorage.setItem(LKX,Date.now());lkNow()};
+const lkNow=()=>{store.open.drop();if(Q?.m!=='in')lkShow('in')};
+$('#pfLn').onclick=()=>{store.set('locked',Date.now());lkNow()};
 /* الرقم قبل ما حاجة تتنسخ أو تتمسح */
 let lkPass=null;document.addEventListener('click',e=>{const b=e.target.closest?.('#bkOut,#bkIn,#fresh,#reset,#pfTx');if(!b||!lkG()?.g)return;if(lkPass===b){lkPass=null;return}e.preventDefault();e.stopImmediatePropagation();lkShow('ask',()=>{lkPass=b;b.click()})},true);
 
@@ -63,5 +63,5 @@ for(const k of['pointerdown','keydown','wheel','touchmove'])addEventListener(k,(
 setInterval(lkIdle,10000);
 const pvOn=v=>document.documentElement.classList.toggle('pvb',v&&!!S.prefs.pv);
 document.addEventListener('visibilitychange',()=>{pvOn(document.hidden);if(document.hidden){if(lkG()?.a===0)lkNow()}else lkIdle()});addEventListener('blur',()=>pvOn(true));addEventListener('focus',()=>pvOn(false));
-addEventListener('storage',e=>{if(e.key===LKX&&lkG())lkNow()});
-if(lkG()&&!sessionStorage.getItem(LKO))lkShow('in');else document.documentElement.classList.remove('lkd');
+store.watch('locked',()=>{if(lkG())lkNow()});
+if(lkG()&&!store.open.get())lkShow('in');else document.documentElement.classList.remove('lkd');

@@ -9,15 +9,15 @@ const t = (n, f, o) => test(n, async () => { await start(p, U); p.errors.length 
 
 t('بيانات تالفة: بترجع آخر نسخة سليمة والتالف محفوظ', async () => {
   await p.ev(MINE); await p.go(U); await p.ev(`localStorage.setItem(K,localStorage.getItem(K).slice(0,-20))`); await p.go(U, 1500);
-  assert.deepEqual(await p.ev(`return [${HAS},JSON.parse(localStorage.getItem(KB).split('\\n')[0]).k,$('#sh').open]`), [true, 'g', true]);
+  assert.deepEqual(await p.ev(`return [${HAS},JSON.parse(localStorage.getItem(K+'.bad').split('\\n')[0]).k,$('#sh').open]`), [true, 'g', true]);
 });
 t('بيانات تالفة من غير نسخة: التالف محفوظ بالحرف', async () => {
   await p.ev(`localStorage.clear();localStorage.setItem(K,'{"items":{"بياناتي')`); await p.go(U, 1500);
-  assert.equal(await p.ev(`return localStorage.getItem(KB).split('\\n').slice(1).join('\\n')`), '{"items":{"بياناتي');
+  assert.equal(await p.ev(`return localStorage.getItem(K+'.bad').split('\\n').slice(1).join('\\n')`), '{"items":{"بياناتي');
 });
 t('خانة ناقصة: الموقع بيفتح والباقي زي ما هو', async () => {
   for (const k of ['meds', 'habits', 'items', 'bills', 'rama', 'prefs', 'boards']) {
-    await p.ev(`localStorage.clear();S=mig(seed());S.prefs.done=1;S.name='سارة';save()`); await p.ev(`const o=JSON.parse(localStorage.getItem(K));delete o['${k}'];localStorage.setItem(K,JSON.stringify(o));localStorage.removeItem(KG)`);
+    await p.ev(`localStorage.clear();S=mig(seed());S.prefs.done=1;S.name='سارة';save()`); await p.ev(`const o=JSON.parse(localStorage.getItem(K));delete o['${k}'];localStorage.setItem(K,JSON.stringify(o));localStorage.removeItem(K+'.gd')`);
     await p.go(U, 400); assert.deepEqual(await p.ev(`return [S.name,$('main').innerText.length>500]`), ['سارة', true], k);
   }
 });
@@ -40,7 +40,7 @@ t('كود مدسوس في الصفحة المتصفح بيرفضه', async () =>
   assert.equal(await p.ev(`window.z=0;const d=document.createElement('div');d.innerHTML='<img src=q onerror="window.z=1">';document.body.append(d);await new Promise(r=>setTimeout(r,400));d.remove();return window.z`), 0);
 });
 t('المساحة خلصت: الحفظ بيقول، وبيرجع يشتغل', async () => {
-  const r = await p.ev(`let f=0;try{for(;;f++)localStorage.setItem('x'+f,'x'.repeat(20000))}catch{}try{for(let s=5000;s>1;s=s>>1)for(;;)localStorage.setItem('y'+f++,'x'.repeat(s))}catch{}localStorage.removeItem(KG);try{for(;;)localStorage.setItem('z'+f++,'x'.repeat(1000))}catch{}items(key(noon())).push({id:'big',title:'ب'.repeat(9000)});save();const no=/مش سامح/.test($('#toast').textContent),kept=!localStorage.getItem(K).includes('"big"');for(const k of Object.keys(localStorage))if(/^[xyz]\\d/.test(k))localStorage.removeItem(k);save();return [no,kept,localStorage.getItem(K).includes('"big"')]`);
+  const r = await p.ev(`let f=0;try{for(;;f++)localStorage.setItem('x'+f,'x'.repeat(20000))}catch{}try{for(let s=5000;s>1;s=s>>1)for(;;)localStorage.setItem('y'+f++,'x'.repeat(s))}catch{}localStorage.removeItem(K+'.gd');try{for(;;)localStorage.setItem('z'+f++,'x'.repeat(1000))}catch{}items(key(noon())).push({id:'big',title:'ب'.repeat(9000)});save();const no=/مش سامح/.test($('#toast').textContent),kept=!localStorage.getItem(K).includes('"big"');for(const k of Object.keys(localStorage))if(/^[xyz]\\d/.test(k))localStorage.removeItem(k);save();return [no,kept,localStorage.getItem(K).includes('"big"')]`);
   assert.deepEqual(r, [true, true, true]);
 });
 for (const v of ['v3', 'v4', 'v5', 'v6', 'v7']) t('النقل من ' + v, async () => {

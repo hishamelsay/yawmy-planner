@@ -6,4 +6,4 @@ function money(){const l=S.spend[key(day)]??=[],s=l.reduce((a,x)=>a+x.a,0),A=isT
 const latin=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 function spend(c,a,k=key(day)){(S.spend[k]??=[]).push({id:uid(),c,a});save();money()}
 $('.pay').onclick=e=>{const c=e.target.dataset.cat;if(!c)return;const a=num($('#amt').value);if(!(a>0)){$('#amt').focus();return toast('اكتب المبلغ الأول، وبعدها اختار اتصرف في إيه')}spend(c,a);$('#amt').value=''};
-$('#spent').onclick=e=>{const id=e.target.dataset.id;if(!id)return;const s=JSON.stringify(S),k=key(day);S.spend[k]=S.spend[k].filter(x=>x.id!==id);save();money();toast('اتمسح من المصروف',s)};
+$('#spent').onclick=e=>{const id=e.target.dataset.id;if(!id)return;const s=snap(),k=key(day);S.spend[k]=S.spend[k].filter(x=>x.id!==id);save();money();toast('اتمسح من المصروف',s)};

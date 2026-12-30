@@ -16,7 +16,7 @@ CSS = [
     "ui/phone.css", "ui/reduced-motion.css",
 ]
 JS = [
-    "data/sync.js", "ui/format.js", "data/state.js", "data/governorates.js", "data/seed.js", "data/migrate.js", "data/load.js", "data/save.js",
+    "data/sync.js", "ui/format.js", "data/state.js", "data/store.js", "data/governorates.js", "data/seed.js", "data/migrate.js", "data/load.js", "data/save.js",
     "data/records.js", "features/calendar/holidays.js", "features/calendar/prayers.js", "features/today/sayings.js", "features/today/leaf.js",
     "ui/drag.js", "features/today/leaf-tear.js", "features/today/sums.js", "features/health/habits-card.js", "features/money/spend-card.js",
     "features/today/close-day.js", "ui/toast.js", "ui/helpers.js", "app/router.js", "features/notes/day-note.js", "features/home/shop-card.js",
@@ -32,7 +32,7 @@ JS = [
     "features/study/courses-books.js", "features/study/week.js", "features/study/fadfada.js", "features/year/year.js", "features/food/week-menu.js",
     "features/people/messages.js", "features/people/debts.js", "features/people/noqta.js", "features/people/duties.js", "features/people/page.js",
     "features/bell/sources.js", "features/tasks/page.js", "features/tasks/new-task.js", "features/calendar/page.js", "features/work/work.js",
-    "features/study/plan.js", "features/notes/core.js", "features/notes/files.js", "features/notes/clean.js", "features/notes/shelf.js",
+    "features/study/plan.js", "features/notes/core.js", "data/media.js", "features/notes/clean.js", "features/notes/shelf.js",
     "features/notes/paper.js", "features/notes/draw.js", "features/notes/events.js", "features/board/core.js", "features/board/draw.js",
     "features/board/bars.js", "features/board/add.js", "features/board/pointer.js", "features/board/commands.js", "features/board/dialogs.js",
     "features/board/export.js", "features/library/books-data.js", "features/library/core.js", "features/library/cover.js", "features/library/drag.js",

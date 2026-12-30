@@ -5,4 +5,4 @@ function sums(){hero();const l=items(),a=l.filter(x=>x.time),b=l.filter(x=>!x.ti
   $('#metroSum').textContent=nx?`المحطة الجاية: ${nx.title}، ${clock(nx.time)}`:a.length?`${ar(d(a))} من ${ar(a.length)} خلصوا`:'';
   $('#taskSum').textContent=b.length?(d(b)===b.length?'خلّصت كله، الله ينوّر':`${ar(d(b))} من ${ar(b.length)} خلصوا`):''}
 
-function later(id){const s=JSON.stringify(S),l=items(),i=l.findIndex(x=>x.id===id);if(i<0)return;const[x]=l.splice(i,1);x.mv=(x.mv||0)+1;items(key(add(day,1))).push(x);save();render();toast('اتنقلت لليوم اللي بعده',s)}
+function later(id){const s=snap(),l=items(),i=l.findIndex(x=>x.id===id);if(i<0)return;const[x]=l.splice(i,1);x.mv=(x.mv||0)+1;items(key(add(day,1))).push(x);save();render();toast('اتنقلت لليوم اللي بعده',s)}

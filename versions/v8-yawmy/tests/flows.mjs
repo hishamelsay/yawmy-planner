@@ -52,8 +52,8 @@ t('الدوا بيتعلّم وبيتسجل ليومه', async () => {
 });
 t('المؤقّت بيكمّل بعد إعادة الفتح، والوقت بيتحسب مرة واحدة', async () => {
   await ev(`await goto('timer');start();await w(300);return 1`);
-  await p.go(U + '#timer'); assert.equal(await ev(`return !!T_run()`.replace('T_run()', `JSON.parse(localStorage.getItem(TK)).end`)), true);
-  const r = await ev(`const o=JSON.parse(localStorage.getItem(TK));o.end=Date.now()-1000;localStorage.setItem(TK,JSON.stringify(o));return S.focus[T]||0`);
+  await p.go(U + '#timer'); assert.equal(await ev(`return !!T_run()`.replace('T_run()', `JSON.parse(localStorage.getItem(K+'.t')).end`)), true);
+  const r = await ev(`const o=JSON.parse(localStorage.getItem(K+'.t'));o.end=Date.now()-1000;localStorage.setItem(K+'.t',JSON.stringify(o));return S.focus[T]||0`);
   await p.go(U + '#timer', 1500); const a = await ev(`return S.focus[T]||0`); await p.go(U + '#timer', 1200); const b = await ev(`return S.focus[T]||0`);
   assert.ok(a > r, `التركيز ماتحسبش: ${r} ثم ${a}`); assert.equal(b, a);
 });

@@ -27,7 +27,7 @@ function pfDraw(){const p=S.prefs;
   const st=$('#pfSt');if(document.activeElement!==st)st.innerHTML=ALLP().filter(x=>x!=='me'&&pageOn(x)).map(x=>`<option value="${x}" ${x===(p.start||'today')?'selected':''}>${PNAME[x]}</option>`).join('');
   s('#pfTn',T.length?`${ar(T.length)} في السلة، وبتتفضّى بعد ٣٠ يوم`:'السلة فاضية');$('#pfTx').hidden=!T.length;$('#pfT').hidden=!T.length;$('#pfT').innerHTML=T.map(x=>`<li><span>${esc(trN(x.x))}<small>${[TRN[x.p.at(-1)]||TRN[x.p[0]],trD(x.at)].filter(Boolean).join('، ')}</small></span><button class="btn quiet" data-id="${esc(String(x.x.id))}">رجّعها</button></li>`).join('');
   if(pfO==='data')pfSize()}
-async function pfSize(){let b=new Blob([snap()]).size;try{for(const x of await ksTx(0,s=>s.getAll()))b+=x.b?.size||0}catch{}const m=b/1048576;$('#pfZ').textContent=m<.1?'أقل من ١٠٠ كيلوبايت':m<1?`${ar(Math.round(b/1024))} كيلوبايت`:`${ar(Math.round(m*10)/10)} ميجابايت`}
+async function pfSize(){let b=new Blob([snap()]).size;try{b+=await ksSize()}catch{}const m=b/1048576;$('#pfZ').textContent=m<.1?'أقل من ١٠٠ كيلوبايت':m<1?`${ar(Math.round(b/1024))} كيلوبايت`:`${ar(Math.round(m*10)/10)} ميجابايت`}
 SUBS.me=[['me','حسابي']];VIEWS.me=pfDraw;PNAME.me='حسابي وإعداداتي';
 DRAW.push(()=>{$('#greet').classList.toggle('lng',$('#greet').textContent.length>18);krPic();document.querySelectorAll('.pfey').forEach(b=>{press(b,S.prefs.hm);b.title=b.ariaLabel=S.prefs.hm?'اظهر المبالغ':'اخفي المبالغ';b.querySelector('use').setAttribute('href',S.prefs.hm?'#i-peyx':'#i-peye')});const m=$('.icon.me');V==='me'?m.setAttribute('aria-current','page'):m.removeAttribute('aria-current')});
 

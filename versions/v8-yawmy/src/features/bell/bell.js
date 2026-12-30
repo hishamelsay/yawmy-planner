@@ -3,7 +3,7 @@
 const NTC=[['task','المواعيد والمهام','i-list'],['work','الشغل','i-bag'],['study','المذاكرة','i-book'],['med','الدوا والكشوفات','i-pill'],['self','المية والعادات','i-drop'],['money','الفلوس والفواتير','i-wallet'],['home','البيت','i-home'],['ppl','الناس والواجب','i-hand'],['occ','المناسبات','i-gift'],['pray','الصلاة','i-lamp'],['rama','رمضان','i-moon']], NTI=Object.fromEntries(NTC.map(c=>[c[0],c[2]]));
 const ntP=()=>S.prefs.nt??={off:['pray'],lead:10,day:9};
 /* اللي اتبعت واللي اتأجل: على الجهاز ده بس، وبيتمسح كل يوم */
-const NTK=K+'.n';let NTM={},ntSet=false,ntAllS=false;const ntLoad=()=>{const t=key(noon());try{NTM=JSON.parse(localStorage.getItem(NTK))||{}}catch{NTM={}}if(NTM.d!==t)NTM={d:t,sent:{},sn:{}}},ntSave=()=>{try{localStorage.setItem(NTK,JSON.stringify(NTM))}catch{}};
+let NTM={},ntSet=false,ntAllS=false;const ntLoad=()=>{const t=key(noon());try{NTM=store.json('bell')||{}}catch{NTM={}}if(NTM.d!==t)NTM={d:t,sent:{},sn:{}}},ntSave=()=>{try{store.set('bell',JSON.stringify(NTM))}catch{}};
 function ntAll(){const R=[],n=nowM(),N=noon(),t=key(N),tm=key(add(N,1)),mo=ymOf(N),on=k=>!modOff(k),un=(f,msg)=>()=>{const s=snap();f();put(s,msg)},lv=d=>d==null?'soon':d<0?'now':d===0?'day':'soon',
   P=(g,id,title,sub,l,o={})=>R.push({g,id:g+':'+id,t:title,s:sub,l,...o});
   /* مهام ومواعيد */

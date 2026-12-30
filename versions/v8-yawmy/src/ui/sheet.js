@@ -1,6 +1,6 @@
 /* ═════════ v4: كارت الإضافة والتعديل ═════════
    sheet({h,f:[{k,l,t,v,o,req,w}],ok(v)→نص خطأ أو undefined,more,del,note,btn}) */
-const PLUS='<svg aria-hidden="true"><use href="#i-plus"/></svg>', snap=()=>JSON.stringify(S);
+const PLUS='<svg aria-hidden="true"><use href="#i-plus"/></svg>';
 let SH=null;
 function sheet(o){SH=o;$('#shT').textContent=o.h;$('#shN').textContent=o.note||'';$('#shI').setAttribute('href','#'+(o.i||'i-plus'));$('#shE').textContent='';$('#shOk').textContent=o.btn||'احفظ';$('#shMore').hidden=!o.more;$('#shD').hidden=!o.del;$('#shD').textContent=o.delTxt||'امسحها';
   $('#shB').innerHTML=(o.f||[]).map(f=>{const w=f.w===0?'':'w',v=f.v??'';
