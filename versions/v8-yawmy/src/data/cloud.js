@@ -1,5 +1,5 @@
 /* ═════════ المزامنة مع السيرفر ═════════
-   نايمة لحد ما حد ينده cloudOn، وده هيحصل مع شاشة الدخول. من غير أكونت مابتشتغلش.
+   نايمة لحد ما حد ينده cloudOn (features/account). من غير أكونت مابتشتغلش.
    البيانات بتتقسم قطع (شهر، أو سجل، أو نوع كامل)، واللي اتغير بس هو اللي بيتبعت. الدمج كله هنا على الجهاز.
    sync المحفوظة: dev رقم الجهاز، epoch عمر السيرفر، ver آخر نسخة، C القطع زي ما السيرفر شايفها وهي الأصل في الدمج، pend دفعة لسه مانعرفش وصلت ولا لأ،
    new أكونت لسه ماخدش أول تنزيل، next حفظ وقف في نصه (بيكمل في load.js) */
@@ -39,7 +39,7 @@ function syTake(y,R,ver,mode){if(noSv)throw Error('space');catchUp();
 /* مزامنة كاملة: هات الجديد، ادمج، ابعت اللي ناقص. بترجّع 'ok' أو سبب الوقوف */
 async function syRun(call){const y=syLoad(),bad=new Set,odd=[];let hi=null,all=false;
   for(let n=0;n<40;n++){
-    if(!hi){hi=await call('hello',[y.dev,/Mobi|Android/i.test(navigator.userAgent)?'موبايل':'كمبيوتر']);if(!hi.ok)return hi.code;if(hi.deleteAt)return'deleting';if(!hi.agreed)return'terms';
+    if(!hi){hi=await call('hello',[y.dev,/Mobi|Android/i.test(navigator.userAgent)?'موبايل':'كمبيوتر']);if(!hi.ok)return hi.code;cloud.terms=hi.terms;if(hi.deleteAt)return'deleting';if(!hi.agreed)return'terms';
       if(y.epoch!==hi.epoch){all=!!y.epoch;y.epoch=hi.epoch;y.pend=null}}
     if(y.pend){const p=y.pend,r=await call('push',[y.dev,p.id,y.epoch,p.base,SYV,p.items]);
       if(r.ok){for(const x of p.items)if(x.d===null)delete y.C[`${x.k}/${x.p}`];else y.C[`${x.k}/${x.p}`]=x.d;y.ver=r.ver}
@@ -57,13 +57,13 @@ async function syRun(call){const y=syLoad(),bad=new Set,odd=[];let hi=null,all=f
     y.pend={id:crypto.randomUUID(),base:y.ver,items:I};try{syPut(y)}catch(e){y.pend=null;throw e}}
   return'busy'}
 /* st: off مقفولة، run شغالة، ok تمام، part في حاجة ماترفعتش، wait مفيش نت وهيجرّب تاني، غير كده سبب وقوفها */
-const cloud={call:null,st:'off',tm:0,fail:0,again:false};
+const cloud={call:null,st:'off',tm:0,fail:0,again:false,terms:0,on:null};
 const cloudNet=async(f,a)=>{const r=await fetch('/api/'+f,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(a),signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('net '+r.status);return r.json()};
 async function cloudGo(){if(!cloud.call||!ACC)return cloud.st;if(cloud.st==='run'){cloud.again=true;return'run'}clearTimeout(cloud.tm);const old=cloud.st;cloud.st='run';cloud.again=false;let st,later=0;
   /* تاب واحد بس اللي بيزامن. التاني بيسلّم اللي عنده عن طريق التخزين */
   try{st=await navigator.locks.request(KA+'.sync',{ifAvailable:true},l=>l?syRun(cloud.call):'tab');cloud.fail=0;if(st==='tab'||st==='busy'||cloud.again)later=3000}
   catch(e){st=['space','hash','data'].includes(e.message)?e.message:'wait';later=Math.min(3e5,5000*2**cloud.fail++)*(.75+Math.random()/2)}
-  cloud.st=st==='tab'?old:st;if(later)cloud.tm=setTimeout(cloudGo,later);return st}
+  cloud.st=st==='tab'?old:st;if(later)cloud.tm=setTimeout(cloudGo,later);cloud.on?.(cloud.st);return st}
 function cloudPing(){if(!cloud.call||cloud.st==='run')return void(cloud.again=true);if(cloud.fail)return;clearTimeout(cloud.tm);cloud.tm=setTimeout(cloudGo,2500)}
 function cloudOn(call=cloudNet){if(!ACC||!crypto.subtle||!navigator.locks)return false;const first=!cloud.call;cloud.call=call;
   if(first){addEventListener('online',()=>{cloud.fail=0;cloudGo()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){cloud.fail=0;cloudGo()}});setInterval(()=>{if(!document.hidden&&!cloud.fail)cloudGo()},60000)}

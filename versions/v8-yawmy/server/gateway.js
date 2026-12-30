@@ -89,7 +89,10 @@ export async function handle(req, env, net = fetch) {
   const who = u => ({ ok: true, user: { id: u.id, email: u.email, name: String(u.user_metadata?.name || '').slice(0, 60) } });
 
   try {
-    if (Object.hasOwn(RPC, fn)) return await rpc(fn, Object.fromEntries(RPC[fn].filter(k => body[k] !== undefined).map(k => [k, body[k]])));
+    if (Object.hasOwn(RPC, fn)) { // كود المزامنة بيبعت الخانات بالترتيب (قايمة)، والشاشات بأسمائها
+      const v = Array.isArray(body) ? Object.fromEntries(RPC[fn].map((k, i) => [k, body[i]])) : body;
+      return await rpc(fn, Object.fromEntries(RPC[fn].filter(k => v[k] !== undefined).map(k => [k, v[k]])));
+    }
     if (fn === 'signup') {
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       if (!name || [...name].length > 60) return no('name');

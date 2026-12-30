@@ -61,7 +61,8 @@ await t('أبواب البيانات: من غير دخول لأ، وبعد ال�
   const B = await account('data@example.com'), d = await ready(B), it = item('water', '2026-12', { '2026-12-30': 3 });
   const p = await B('push', { p_device: d.dev, p_push: id(), p_epoch: d.epoch, p_base: 0, p_schema: 8, p_items: [it] }); assert.deepEqual([p.ok, p.ver], [true, 1], sb.dbError);
   const r = await B('pull', { p_device: d.dev, p_epoch: d.epoch, p_since: 0 }); assert.equal(r.items[0].d, it.d);
-  assert.equal((await B('devices')).ok ?? true, true);
+  assert.equal((await B('devices')).items.length, 1); assert.equal((await B('hello', [d.dev, 'كمبيوتر'])).ver, 1); // بالترتيب زي كود المزامنة
+  assert.equal((await B('pull', [d.dev, d.epoch, 0, null])).items.length, 1);
   const C = await account('other@example.com'), e = await ready(C); assert.deepEqual((await C('pull', { p_device: e.dev, p_epoch: e.epoch, p_since: 0 })).items, []);
 });
 await t('مفتاح الدخول خلص: بيتجدد لوحده. ولو اتلغى، لازم يدخل تاني', async () => {

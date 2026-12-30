@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-KCkPD3mG2qe0bzRhjSVegS9ur49OixhS7HX0jrliS0I='; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-LKNuZxaKyDukfLu9RcQoyF+At+bUF08PuR9pwieI1uo='; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1929,9 +1929,9 @@ const K='yawmy.v8',K7='yawmy.v7'; let S, day=noon(), V='today';
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,'0')).join(''), dk=k=>new Date(k+'T12:00'), ymOf=d=>key(d).slice(0,7);
 /* ── باب التخزين ──
    الوحيد اللي بيكلّم تخزين المتصفح. أي كود محتاج يقرا أو يحفظ بيعدّي من هنا، والصور والتسجيلات من data/media.js.
-   main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور لسه بتتنسخ، bell التنبيهات، timer المؤقّت، sync آخر حاجة متفقين عليها مع السيرفر.
+   me اسم وإيميل الأكونت للعرض، main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور لسه بتتنسخ، bell التنبيهات، timer المؤقّت، sync آخر حاجة متفقين عليها مع السيرفر.
    لو التخزين مليان أو مقفول بيرمي غلطة، واللي بينده هو اللي بيقرر يعمل إيه */
-const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t',sync:'.sy'};
+const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t',sync:'.sy',me:'.me'};
 /* الأكونت المفتوح في التاب ده. فاضي: من غير أكونت، والأماكن زي ما كانت بالظبط. كل أكونت ليه أماكنه، فاتنين على نفس الجهاز بياناتهم ماتختلطش */
 const ACC=(()=>{try{const v=localStorage.getItem(K+'.who')||'';return /^[\w-]{1,64}$/.test(v)?v:''}catch{return''}})(), KA=ACC?K+'@'+ACC:K;
 const store={
@@ -1950,6 +1950,9 @@ const store={
 /* يفتح أكونت (أو '' من غير أكونت). التابات كلها بتفتح من الأول على بيانات الأكونت الجديد */
 function whoGo(id){if(id&&!/^[\w-]{1,64}$/.test(id))throw Error('رقم أكونت مش مظبوط');id?localStorage.setItem(K+'.who',id):localStorage.removeItem(K+'.who');location.reload()}
 addEventListener('storage',e=>{if((e.key===K+'.who'||e.key===null)&&(store.old(K+'.who')||'')!==ACC)location.reload()});
+/* اسم وإيميل أكونت للعرض، بيتكتبوا في أماكنه قبل ما نفتحه. ومعلومة إن صاحبه وافق وهو بيسجّل */
+const whoNote=(id,u)=>{try{localStorage.setItem(K+'@'+id+STK.me,JSON.stringify(u))}catch{}},
+  agreed={get:()=>sessionStorage.getItem(K+'.agree'),set:()=>sessionStorage.setItem(K+'.agree','1'),drop:()=>sessionStorage.removeItem(K+'.agree')};
 /* ياخد اللي اتكتب على الجهاز من غير أكونت لأكونت لسه فاضي. الأصل بيفضل مكانه، وبيتاخد لأكونت واحد بس. بيرجّع سبب الرفض، أو فاضي لو تمام */
 function whoTake(id){if(ACC||!/^[\w-]{1,64}$/.test(id||''))return'who';if(isDemo(S))return'demo';if(store.old(K+'.took'))return'took';const to=K+'@'+id;if(store.old(to)||store.old(to+STK.sync))return'busy';
   const put=[];try{save();for(const n of ['main','trash']){const v=store.get(n);if(v){put.push(to+STK[n]);localStorage.setItem(to+STK[n],v)}}localStorage.setItem(to+STK.media,'2');localStorage.setItem(K+'.took',id);return''}catch{put.forEach(k=>localStorage.removeItem(k));localStorage.removeItem(to+STK.media);return'space'}}
@@ -2490,12 +2493,12 @@ function sheet(o){SH=o;$('#shT').textContent=o.h;$('#shN').textContent=o.note||'
     if(f.t==='check')return`<label class="sf ck ${w}">${f.l}<input type="checkbox" class="sw" name="${f.k}" ${v?'checked':''}></label>`;
     if(f.t==='sel')return`<label class="sf ${w}">${f.l}<select class="fin" name="${f.k}">${f.html||f.o.map(([a,b])=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
     if(f.t==='area')return`<label class="sf ${w}">${f.l}<textarea name="${f.k}" placeholder="${f.p||''}">${esc(String(v))}</textarea></label>`;
-    return`<label class="sf ${w}">${f.l}<input name="${f.k}" ${f.t==='num'?'inputmode="numeric"':`type="${f.t||'text'}"`} maxlength="${f.max||80}" placeholder="${f.p||''}" value="${esc(f.t==='num'&&v!==''?ar(v):String(v))}"></label>${f.after||''}`}).join('');
+    return`<label class="sf ${w}">${f.l}<input name="${f.k}" ${f.t==='num'?'inputmode="numeric"':`type="${f.t||'text'}"`} maxlength="${f.max||80}" ${f.ac?`autocomplete="${f.ac}"`:''} placeholder="${f.p||''}" value="${esc(f.t==='num'&&v!==''?ar(v):String(v))}"></label>${f.after||''}`}).join('');
   o.on?.();if(!$('#sh').open)$('#sh').showModal();const i=$('#shB input:not([type=radio]),#shB textarea');if(i&&!o.del)i.focus()}
 $('#shX').onclick=()=>$('#sh').close();$('#sh').onclick=e=>{const t=e.target.closest('[data-t]');if(t)$('#shF').elements.time.value=t.dataset.t};
 $('#shF').onsubmit=e=>{e.preventDefault();const o=SH,F=e.target.elements,v={},more=e.submitter?.id==='shMore';
-  for(const f of o.f||[]){const x=F[f.k];v[f.k]=f.t==='check'?x.checked:f.t==='num'?num(x.value):String(x.value).trim();if(f.req&&!v[f.k]){$('#shE').textContent=f.req;return x.focus?.()}}
-  const er=o.ok(v);if(er){$('#shE').textContent=er;return}if(more)return sheet(o.more(v));$('#sh').close()};
+  for(const f of o.f||[]){const x=F[f.k];v[f.k]=f.t==='check'?x.checked:f.t==='num'?num(x.value):f.t==='password'?x.value:String(x.value).trim();if(f.req&&!v[f.k]){$('#shE').textContent=f.req;return x.focus?.()}}
+  const er=o.ok(v);if(er?.then){const b=$('#shOk');b.disabled=true;$('#shE').textContent='';return void er.then(x=>{b.disabled=false;if(SH!==o)return;if(x)$('#shE').textContent=x;else $('#sh').close()})}if(er){$('#shE').textContent=er;return}if(more)return sheet(o.more(v));$('#sh').close()};
 $('#shD').onclick=()=>{$('#sh').close();SH.del()};
 const put=(s,msg,d,keep)=>{save();render();toast(msg,s,d,keep)};
 /* ── محطة أو مهمة: نفس البيانات، والميعاد هو اللي بيفرّق ── */
@@ -5046,7 +5049,8 @@ $('#wzF').onsubmit=e=>{e.preventDefault();const er=wzRead();if(er)return $('#wzE
 $('#wzSkip').onclick=()=>$('#wz').close();
 $('#wz').onclose=()=>{if(!W.saved){paint();if(!S.prefs.done){S.prefs.done=1;save();toast('تلاقي الأسئلة دي في «تفضيلاتي» من حسابك')}}};
 document.querySelectorAll('[data-prefs]').forEach(b=>b.onclick=()=>{$('#lay').close();wzOpen(+b.dataset.prefs)});
-if(!S.prefs.done)setTimeout(()=>wzOpen(),600);
+/* صاحب الأكونت: نستنى بياناته تنزل الأول (features/account) */
+if(!S.prefs.done&&!ACC)setTimeout(()=>wzOpen(),600);
 /* ═════════ الشتا: تلج على الكروت، أو لمبات فرح فوق. كل واحد لوحده ═════════
    التلج طبقة لوحدها فوق الصفحة: بتقيس مكان كل كارت وترسم حافته، والكروت نفسها ما بتتلمسش */
 const SHTA={off:['مقفول','الشمس طلعت، والتلج ساح'],snow:['تلج','تلج في القاهرة؟ البس تقيل'],lit:['أنوار بس','نوّرت الشارع']}, wnS=()=>SHTA[S.prefs.snow]?S.prefs.snow:'off';
@@ -5198,7 +5202,7 @@ function trBack(id){const L=trL(),r=L.find(x=>String(x.x.id)===id);if(!r)return;
 $('#pfT').onclick=e=>{const b=e.target.closest('button');if(b)trBack(b.dataset.id)};
 $('#pfTx').onclick=()=>ask('تفضّي السلة؟','اللي فيها هيتمسح نهائي، ومش هيرجع.','فضّيها',()=>{store.drop('trash');pfDraw();toast('السلة فضيت')});
 /* ═════════ المزامنة مع السيرفر ═════════
-   نايمة لحد ما حد ينده cloudOn، وده هيحصل مع شاشة الدخول. من غير أكونت مابتشتغلش.
+   نايمة لحد ما حد ينده cloudOn (features/account). من غير أكونت مابتشتغلش.
    البيانات بتتقسم قطع (شهر، أو سجل، أو نوع كامل)، واللي اتغير بس هو اللي بيتبعت. الدمج كله هنا على الجهاز.
    sync المحفوظة: dev رقم الجهاز، epoch عمر السيرفر، ver آخر نسخة، C القطع زي ما السيرفر شايفها وهي الأصل في الدمج، pend دفعة لسه مانعرفش وصلت ولا لأ،
    new أكونت لسه ماخدش أول تنزيل، next حفظ وقف في نصه (بيكمل في load.js) */
@@ -5238,7 +5242,7 @@ function syTake(y,R,ver,mode){if(noSv)throw Error('space');catchUp();
 /* مزامنة كاملة: هات الجديد، ادمج، ابعت اللي ناقص. بترجّع 'ok' أو سبب الوقوف */
 async function syRun(call){const y=syLoad(),bad=new Set,odd=[];let hi=null,all=false;
   for(let n=0;n<40;n++){
-    if(!hi){hi=await call('hello',[y.dev,/Mobi|Android/i.test(navigator.userAgent)?'موبايل':'كمبيوتر']);if(!hi.ok)return hi.code;if(hi.deleteAt)return'deleting';if(!hi.agreed)return'terms';
+    if(!hi){hi=await call('hello',[y.dev,/Mobi|Android/i.test(navigator.userAgent)?'موبايل':'كمبيوتر']);if(!hi.ok)return hi.code;cloud.terms=hi.terms;if(hi.deleteAt)return'deleting';if(!hi.agreed)return'terms';
       if(y.epoch!==hi.epoch){all=!!y.epoch;y.epoch=hi.epoch;y.pend=null}}
     if(y.pend){const p=y.pend,r=await call('push',[y.dev,p.id,y.epoch,p.base,SYV,p.items]);
       if(r.ok){for(const x of p.items)if(x.d===null)delete y.C[`${x.k}/${x.p}`];else y.C[`${x.k}/${x.p}`]=x.d;y.ver=r.ver}
@@ -5256,17 +5260,86 @@ async function syRun(call){const y=syLoad(),bad=new Set,odd=[];let hi=null,all=f
     y.pend={id:crypto.randomUUID(),base:y.ver,items:I};try{syPut(y)}catch(e){y.pend=null;throw e}}
   return'busy'}
 /* st: off مقفولة، run شغالة، ok تمام، part في حاجة ماترفعتش، wait مفيش نت وهيجرّب تاني، غير كده سبب وقوفها */
-const cloud={call:null,st:'off',tm:0,fail:0,again:false};
+const cloud={call:null,st:'off',tm:0,fail:0,again:false,terms:0,on:null};
 const cloudNet=async(f,a)=>{const r=await fetch('/api/'+f,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(a),signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('net '+r.status);return r.json()};
 async function cloudGo(){if(!cloud.call||!ACC)return cloud.st;if(cloud.st==='run'){cloud.again=true;return'run'}clearTimeout(cloud.tm);const old=cloud.st;cloud.st='run';cloud.again=false;let st,later=0;
   /* تاب واحد بس اللي بيزامن. التاني بيسلّم اللي عنده عن طريق التخزين */
   try{st=await navigator.locks.request(KA+'.sync',{ifAvailable:true},l=>l?syRun(cloud.call):'tab');cloud.fail=0;if(st==='tab'||st==='busy'||cloud.again)later=3000}
   catch(e){st=['space','hash','data'].includes(e.message)?e.message:'wait';later=Math.min(3e5,5000*2**cloud.fail++)*(.75+Math.random()/2)}
-  cloud.st=st==='tab'?old:st;if(later)cloud.tm=setTimeout(cloudGo,later);return st}
+  cloud.st=st==='tab'?old:st;if(later)cloud.tm=setTimeout(cloudGo,later);cloud.on?.(cloud.st);return st}
 function cloudPing(){if(!cloud.call||cloud.st==='run')return void(cloud.again=true);if(cloud.fail)return;clearTimeout(cloud.tm);cloud.tm=setTimeout(cloudGo,2500)}
 function cloudOn(call=cloudNet){if(!ACC||!crypto.subtle||!navigator.locks)return false;const first=!cloud.call;cloud.call=call;
   if(first){addEventListener('online',()=>{cloud.fail=0;cloudGo()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){cloud.fail=0;cloudGo()}});setInterval(()=>{if(!document.hidden&&!cloud.fail)cloudGo()},60000)}
   cloudGo();return true}
+/* ═════════ الأكونت: إنشاء ودخول وإعدادات ═════════
+   بيظهر بس لو الموقع وراه بوابة (/api). من غيرها يومي زي ما هو بالظبط، ومفيش زرار ولا طلب بيتكرر */
+const AC_ERR={bad_login:'الإيميل أو الباسورد مش مظبوط',unconfirmed:'لسه ماأكدتش الإيميل، اكتب الكود اللي وصلك',short:`الباسورد لازم ${ar(15)} حرف على الأقل، جملة سهلة تفتكرها كويسة`,long:'الباسورد أطول من اللازم',common:'الباسورد ده سهل يتخمّن، جرّب جملة من دماغك',
+  same:'ده نفس الباسورد القديم',code:'الكود غلط أو خلص وقته',email:'الإيميل مش مكتوب صح',name:'اكتب اسمك',slow:'محاولات كتير، استنى شوية',closed:'التسجيل مقفول دلوقتي',captcha:'أكّد إنك مش روبوت',auth:'ادخل تاني',origin:'افتح يومي من عنوانه الأصلي',server:'مفيش اتصال دلوقتي، جرّب كمان شوية'};
+const AC_ST={off:'',run:'بيتزامن',ok:'كله متزامن',part:'في حاجة ماترفعتش',wait:'مفيش نت، هيتزامن لما يرجع',auth:'ادخل تاني عشان يتزامن',revoked:'الجهاز ده اتشال من الأكونت',demo:'اللي قدامك أمثلة، ومابتترفعش',terms:'محتاج موافقتك',deleting:'الحساب مستني يتمسح',old_app:'حدّث الصفحة',space:'المساحة على الجهاز مليانة',full:'المساحة على السيرفر خلصت',busy:'بيتزامن',devices:'وصلت لأقصى عدد أجهزة'};
+let acOn=!!ACC, acMe=null;
+try{acMe=ACC?store.json('me'):null}catch{}
+/* بيرجّع رد البوابة، أو {ok:false,code:'server'} لو مفيش اتصال */
+const acApi=async(fn,body={})=>{try{const r=await fetch('/api/'+fn,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)});return await r.json()}catch{return{ok:false,code:'server'}}};
+const acErr=r=>AC_ERR[r.code]||AC_ERR.server;
+const acSheet=o=>sheet({i:'i-user',...o});
+const acPass=(k,l,ac)=>({k,l,t:'password',max:72,ac,req:'اكتب الباسورد'});
+const acMail=v=>({k:'email',l:'الإيميل',t:'email',max:120,v,ac:'username',req:'اكتب الإيميل'});
+const acShow={k:'show',l:'اظهر الباسورد',t:'check'};
+const acEye=()=>{const F=$('#shF'),c=F.elements.show;if(c)c.onchange=()=>F.querySelectorAll('[autocomplete$="password"]').forEach(i=>i.type=c.checked?'text':'password')};
+
+function acSignup(v={}){acSheet({h:'اعمل حساب',btn:'اعمل الحساب',on:acEye,f:[{k:'name',l:'الاسم',v:v.name??S.name,max:60,ac:'name',req:'اكتب اسمك'},acMail(v.email),
+  {...acPass('password','الباسورد','new-password'),p:'جملة من ١٥ حرف أو أكتر'},acShow,{k:'terms',l:'موافق إن بياناتي تتحفظ على السيرفر',t:'check',req:'لازم توافق عشان تعمل حساب'},{k:'sense',l:'ومنها بيانات الصحة والفلوس',t:'check',req:'لازم توافق عشان تعمل حساب'}],
+  async ok(v){const r=await acApi('signup',{name:v.name,email:v.email,password:v.password});if(!r.ok)return acErr(r);agreed.set();acConfirm(v.email)}})}
+function acConfirm(email){acSheet({h:'اكتب الكود',note:`بعتنا كود على ${email}`,btn:'أكّد',f:[{k:'code',l:'الكود',max:12,ac:'one-time-code',req:'اكتب الكود'}],del:async()=>{const r=await acApi('resend',{email});toast(r.ok?'بعتنا كود جديد':acErr(r));acConfirm(email)},delTxt:'ابعت كود تاني',
+  async ok(v){const r=await acApi('confirm',{email,code:v.code});if(!r.ok)return acErr(r);acEnter(r.user)}})}
+function acLogin(email=acMe?.email||''){acSheet({h:'دخول',btn:'ادخل',on:acEye,f:[acMail(email),acPass('password','الباسورد','current-password'),acShow],del:()=>acForgot($('#shF').elements.email.value.trim()),delTxt:'نسيت الباسورد؟',
+  async ok(v){const r=await acApi('login',{email:v.email,password:v.password});if(r.code==='unconfirmed'){await acApi('resend',{email:v.email});return void acConfirm(v.email)}if(!r.ok)return acErr(r);acEnter(r.user)}})}
+function acForgot(email){acSheet({h:'نسيت الباسورد',btn:'ابعت الكود',f:[acMail(email)],async ok(v){const r=await acApi('forgot',{email:v.email});if(!r.ok)return acErr(r);acReset(v.email)}})}
+function acReset(email){acSheet({h:'باسورد جديد',note:`لو ليك حساب، وصلك كود على ${email}`,btn:'غيّره وادخل',on:acEye,f:[{k:'code',l:'الكود',max:12,ac:'one-time-code',req:'اكتب الكود'},{...acPass('password','الباسورد الجديد','new-password'),p:'جملة من ١٥ حرف أو أكتر'},acShow],
+  async ok(v){const r=await acApi('reset',{email,code:v.code,password:v.password});if(!r.ok)return acErr(r);acEnter(r.user)}})}
+
+/* دخل: نفتح أماكن الأكونت ده على الجهاز. ولو على الجهاز كلام من غير أكونت، نسأل ينقله */
+function acEnter(u){
+  if(ACC===u.id){whoNote(u.id,u);acMe=u;$('#sh').close();cloudOn();cloudGo();acDraw();return}
+  const go=()=>{whoNote(u.id,u);whoGo(u.id)};
+  if(!ACC&&!isDemo(S)&&!store.old(K+'.took')&&!store.old(K+'@'+u.id))return acSheet({h:'تنقل اللي على الجهاز لحسابك؟',note:'مهامك وملاحظاتك وفلوسك اللي هنا. الأصل بيفضل على الجهاز.',btn:'انقلهم',del:go,delTxt:'ابدأ حساب فاضي',ok(){const e=whoTake(u.id);if(e)return e==='space'?AC_ST.space:'ماعرفناش ننقلهم';go()}});
+  go()}
+
+/* خارج ولا داخل: الأكونت ده هو المفتوح، والبيانات بتفضل على الجهاز */
+function acOut(all){acSheet({h:all?'خروج من كل الأجهزة':'خروج',note:'بياناتك بتفضل محفوظة على الجهاز لحد ما تدخل تاني.',btn:'اخرج',f:[],async ok(){const r=await acApi(all?'logout_all':'logout');if(!r.ok&&r.code!=='auth')return acErr(r);whoGo('')}})}
+function acPassword(){acSheet({h:'غيّر الباسورد',btn:'غيّره',on:acEye,f:[acPass('password','الباسورد الحالي','current-password'),{...acPass('next','الجديد','new-password'),p:'جملة من ١٥ حرف أو أكتر'},acShow],
+  async ok(v){const r=await acApi('password',{password:v.password,next:v.next});if(!r.ok)return acErr(r);toast('الباسورد اتغير، والأجهزة التانية خرجت')}})}
+function acDelete(){acSheet({h:'امسح الحساب',note:`بيتمسح بعد ${ar(7)} أيام هو وكل اللي على السيرفر، وتقدر ترجع قبلها. نزّل نسخة احتياطية الأول.`,btn:'امسح حسابي',on:acEye,f:[acPass('password','الباسورد','current-password'),acShow],
+  async ok(v){const r=await acApi('ask_delete',{password:v.password});if(!r.ok)return acErr(r);toast('الحساب هيتمسح بعد ٧ أيام');cloudGo()}})}
+const acKeep=async()=>{const r=await acApi('cancel_delete');toast(r.ok?'رجّعنا الحساب':acErr(r));cloudGo()};
+async function acDevices(){const r=await acApi('devices');if(!r.ok)return toast(acErr(r));const mine=syLoad().dev,L=r.items.filter(x=>!x.revoked);
+  acSheet({h:'أجهزتي',btn:'تمام',f:L.length>1?[{k:'d',l:'شيل جهاز',t:'sel',v:'',o:[['','من غير'],...L.filter(x=>x.id!==mine).map(x=>[x.id,`${x.name}، آخر مرة ${new Date(x.seen).toLocaleDateString('ar-EG',{day:'numeric',month:'long'})}`])]}]:[],
+    note:L.length>1?'':'مفيش أجهزة تانية.',async ok(v){if(!v.d)return;const x=await acApi('revoke_device',{p_device:v.d});if(!x.ok)return acErr(x);toast('الجهاز اتشال')}})}
+/* الموافقة: لو ماتسجلتش (دخول من غير ما يعدّي على التسجيل) بنسأل */
+async function acAgree(){for(const k of ['terms','sensitive']){const r=await acApi('agree',{p_kind:k,p_ver:cloud.terms});if(!r.ok)return acErr(r)}agreed.drop();cloudGo()}
+let acAsked=false, acWz=false;
+function acStatus(st){if(st==='terms'){if(agreed.get())acAgree();else if(!acAsked){acAsked=true;acSheet({h:'موافقتك',btn:'أوافق',f:[{k:'a',l:'موافق إن بياناتي، ومنها الصحة والفلوس، تتحفظ على السيرفر',t:'check',req:'من غير الموافقة مفيش مزامنة'}],ok(){acAgree()}})}}
+  /* أكونت جديد وفاضي: أسئلة أول مرة بعد أول مزامنة، مش وبياناته لسه بتنزل */
+  if(st==='ok'&&!S.name&&acMe?.name){S.name=acMe.name.slice(0,24);save();render()}
+  if(st==='ok'&&!S.prefs.done&&!acWz&&!document.querySelector('dialog[open]')){acWz=true;wzOpen()}
+  acDraw()}
+
+/* قسم في الإعدادات. بيتضاف من هنا، عشان من غير بوابة الصفحة ماتتغيرش */
+function acBuild(){if($('#pf-acc'))return;const G=$('#pfG');
+  G.insertAdjacentHTML('afterbegin',`<button class="pfr" data-g="acc" aria-controls="pf-acc" style="--c:var(--teal)"><span><svg aria-hidden="true"><use href="#i-user"/></svg></span><span><b>حسابي</b><small id="pfAs"></small></span><svg aria-hidden="true"><use href="#i-pdn"/></svg></button><div class="pfp" id="pf-acc" hidden></div>`);
+  $('#pf-acc').onclick=e=>{const a=e.target.closest('[data-ac]')?.dataset.ac;a&&{up:()=>acSignup(),in:()=>acLogin(),sync:()=>{cloud.fail=0;cloudGo()},pass:acPassword,dev:acDevices,out:()=>acOut(),all:()=>acOut(true),del:acDelete,keep:acKeep}[a]()}}
+function acDraw(){if(!acOn)return;acBuild();const row=(t,b,small='')=>`<div class="pfl"><span>${t}${small&&`<small>${small}</small>`}</span><span class="pfbs">${b.map(([a,n])=>`<button class="btn quiet" data-ac="${a}">${n}</button>`).join('')}</span></div>`;
+  const st=cloud.st,on=ACC&&acMe;$('#pfAs').textContent=on?AC_ST[st]||acMe.email:'من غير حساب';
+  $('#pf-acc').innerHTML='<h3>حسابي</h3>'+(!ACC?row('حساب على يومي',[['up','اعمل حساب'],['in','دخول']],'بياناتك على كل أجهزتك'):
+    row(esc(acMe?.name||''),st==='auth'?[['in','ادخل']]:[['out','خروج']],esc(acMe?.email||''))+row('المزامنة',st==='deleting'?[['keep','رجّع الحساب']]:[['sync','زامن دلوقتي']],AC_ST[st]||'')+
+    row('أجهزتي',[['dev','اعرضها'],['all','خروج من الكل']])+row('الباسورد',[['pass','غيّره']])+row('امسح الحساب',[['del','امسح']]))}
+DRAW.push(()=>{if(V==='me')acDraw()});
+$('#sh').addEventListener('close',()=>$('#shB').querySelectorAll('[autocomplete$="password"]').forEach(i=>i.value=''));
+
+/* أول ما يومي يفتح: لو فيه أكونت مفتوح نشغّل المزامنة. ولو مفيش، نسأل مرة هل فيه بوابة أصلًا */
+function accBoot(){cloud.on=acStatus;if(ACC){cloudOn();return}
+  if(!/^https?:/.test(location.protocol))return;
+  fetch('/api/me',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(r=>r.json()).then(r=>{if(r.ok||r.code==='auth'){acOn=true;if(V==='me')pfDraw(),acDraw()}}).catch(()=>{})}
 /* ═════════ حاجتي المفضلة: S.prefs.fav = [{k نوع, t اسم}] ═════════ */
 const FVT={
   team:['فريقي','#3FA66B','منتخب مصر','<circle cx="12" cy="12" r="9"/><path d="M12 7.500l4.300 3.100-1.600 5H9.300l-1.600-5ZM12 3v4.500M20.500 9.500l-4.200 1.100M17.500 19l-2.800-3.400M6.500 19l2.800-3.400M3.500 9.500l4.200 1.100"/>'],
@@ -5664,7 +5737,7 @@ if(B){const W={g:`رجّعنالك آخر نسخة سليمة، من ${B.ga?new 
     sheet({i:'i-note',h:'في بيانات اتلفت على الجهاز',note:`${W} ${noSv?'المساحة مليانة، فالحفظ واقف لحد ما تنزّل الملف التالف.':'الملف التالف محفوظ، نزّله وخليه عندك.'}`,btn:'نزّل الملف التالف',ok(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([B.r],{type:'text/plain'}));a.download=`yawmy-damaged-${key(noon())}.txt`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
       if(noSv){noSv=false;save()}else try{store.set('bad',JSON.stringify({at:B.at,k:B.k,ga:B.ga,seen:1})+'\n'+B.r)}catch{}toast('الملف نزل في Downloads')}})},700)}}
 if(store.get('media'))ksDb().catch(()=>{});
-draw();nudge();setInterval(nudge,600000);
+draw();nudge();setInterval(nudge,600000);accBoot();
 </script>
 </body>
 </html>

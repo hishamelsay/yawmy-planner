@@ -31,4 +31,5 @@ $('#wzF').onsubmit=e=>{e.preventDefault();const er=wzRead();if(er)return $('#wzE
 $('#wzSkip').onclick=()=>$('#wz').close();
 $('#wz').onclose=()=>{if(!W.saved){paint();if(!S.prefs.done){S.prefs.done=1;save();toast('تلاقي الأسئلة دي في «تفضيلاتي» من حسابك')}}};
 document.querySelectorAll('[data-prefs]').forEach(b=>b.onclick=()=>{$('#lay').close();wzOpen(+b.dataset.prefs)});
-if(!S.prefs.done)setTimeout(()=>wzOpen(),600);
+/* صاحب الأكونت: نستنى بياناته تنزل الأول (features/account) */
+if(!S.prefs.done&&!ACC)setTimeout(()=>wzOpen(),600);
