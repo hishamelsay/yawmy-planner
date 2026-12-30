@@ -59,6 +59,14 @@ try {
     assert.equal(await a.ev(`return S.water['${day}']`), 4); await acc(a); await tap(a, 'in'); await title(a, 'دخول'); await fill(a, { email: 'sara@example.com', password: PASS }); await ok(a);
     await until(a, `return !!ACC&&cloud.st==='ok'&&S.water['${day}']===6`, 'رجع الحساب');
   });
+  await t('ابدأ على نضافة وهو داخل بحسابه: بيقول إنها هتتمسح من الحساب، وبتتمسح من الجهاز التاني', async () => {
+    assert.match(await a.ev(`return $('footer p').textContent`), /مع حسابك/);
+    const d = await dev(); await acc(d); await tap(d, 'in'); await title(d, 'دخول'); await fill(d, { email: 'sara@example.com', password: PASS }); await ok(d); await until(d, `return !!ACC&&cloud.st==='ok'&&S.water['${day}']===6`, 'دخل');
+    await d.ev(`$('#fresh').click();return 1`); await title(d, 'تبدأ على نضافة؟'); assert.match(await d.ev(`return $('#shB').textContent+$('#sh').textContent`), /ومن حسابك/); await ok(d); await until(d, `return cloud.st==='ok'&&!S.water['${day}']`, 'اتمسح هنا');
+    await until(d, `await cloudGo();return cloud.st==='ok'&&!syDiff(syLoad().C,sySplit(S)).length`, 'المسح اترفع'); // الحالة كانت «تمام» من قبل الرفع
+    await a.ev(`await cloudGo();return 1`); await until(a, `return !S.water['${day}']&&!S.notes['${day}']`, 'اتمسح هناك');
+    await a.ev(`S.water['${day}']=6;save();await cloudGo();return 1`); await d.close();
+  });
   await t('نسيت الباسورد من أوله لآخره', async () => {
     const c = await dev(); await acc(c); await tap(c, 'in'); await title(c, 'دخول'); await fill(c, { email: 'sara@example.com' }); await c.ev(`$('#shD').click();return 1`); await title(c, 'نسيت الباسورد'); await ok(c); await title(c, 'باسورد جديد');
     await fill(c, { code: mail(), password: PASS + ' من جديد' }); await ok(c); await until(c, `return !!ACC&&cloud.st==='ok'&&S.water['${day}']===6`, 'دخل بالجديد'); await c.close();

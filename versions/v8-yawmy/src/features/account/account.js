@@ -45,7 +45,11 @@ async function acDevices(){const r=await acApi('devices');if(!r.ok)return toast(
 /* الموافقة: لو ماتسجلتش (دخول من غير ما يعدّي على التسجيل) بنسأل */
 async function acAgree(){for(const k of ['terms','sensitive']){const r=await acApi('agree',{p_kind:k,p_ver:cloud.terms});if(!r.ok)return acErr(r)}agreed.drop();cloudGo()}
 let acAsked=false, acWz=false;
-function acStatus(st){if(st==='terms'){if(agreed.get())acAgree();else if(!acAsked){acAsked=true;acSheet({h:'موافقتك',btn:'أوافق',f:[{k:'a',l:'موافق إن بياناتي، ومنها الصحة والفلوس، تتحفظ على السيرفر',t:'check',req:'من غير الموافقة مفيش مزامنة'}],ok(){acAgree()}})}}
+let acTold='';
+function acStatus(st){
+  if(['auth','revoked','full','old_app','space','devices'].includes(st)&&st!==acTold){acTold=st;toast(AC_ST[st])}
+  if(st==='ok')acTold='';
+ if(st==='terms'){if(agreed.get())acAgree();else if(!acAsked){acAsked=true;acSheet({h:'موافقتك',btn:'أوافق',f:[{k:'a',l:'موافق إن بياناتي، ومنها الصحة والفلوس، تتحفظ على السيرفر',t:'check',req:'من غير الموافقة مفيش مزامنة'}],ok(){acAgree()}})}}
   /* أكونت جديد وفاضي: أسئلة أول مرة بعد أول مزامنة، مش وبياناته لسه بتنزل */
   if(st==='ok'&&!S.name&&acMe?.name){S.name=acMe.name.slice(0,24);save();render()}
   if(st==='ok'&&!S.prefs.done&&!acWz&&!document.querySelector('dialog[open]')){acWz=true;wzOpen()}
@@ -64,6 +68,6 @@ DRAW.push(()=>{if(V==='me')acDraw()});
 $('#sh').addEventListener('close',()=>$('#shB').querySelectorAll('[autocomplete$="password"]').forEach(i=>i.value=''));
 
 /* أول ما يومي يفتح: لو فيه أكونت مفتوح نشغّل المزامنة. ولو مفيش، نسأل مرة هل فيه بوابة أصلًا */
-function accBoot(){cloud.on=acStatus;if(ACC){cloudOn();return}
+function accBoot(){cloud.on=acStatus;if(ACC){$('footer p').textContent='كل حاجة بتضيفها بتتحفظ لوحدها على الجهاز ده، وبتتزامن مع حسابك.';cloudOn();return}
   if(!/^https?:/.test(location.protocol))return;
   fetch('/api/me',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(r=>r.json()).then(r=>{if(r.ok||r.code==='auth'){acOn=true;if(V==='me')pfDraw(),acDraw()}}).catch(()=>{})}
