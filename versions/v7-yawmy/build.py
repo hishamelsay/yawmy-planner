@@ -9,6 +9,7 @@ html = f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
+@@CSP@@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -55,8 +56,12 @@ draw();nudge();setInterval(nudge,600000);
 </body>
 </html>
 """
+# السكريبتات اللي في الملف ده بس هي اللي تشتغل: أي كود مدسوس في البيانات المتصفح بيرفضه
+import base64, hashlib, re
+H = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode() + "'" for x in re.findall(r"<script>(.*?)</script>", html, re.S))
+html = html.replace("@@CSP@@", f'<meta http-equiv="Content-Security-Policy" content="script-src {H}; worker-src \'self\'; object-src \'none\'; base-uri \'none\'">', 1)
 # السكريبت المجمّع يتفحص الأول: لو فيه غلطة، الصفحة القديمة تفضل شغالة
-import re, shutil, subprocess, sys
+import shutil, subprocess, sys
 if shutil.which("node"):
     c = subprocess.run(["node", "--check", "-"], input=max(re.findall(r"<script>(.*?)</script>", html, re.S), key=len), capture_output=True, text=True, encoding="utf-8")
     if c.returncode:

@@ -48,8 +48,36 @@ function jStamp(s,old){const t=key(noon()),v=old?'':t,a=(o,on)=>{if(on)o.dn??=v;
 /* v6: التفضيلات، ورق الملاحظات، وسجل التركيز */
 function mig6(s){if(!(s.v>=6)&&isDemo(s)&&!s.pages)s.pages=[{id:uid(),t:'أفكار لمشروعي',x:'اسم سهل يتحفظ\nأسأل ٣ صحاب عن السعر\nأصوّر العيّنات',pin:1,d:key(noon())}];
   s.pages??=[];s.tlog??=[];s.waterGoal??=8;s.prefs??={};const p=s.prefs;p.off??=[];p.who??='';p.size??='full';p.cal??=[];s.v=6;return s}
-try{S=JSON.parse(localStorage.getItem(K)||localStorage.getItem('yawmy.v6')||localStorage.getItem('yawmy.v5')||localStorage.getItem('yawmy.v4')||localStorage.getItem('yawmy.v3'))}catch{} S=mig(S||seed());
-const save=()=>{jStamp(S);try{localStorage.setItem(K,JSON.stringify(S))}catch{toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت')}};
+/* ── أمان البيانات ──
+   KG: آخر نسخة سليمة (الوقت، سطر، البيانات). KB: اللي اتلف زي ما هو (وصف، سطر، البيانات)، ومابيتمسحش غير لما صاحبه يقول */
+const KG=K+'.gd',KB=K+'.bad';let KGt=0,BAD=null,noSv=false;
+/* يكمّل الخانات اللي ناقصة أو نوعها غلط من غير ما يلمس السليم، ويرجّع true لو لقى حاجة بايظة */
+function heal(s){let bad=false;const ty=v=>Array.isArray(v)?'a':v&&typeof v==='object'?'o':'',cp=d=>JSON.parse(JSON.stringify(d)),
+    fx=(o,D,must)=>{for(const k in D){if(ty(o[k])===ty(D[k])||(o[k]==null&&!must))continue;o[k]=cp(D[k]);bad=true}};
+  fx(s,{items:{},habits:[],spend:{},water:{},mood:{},batt:{},sleep:{},meds:[],medsLog:{},focus:{},notes:{},gams:[],bills:[],shop:[],pot:{name:'هدفي',goal:1000,has:0},goal:{name:'هدفي الجديد',steps:[]}},true);
+  fx(s,{income:[],subj:[],study:{},rama:{on:'auto',adj:0,fast:{},juz:0,inv:[]},debts:[],noqta:[],duty:[],weekNote:{}},s.v>=5);
+  fx(s,{pages:[],tlog:[],prefs:{}},s.v>=6);fx(s,{jobs:[],kash:[],boards:[],books:[],hand:[],later:[],env:[],envMv:{},foods:[],plan:{},dates:[]},s.v>=7);
+  fx(s,{move:{},mvP:{},care:{steps:[],log:{},rep:[]},body:{w:[],bp:[],su:[]},visits:[],miles:[],lets:[],pots:[]});
+  fx(s.goal,{steps:[]},true);if(s.rama)fx(s.rama,{fast:{},inv:[]},true);if(s.care)fx(s.care,{steps:[],log:{},rep:[]},true);if(s.body)fx(s.body,{w:[],bp:[],su:[]},true);
+  const only=(o,k,str)=>{const n=o[k].filter(x=>ty(x)==='o'||(str&&typeof x==='string'));if(n.length!==o[k].length){o[k]=n;bad=true}};
+  for(const k of ['habits','meds','gams','bills','shop','income','subj','debts','noqta','duty','pages','jobs','kash','boards','books','hand','later','env','dates','visits','miles','lets','pots','foods'])if(s[k])only(s,k,k==='meds');
+  for(const m of ['items','spend','move'])for(const k in s[m]||{})if(ty(s[m][k])!=='a'){if(s[m][k]!=null)bad=true;delete s[m][k]}else only(s[m],k);
+  for(const [k,D] of [['habits',{days:{}}],['bills',{paid:{}}],['gams',{log:{}}],['subj',{topics:[]}],['debts',{paid:[]}],['boards',{it:[]}],['books',{log:{}}]])(s[k]||[]).forEach(x=>fx(x,D,true));
+  return bad}
+function kpBad(r,k,ga){KGt=Date.now();BAD={at:Date.now(),k,ga,r};const v=JSON.stringify({at:BAD.at,k,ga})+'\n'+r;try{localStorage.setItem(KB,v);return}catch{}
+  /* المساحة مش مكفية الاتنين: التالف بيتنقل مكان الأصلي، ولو مانفعش الحفظ بيقف عشان مايتكتبش فوقه */
+  try{localStorage.removeItem(K);localStorage.setItem(KB,v)}catch{noSv=true;try{localStorage.setItem(K,r)}catch{}}}
+function ldS(){const rd=r=>{const o=JSON.parse(r);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;const b=heal(o);return[mig(o),b]},get=k=>{try{return localStorage.getItem(k)}catch{return null}},raw=get(K);
+  const g=raw?get(KG):null,i=g?g.indexOf('\n'):-1;
+  /* خانة ناقصة أو بايظة بتتاخد من النسخة السليمة لو فيها */
+  if(raw)try{let[o,b]=rd(raw);if(b){if(i>0)try{const D=JSON.parse(raw),G=JSON.parse(g.slice(i+1)),ty=v=>Array.isArray(v)?'a':v&&typeof v==='object'?'o':'';for(const k in G)if(ty(G[k])&&ty(D[k])!==ty(G[k]))D[k]=G[k];o=rd(JSON.stringify(D))[0]}catch{}kpBad(raw,'p')}return o}catch{}
+  if(i>0)try{const[o]=rd(g.slice(i+1));kpBad(raw,'g',+g.slice(0,i));return o}catch{}
+  for(const k of ['yawmy.v6','yawmy.v5','yawmy.v4','yawmy.v3']){const r=get(k);if(r)try{const[o]=rd(r);if(raw)kpBad(raw,'o');return o}catch{}}
+  const o=mig(seed());if(raw){kpBad(raw,'n');o.prefs.done=1}return o}
+S=ldS();
+const kpGood=j=>{if(j.length>15e5)return;KGt=Date.now();try{localStorage.setItem(KG,KGt+'\n'+j)}catch{}};
+const save=()=>{jStamp(S);const j=JSON.stringify(S),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{localStorage.setItem(K,j)}catch{try{localStorage.removeItem(KG);localStorage.setItem(K,j)}catch{return no()}}if(Date.now()-KGt>36e5)kpGood(j)};
+if(BAD&&!noSv)try{localStorage.setItem(K,JSON.stringify(S))}catch{}
 const money3=n=>S.prefs?.hm?'•••':Number(n).toLocaleString('ar-EG');
 const items=(k=key(day))=>S.items[k]??=[];
 const loc=id=>{for(const k in S.items){const x=S.items[k].find(i=>i.id===id);if(x)return{k,x}}};

@@ -14,7 +14,7 @@ const ksSrc=async id=>ksUrl[id]??=await ksGet(id).then(b=>b?URL.createObjectURL(
 async function ksImg(f,mx=1600){const i=await createImageBitmap(f),s=Math.min(1,mx/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext('2d').drawImage(i,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/webp',.86));return{b,ar:c.width/c.height}}
 const ksB64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
 async function ksOut(){const M={};for(const id of ksUsed()){const b=await ksGet(id).catch(()=>0);if(b)M[id]=await ksB64(b)}return JSON.stringify(Object.keys(M).length?{...S,_media:M}:S)}
-async function ksIn(M){for(const id in M||{}){if(!/^data:[\w/+.\-;=]+,/.test(M[id]))continue;await ksPut(await(await fetch(M[id])).blob(),id);delete ksUrl[id]}}
+async function ksIn(M){for(const id in M||{}){if(!/^[\w-]{1,64}$/.test(id)||!/^data:[\w/+.\-;=]+,/.test(M[id]))continue;await ksPut(await(await fetch(M[id])).blob(),id);delete ksUrl[id]}}
 /* اللي مابقاش مستخدم من أكتر من أسبوع بيتمسح */
 setTimeout(async()=>{try{if(!localStorage.getItem(K))return;const u=ksUsed(),K1=await ksTx(0,s=>s.getAllKeys());const tr=localStorage.getItem(TRK)||'';for(const id of K1)if(!u.has(id)&&!tr.includes(id)){const x=await ksTx(0,s=>s.get(id));if(x&&Date.now()-x.at>6048e5)await ksTx(1,s=>s.delete(id))}}catch{}},9000);
 
