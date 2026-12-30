@@ -1,0 +1,15 @@
+/* ── سحب الكتاب أو الشريط: على الموبايل دوس مطوّلة، وبالماوس على طول ── */
+function lbDrag(box,open){let d=null,skip=0;const over=(x,y,n)=>document.elementsFromPoint(x,y).filter(e=>!n.contains(e)).map(e=>e.closest?.('[data-sh]')).find(Boolean), hl=e=>document.querySelectorAll('[data-sh].hot').forEach(x=>x!==e&&x.classList.remove('hot'));
+  const lift=()=>{d.on=1;d.n.classList.add('up');d.n.style.zIndex=9;navigator.vibrate?.(12)}, block=e=>d?.on&&e.preventDefault();
+  const mv=e=>{if(!d||e.pointerId!==d.id)return;const x=e.clientX-d.x,y=e.clientY+scrollY-d.y;if(!d.on){if(Math.hypot(x,y)<6)return;if(d.t)return end();lift()}d.n.style.transform=`translate(${x}px,${y}px)`;const s=over(e.clientX,e.clientY,d.n);hl(s);s&&s!==d.sh&&s.classList.add('hot');if(e.clientY>innerHeight-70)scrollBy(0,12);else if(e.clientY<70)scrollBy(0,-12)};
+  const end=()=>{if(!d)return;clearTimeout(d.t);removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);document.removeEventListener('touchmove',block);hl();const o=d;d=null;return o};
+  const up=e=>{if(!d||e.pointerId!==d.id)return;const o=end(),n=o.n;if(!o.on)return;skip=1;setTimeout(()=>skip=0,60);const back=()=>{n.classList.remove('up');n.style.transition='transform .24s var(--ease-out)';n.style.transform='';setTimeout(()=>{n.style.transition=n.style.zIndex=''},260)};if(e.type==='pointercancel')return back();
+    const b=lbG(n.dataset.id),s=over(e.clientX,e.clientY,n),x=e.clientX-o.x,y=e.clientY+scrollY-o.y;if(!b)return back();
+    if(s?.dataset.sh==='tv')return lcPlay(b.id,n.getBoundingClientRect());
+    if(s&&s!==o.sh){const t=s.dataset.sh;return lbPut(b.id,b=>{lbMove(b,t);return lbSay(b,t)})}
+    if(Math.abs(y)>46&&Math.abs(y)>Math.abs(x)){const r=n.getBoundingClientRect();back();return open(b.id,r)}
+    const Z=[...o.sh.querySelectorAll('[data-id]')].filter(z=>z!==n).map(z=>[z,z.getBoundingClientRect()]).filter(([z,r])=>e.clientY>r.top-20&&e.clientY<r.bottom+20).sort((a,b)=>Math.abs(a[1].left+a[1].width/2-e.clientX)-Math.abs(b[1].left+b[1].width/2-e.clientX))[0];
+    if(!Z||Math.abs(x)<24)return back();const a=e.clientX<Z[1].left+Z[1].width/2;S.books=S.books.filter(q=>q!==b);S.books.splice(S.books.findIndex(q=>q.id===Z[0].dataset.id)+ +a,0,b);save();VIEWS[V]()};
+  box.addEventListener('pointerdown',e=>{const n=e.target.closest('[data-id]');if(!n||e.button||d)return;d={n,id:e.pointerId,x:e.clientX,y:e.clientY+scrollY,sh:n.closest('[data-sh]')};if(e.pointerType==='touch'){d.t=setTimeout(()=>{if(d){d.t=0;lift()}},280);document.addEventListener('touchmove',block,{passive:false})}addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)});
+  box.addEventListener('contextmenu',e=>e.target.closest('[data-id]')&&e.preventDefault());box.addEventListener('dragstart',e=>e.preventDefault());
+  box.addEventListener('click',e=>{if(skip)return;const a=e.target.closest('[data-add]'),n=e.target.closest('[data-id]');if(a)lbEdit(null,box.id==='lbB',a.dataset.add);else if(n)open(n.dataset.id,n.getBoundingClientRect())})}

@@ -66,7 +66,8 @@ async function page(port, { now = NOW, run = true, fixed = true } = {}) {
     if (r.exceptionDetails) throw new Error('في الصفحة: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
     return r.result.value;
   };
-  const go = async (u, settle = 700) => { if (u.includes('#')) await cdp('Page.navigate', { url: 'about:blank' }), await wait(150); const l = new Promise(ok => loaded = ok); await cdp('Page.navigate', { url: u }); await Promise.race([l, wait(20000).then(() => { throw new Error('الصفحة مافتحتش: ' + u); })]); await wait(settle); };
+  // الخطوط بتيجي من النت، فلو علّقت بنعيد الفتح مرة واحدة
+  const go = async (u, settle = 700, again = true) => { if (u.includes('#')) await cdp('Page.navigate', { url: 'about:blank' }), await wait(150); const l = new Promise(ok => loaded = ok); await cdp('Page.navigate', { url: u }); if (await Promise.race([l, wait(20000).then(() => 'late')]) === 'late') { if (again) return go(u, settle, false); throw new Error('الصفحة مافتحتش: ' + u); } await wait(settle); };
   return { cdp, ev, go, errors, close: async () => { const gone = new Promise(r => ws.onclose = r); await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`).catch(() => { }); await Promise.race([gone, wait(3000)]); } };
 }
 
@@ -83,15 +84,15 @@ export function suite(name) {
   const only = process.env.ONLY && new RegExp(process.env.ONLY); // ONLY=dialog بيشغّل اللي اسمه فيه الكلمة بس
   const test = (n, f, o = {}) => { if (only && !only.test(n)) return; if (ti++ % sn === si) T.push({ n, f, ...o }); };
   const run = async (before, after) => {
-    let bad = 0, known = 0; const t0 = Date.now();
+    let ok = 0, bad = 0, known = 0; const t0 = Date.now();
     try {
       await before?.();
       for (const { n, f, todo } of T) {
-        try { await f(); if (todo) { bad++; console.log(`✗ ${name}: ${n} (كان متوقع يقع ونجح، شيل todo)`); } else console.log(`✓ ${name}: ${n}`); }
+        try { await f(); if (todo) { bad++; console.log(`✗ ${name}: ${n} (كان متوقع يقع ونجح، شيل todo)`); } else { ok++; console.log(`✓ ${name}: ${n}`); } }
         catch (e) { if (todo) { known++; console.log(`○ ${name}: ${n} (معروف: ${todo})`); } else { bad++; console.log(`✗ ${name}: ${n}\n    ${String(e.message).split('\n').slice(0, 6).join('\n    ')}`); } }
       }
     } catch (e) { bad++; console.log(`✗ ${name}: ${e.stack}`); } finally { await after?.(); }
-    console.log(`= ${name}: ${T.length - bad - known} نجحوا، ${bad} وقعوا، ${known} معروفين، ${((Date.now() - t0) / 1000).toFixed(0)} ثانية`);
+    console.log(`= ${name}: ${ok} نجحوا، ${bad} وقعوا، ${known} معروفين،${ok + bad + known < T.length ? ` ${T.length - ok - known} ماشتغلوش،` : ''} ${((Date.now() - t0) / 1000).toFixed(0)} ثانية`);
     process.exit(bad ? 1 : 0);
   };
   return { test, run };

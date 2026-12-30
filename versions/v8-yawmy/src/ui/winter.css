@@ -1,0 +1,7 @@
+/* ═════════ الشتا ═════════ */
+#tlg{position:absolute;top:0;left:0;width:0;height:0;z-index:6;pointer-events:none;transition:opacity .5s ease}#tlg svg{position:absolute;display:block;overflow:visible;pointer-events:none}#tlg path{fill:#FDFEFF;filter:drop-shadow(0 2px 1.500px rgb(20 60 90/.35))}[data-theme=day] #tlg path,[data-theme=light] #tlg path{fill:#EDF6FB;stroke:#A9CBDF;stroke-width:1}
+body:not([data-wn=snow]) #tlg{opacity:0}#tlg.new svg{transform-origin:50% 16px;animation:tlg .9s var(--ease-out) both}@keyframes tlg{from{opacity:0;transform:translateY(-10px) scaleY(.2)}}
+#tlf{position:fixed;inset:0;width:100%;height:100%;z-index:7;pointer-events:none;opacity:0;transition:opacity .8s ease}[data-wn=snow] #tlf{opacity:1}
+.lmb{position:absolute;top:0;left:0;width:100%;height:50px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s ease,visibility .5s}body[data-wn=lit] .lmb{opacity:1;visibility:visible}.lmb g{animation:lmb 2.400s ease-in-out infinite}.lmb .lm1{animation-delay:.8s}.lmb .lm2{animation-delay:1.600s}@keyframes lmb{50%{opacity:.45}}.still .lmb g{animation:none}body:not([data-wn=lit]) .lmb g{animation:none}
+.nozina[data-wn=lit] .hd{padding-top:46px}.wnb svg{transition:transform .5s var(--ease-out)}.icon.wnb[data-state=snow]{background:#CFE8F6;color:#17506E}.icon.wnb[data-state=snow] svg{transform:rotate(60deg)}.icon.wnb[data-state=lit]{background:#F5B01C;color:#17233F}
+@media print{#tlg,#tlf,.lmb{display:none!important}}

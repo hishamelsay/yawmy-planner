@@ -1,0 +1,9 @@
+/* ── الرسم ── */
+const ksRo=new ResizeObserver(()=>ksInk());
+const ksPath=p=>{let d=`M${p[0]} ${p[1]}`;if(p.length<4)return d+'h.1';for(let i=2;i<p.length-2;i+=2)d+=`Q${p[i]} ${p[i+1]} ${(p[i]+p[i+2])/2} ${(p[i+1]+p[i+3])/2}`;return d+`L${p[p.length-2]} ${p[p.length-1]}`}, ksLn=(s,i)=>`<path data-i="${i}" d="${ksPath(s.p)}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round" ${s.m==='mark'?'opacity=".45"':''}/>`;
+function ksInk(){const p=ksPg(),v=$('#ksI'),P=$('#ksP');if(!p||!v)return;const w=P.clientWidth||800;v.setAttribute('viewBox',`0 0 800 ${Math.round(P.clientHeight/w*800)}`);v.innerHTML=(p.ink||[]).map(ksLn).join('')}
+{const R=$('#ksS');let d=null;const xy=e=>{const v=$('#ksI').getBoundingClientRect(),k=800/v.width;return[Math.round((e.clientX-v.left)*k),Math.round((e.clientY-v.top)*k)]};
+  const wipe=(p,x,y)=>{const n=p.ink.length;p.ink=p.ink.filter(s=>{for(let i=0;i<s.p.length;i+=2)if(Math.hypot(s.p[i]-x,s.p[i+1]-y)<14+s.w/2)return false;return true});if(p.ink.length!==n)ksInk()};
+  R.addEventListener('pointerdown',e=>{if(!ksDr||e.button||!e.target.closest('#ksP'))return;const p=ksPg(),v=$('#ksI');e.preventDefault();v.setPointerCapture(e.pointerId);p.ink??=[];const[x,y]=xy(e);ksMark(1);d={id:e.pointerId,p};if(ksPen.m==='era')return wipe(p,x,y);d.s={c:ksPen.c,w:ksPen.m==='mark'?ksPen.w*4:ksPen.w,m:ksPen.m,p:[x,y]};v.insertAdjacentHTML('beforeend',ksLn(d.s,-1));d.el=v.lastElementChild});
+  R.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const[x,y]=xy(q);if(!d.s){wipe(d.p,x,y);continue}const P=d.s.p;if(Math.hypot(x-P[P.length-2],y-P[P.length-1])>2)P.push(x,y)}d.el?.setAttribute('d',ksPath(d.s.p))});
+  const end=e=>{if(!d||e.pointerId!==d.id)return;if(d.s)d.p.ink.push(d.s);d=null;ksInk();ksKeep()};R.addEventListener('pointerup',end);R.addEventListener('pointercancel',end)}

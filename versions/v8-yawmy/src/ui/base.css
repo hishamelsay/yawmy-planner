@@ -1,0 +1,33 @@
+:root{
+  --wall:#D6E5E1; --surface:#F7FAF6; --sunk:#E6EFEB; --line:#B9CDC7;
+  --ink:#17233F; --muted:#495A66;
+  --shish:#0E5344; --shish-ink:#F2F8F4;
+  --red:#C41F2B; --mango:#F5B01C; --sky:#2F7FA8; --tea:#A63D12;
+  --paper:#FDFEFA; --paper-ink:#17233F; --paper-muted:#55616E; --paper-line:#D5DDD6;
+  --display:"Rakkas","Alexandria",serif; --body:"Alexandria","Segoe UI",Tahoma,sans-serif;
+  --r-s:8px; --r-m:14px; --r-l:22px;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-in-out:cubic-bezier(.77,0,.175,1); --ease-sheet:cubic-bezier(.32,.72,0,1);
+  color-scheme:light;
+}
+[data-theme=night]{
+  --wall:#0B2329; --surface:#12313A; --sunk:#0E2830; --line:#2B505A;
+  --ink:#EAF3F0; --muted:#A3BBBD;
+  --shish:#14705B; --shish-ink:#F2F8F4;
+  --red:#FF7A7A; --sky:#6CB9DE; --tea:#D9682F;
+  --paper:#EEF1E8; --paper-line:#C9D0C6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font:400 16px/1.6 var(--body);color:var(--ink);background:var(--wall);overflow-x:clip;transition:background-color .3s ease,color .3s ease;padding-bottom:40px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--mango);outline-offset:2px;border-radius:var(--r-s)}
+h2{font:400 1.75rem/1.2 var(--display)}
+ul{list-style:none;padding:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{min-height:44px;padding:0 18px;border-radius:var(--r-s);font-weight:600;transition:transform .16s var(--ease-out),background-color .16s ease}
+.btn:active,.press:active{transform:scale(.97)}
+.solid{background:var(--ink);color:var(--wall)}
+.quiet{background:var(--sunk)}
+.num{font-variant-numeric:tabular-nums}

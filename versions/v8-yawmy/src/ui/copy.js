@@ -1,0 +1,1 @@
+async function copyT(t,m){try{await navigator.clipboard.writeText(t);toast(m)}catch{sheet({i:'i-note',h:'انسخه من هنا',note:'المتصفح منع النسخ لوحده.',btn:'تمام',f:[{k:'x',l:'النص',t:'area',v:t}],ok(){}})}}

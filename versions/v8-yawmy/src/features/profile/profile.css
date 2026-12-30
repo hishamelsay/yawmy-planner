@@ -1,0 +1,36 @@
+/* ═════════ البروفايل والإعدادات ═════════ */
+#v-me{gap:20px}
+.pfc{border-radius:22px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.pfv{position:relative;height:250px;overflow:hidden;background:#0C1B3A}.pfv>div{position:absolute;inset:0}
+.pfv svg.pfa,.pfth svg.pfa{display:block;width:100%;height:100%}.pfv img{width:100%;height:100%;object-fit:cover;display:block}
+.pfcb{position:absolute;bottom:14px;inset-inline-end:14px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;background:rgb(10 24 34/.78);color:#fff;font-weight:700;font-size:.88rem;transition:transform .16s var(--ease-out)}.pfcb:active{transform:scale(.97)}
+:is(.pfcb,.pfr,.pfb1,.pfey,.pfw,.pff i) svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.pfh{display:grid;grid-template-columns:148px minmax(0,1fr) auto;gap:4px 22px;padding:0 26px 24px;align-items:start}
+.pff{position:relative;width:148px;height:148px;margin-top:-62px;border-radius:50%;background:#0F8F7E;color:#FBF6EA;display:grid;place-items:center;box-shadow:0 0 0 6px var(--surface)}
+.pff img{width:100%;height:100%;border-radius:50%;object-fit:cover}.pff>b{font:400 4.6rem/1 Rakkas,var(--display)}.pff>svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.pff i{position:absolute;bottom:4px;inset-inline-end:4px;width:38px;height:38px;border-radius:50%;background:#F5B01C;color:#17233F;display:grid;place-items:center;box-shadow:0 0 0 4px var(--surface)}
+.pfi{padding-top:14px;min-width:0}.pfi h2{font:400 2.7rem/1.25 Rakkas,var(--display);overflow-wrap:anywhere}.pfi p{font-size:1.02rem;font-weight:600;color:var(--muted);line-height:1.7;max-width:56ch;overflow-wrap:anywhere}
+.pfb1{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;color:var(--muted)}.pfb1:is(button){color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--mango);text-decoration-thickness:2px}
+.pfx{display:flex;flex-direction:column;align-items:stretch;gap:12px;padding-top:18px}.pfx .btn{min-height:46px}
+/* حركة الغلاف */
+.pfdr{animation:pfdr 16s ease-in-out infinite alternate}.pfdr.b{animation-duration:23s;animation-direction:alternate-reverse}@keyframes pfdr{to{transform:translateX(70px)}}
+.pftw{animation:pftw 3.6s ease-in-out infinite alternate}.pftw:nth-of-type(even){animation-delay:-1.8s}@keyframes pftw{to{opacity:.35}}
+.still #v-me *{animation:none}
+/* الإعدادات: القايمة على جنب، واللي تختاره يفتح قدامك */
+.pft{padding:20px;border-radius:22px;background:var(--surface);border:1px solid var(--line)}.pft>h2{margin-bottom:12px}
+.pfg{display:grid;grid-template-columns:320px minmax(0,1fr);grid-template-rows:repeat(5,auto) 1fr;gap:4px 28px;min-height:436px}
+.pfr{grid-column:1;display:grid;grid-template-columns:44px minmax(0,1fr) 20px;align-items:center;gap:12px;min-height:66px;padding:8px 10px;border-radius:14px;text-align:start;color:var(--ink);transition:background-color .16s ease}
+.pfr>span+span{min-width:0}.pfr>span:first-child{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--c) 18%,var(--surface));color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.pfr b{display:block;font-weight:800;font-size:1rem;line-height:1.5}.pfr small{display:block;font-size:.82rem;font-weight:600;color:var(--muted);line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pfr>svg{color:var(--muted);transition:transform .2s var(--ease-out)}.pfr[aria-expanded=true]{background:var(--sunk)}
+.pfp{grid-column:2;grid-row:1/-1;padding-inline-start:28px;border-inline-start:1px solid var(--line);min-width:0}.pfp[hidden]{display:none}.pfp h3{font-size:1.2rem;font-weight:800;margin:6px 0 10px}
+.pfl{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:66px;padding:10px 0;border-top:1px solid var(--line);font-weight:700}.pfp :is(h3,h4)+.pfl{border-top:0}.pfp h4{font-size:.92rem;font-weight:800;color:var(--muted);margin:18px 0 0}.pfp h3+h4{margin-top:0}.pfl[hidden],.pfbs[hidden]{display:none}
+.pfl>span:first-child{min-width:0}.pfl small{display:block;font-size:.84rem;font-weight:600;color:var(--muted);line-height:1.5}.pfl .sw{flex:none}.pfl .btn{flex:none}.pfl em{font-style:normal;font-weight:800;font-size:.84rem;padding:4px 12px;border-radius:10px;background:var(--sunk);color:var(--muted);flex:none}
+.pfl select.fin{width:auto;min-width:170px;max-width:55%;margin:0;height:46px;flex:none}
+.pfq{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--sunk);flex:none}.pfq button{min-height:44px;padding:0 16px;border-radius:10px;font-weight:700;font-size:.92rem;color:var(--ink);transition:background-color .16s ease}.pfq [aria-pressed=true]{background:var(--shish);color:var(--shish-ink)}
+.pfbs{display:flex;gap:8px;flex:none}
+.pfbin{list-style:none;margin:0 0 8px;padding:0;max-height:300px;overflow-y:auto;scrollbar-width:thin}.pfbin li{display:flex;align-items:center;gap:12px;min-height:58px;border-top:1px dashed var(--line);font-weight:700}.pfbin span{flex:1;min-width:0;overflow-wrap:anywhere}.pfbin small{display:block;font-size:.8rem;font-weight:600;color:var(--muted)}
+/* الكارت بتاع التعديل */
+.pfid{grid-column:1/-1;justify-self:start;margin-top:-4px}.rad:has(.pfth){display:grid;grid-template-columns:1fr 1fr;gap:10px}.rad label:has(.pfth) span:not(.pfth){padding:6px 6px 8px;gap:6px;font-weight:700}.pfth{display:block!important;width:100%;height:74px;min-height:0!important;padding:0!important;border-radius:8px!important;overflow:hidden}.pfth svg *{animation:none!important}.pfth.my{display:grid!important;place-items:center;background:var(--surface)!important;color:var(--ink)!important}.pfth.my svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* إخفاء المبالغ */
+.sub .pfey{display:none;width:44px;height:44px;padding:0;align-items:center;justify-content:center;flex:none}body:is([data-v=home],[data-v=month]) .sub .pfey{display:inline-flex}.pfey[aria-pressed=true]{background:var(--shish);color:var(--shish-ink)}

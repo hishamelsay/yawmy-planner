@@ -1,0 +1,3 @@
+/* ═════════ دفتر النقوط ═════════ */
+function noqSheet(x,who){sheet({i:'i-gift',h:x?'عدّل النقطة':'نقطة جديدة',btn:x?'احفظ التعديل':'سجّلها',f:[{k:'dir',l:'مين نقّط مين؟',t:'seg',v:x?.dir||(who?'out':'in'),o:[['in','نقّطني'],['out','أنا نقّطته']]},{k:'who',l:'الاسم',v:x?.who||who,p:'خالة نادية',req:'اكتب الاسم'},{k:'a',l:'كام جنيه',t:'num',v:x?.a,w:0,req:'اكتب المبلغ'},{k:'d',l:'يوم إيه',t:'date',v:x?.d||key(noon()),w:0,req:'اختار اليوم'},{k:'occ',l:'المناسبة',v:x?.occ,p:'فرح، سبوع، شبكة'}],
+  ok(v){const s=snap();if(x)Object.assign(x,v);else S.noqta.push({id:uid(),...v});put(s,'النقطة اتسجلت')},more:x?0:()=>{noqSheet();return SH},del:x?()=>{const s=snap();S.noqta=S.noqta.filter(i=>i!==x);put(s,'النقطة اتمسحت')}:0,delTxt:'امسح النقطة'})}

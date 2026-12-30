@@ -1,0 +1,3 @@
+/* ═════════ v7 ═════════ */
+/* السنة كلها بعرض الصفحة */
+.yall.page.two{grid-template-columns:minmax(0,1fr)}.yall #yD{display:none}.yall .yst{grid-template-columns:repeat(3,1fr)}

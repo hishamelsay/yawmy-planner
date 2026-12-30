@@ -1,0 +1,24 @@
+/* ───────── خط اليوم ───────── */
+section{min-width:0}
+.head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+.head p{color:var(--muted);font-size:.9rem;margin-inline-start:auto}
+.metro{margin:22px 0 34px}
+.scroll{overflow-x:auto;scrollbar-width:none}
+.track{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(118px,1fr);padding-top:44px}
+.stop{position:relative;padding:36px 6px 6px;text-align:center;line-height:1.4;border-radius:var(--r-s)}
+.stop::before{content:"";position:absolute;top:9px;height:8px;inset-inline:0;background:var(--sky)}
+.stop:first-child::before{inset-inline-start:50%}
+.stop:nth-last-child(2)::before{inset-inline-end:50%}
+.stop.only::before{display:none}
+.dot{position:absolute;top:0;left:50%;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:var(--surface);border:5px solid var(--sky);display:grid;place-items:center}
+.dot svg{width:16px;flex:none;color:#fff;transform:scale(.6);opacity:0;transition:transform .2s var(--ease-out),opacity .15s ease}
+.dot::before{content:"";position:absolute;inset:-2px;border-radius:50%;background:var(--sky);transform:scale(.5);opacity:0;transition:transform .2s var(--ease-out),opacity .15s ease}
+.dot svg{position:relative}
+[aria-pressed=true] .dot::before,[aria-pressed=true] .dot svg{transform:none;opacity:1}
+.stop time{display:block;font-size:.84rem;color:var(--muted)}
+.stop span.t{font-weight:500;font-size:.95rem;text-wrap:balance}
+.stop[aria-pressed=true] .t{color:var(--muted);text-decoration:line-through}
+.train{position:absolute;top:0;inset-inline-start:var(--p);width:84px;margin-inline-start:-42px;height:34px;border-radius:9px 9px 5px 5px;background:var(--red);color:#fff;font-size:.82rem;font-weight:600;display:grid;place-items:center;pointer-events:none}
+[data-theme=night] .train{color:#17233F}
+.train::after{content:"";position:absolute;top:100%;left:50%;margin-left:-1.5px;width:3px;height:13px;background:var(--red)}
+.empty{color:var(--muted);padding:14px 0}

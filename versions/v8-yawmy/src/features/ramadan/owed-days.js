@@ -1,0 +1,6 @@
+/* ── رمضان: أيام عليك، وتجهيزات قبل الشهر ── */
+const RPX=['تمر وياميش','زينة وفانوس','شنطة رمضان لحد محتاج','تخزين الفراخ واللحمة','تظبيط مواعيد الشغل','تحليل أو كشف قبل الصيام لو عندك مرض مزمن'];
+function vRmx(){const R=S.rama,D=R.qd||[],o=R.owe||0,l=Math.max(0,o-D.length),t=hNow();
+  $('#rqS').innerHTML=`<div class="head"><h2>أيام عليك</h2><p>${o?l?`فاضل ${nDay(l)}`:'خلصوا، تقبّل الله':''}</p></div>${o?`<div class="rqd">${[...Array(Math.min(o,60))].map((_,i)=>`<i class="${i<D.length?'on':''}"></i>`).join('')}</div>`:'<p class="fdc">أفطرت أيام في رمضان اللي فات؟ اكتب عددهم، وعلّم على كل يوم تصومه.</p>'}<div class="step"><button class="btn quiet" data-o="-1" aria-label="قلّل يوم" ${o>D.length?'':'disabled'}>−</button><button class="btn quiet" data-o="1" aria-label="زوّد يوم">+</button></div>${o&&(l||D.includes(t))?`<button class="btn ${D.includes(t)?'quiet':'go'} wide" data-f="1">${D.includes(t)?'شيل علامة النهاردة':'صمت يوم النهاردة'}</button>`:''}`;
+}
+$('#rqS').onclick=e=>{const d=e.target.closest('button')?.dataset,R=S.rama;if(!d)return;const s=snap(),t=hNow();if(d.o){R.owe=clamp((R.owe||0)+ +d.o,(R.qd||[]).length,400);save();vRmx();$(`#rqS [data-o="${d.o}"]`).focus()}else{const D=R.qd??=[],i=D.indexOf(t);i<0?D.push(t):D.splice(i,1);put(s,i<0?'تقبّل الله':'اتشالت العلامة')}};

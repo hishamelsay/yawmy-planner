@@ -1,0 +1,2 @@
+@keyframes ww{to{transform:translateX(-60px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}

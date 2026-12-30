@@ -1,0 +1,4 @@
+/* ── إنجاز الأسبوع ── */
+function wkChart(){const w=satOf(day),t=key(noon()),v=[...Array(7)].map((_,i)=>{const k=key(add(w,i));return[k,k>t?0:dayPct(k),add(w,i)]}),C=$('#wChart');if(C.children.length!==7)C.innerHTML=v.map(()=>'<button><b class="num"></b><span><i style="transform:scaleY(0)"></i></span><em style="font-style:normal"></em></button>').join('');
+  requestAnimationFrame(()=>v.forEach(([k,p,d],i)=>{const b=C.children[i];b.dataset.k=k;b.className=k===key(day)?'cur':'';b.firstChild.textContent=k>t?'':ar(Math.round(p*100))+'٪';b.querySelector('i').style.transform=`scaleY(${p})`;b.lastChild.textContent=fmt(d,{weekday:'long'}).replace('ال','')}));const p=v.filter(x=>x[0]<=t);$('#wcSum').textContent=p.length?`المتوسط ${ar(Math.round(p.reduce((a,x)=>a+x[1],0)/p.length*100))}٪`:''}
+$('#wChart').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setDay(dk(k))};

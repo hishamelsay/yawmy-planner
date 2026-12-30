@@ -1,0 +1,12 @@
+/* ═════════ لون الموقع: الزراير الأساسية واللي متحدد بس. الرسومات وألوان المعاني زي ما هي ═════════ */
+[data-ac=hib]{--ac:#C52C61;--aci:#FFFFFF;--ac2:#A3214E}[data-ac=hib][data-theme=night]{--ac2:#C0325F}
+[data-ac=nil]{--ac:#3F66DE;--aci:#FFFFFF;--ac2:#2F4FBE}[data-ac=nil][data-theme=night]{--ac2:#4668DF}
+[data-ac=mint]{--ac:#35C493;--aci:#08251B;--ac2:#0B7A56}[data-ac=mint][data-theme=night]{--ac2:#0F8560}
+[data-ac=vio]{--ac:#7F52DC;--aci:#FFFFFF;--ac2:#6339B8}[data-ac=vio][data-theme=night]{--ac2:#7C52D8}
+html[data-ac] :is(.btn.go,.fadb,.mplus,.calbtns .go,.pff i){background:var(--ac);color:var(--aci)}html[data-ac] :is(.btn.go,.fadb,.mplus,.calbtns .go) svg{stroke:currentColor}
+html[data-ac] :is(.nav [aria-current],.icon.me,.week [aria-current=date],.pfq [aria-pressed=true],.pfey[aria-pressed=true],.rad :checked+span,.snz [aria-pressed=true],.rdays [aria-pressed=true]){background:var(--ac2);color:#fff}
+html[data-ac] :is(.sw:checked,[aria-pressed=true] .box){background:var(--ac2);border-color:var(--ac2)}
+html[data-ac] .sub [aria-current]{border-color:var(--ac)}html[data-ac] .dock .quick{box-shadow:0 0 0 2px var(--ac2),0 10px 30px rgb(10 20 40/.22)}html[data-ac] .qfo i.on{background:var(--ac);border-color:var(--ac)}
+html[data-ac] :is(.sf input,.sf textarea,.fin):focus{border-color:var(--ac)}
+.acq{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.acq button{display:grid;justify-items:center;gap:5px;min-width:66px;min-height:62px;padding:8px 4px 5px;border-radius:12px;font-size:.82rem;font-weight:700;color:var(--muted);transition:background-color .16s ease}
+.acq i{width:28px;height:28px;border-radius:50%;background:var(--c);transition:box-shadow .16s ease}.acq [aria-pressed=true]{color:var(--ink);background:var(--sunk)}.acq [aria-pressed=true] i{box-shadow:0 0 0 3px var(--sunk),0 0 0 5px var(--c)}

@@ -1,0 +1,4 @@
+/* ── العادات والمصروف والفواتير والمواعيد ── */
+function habSheet(h){sheet({i:'i-tile',h:h?'عدّل العادة':'عادة جديدة',f:[{k:'n',l:'اسم العادة',v:h?.name,p:'مشي ٢٠ دقيقة',req:'اكتب اسم العادة'},{k:'m',l:'شكل البلاطة',t:'seg',v:h?.m??S.habits.length%4,o:M.map((x,i)=>[i,`<svg viewBox="0 0 40 40" width="34" height="34" style="border-radius:7px" role="img" aria-label="شكل ${ar(i+1)}">${x}</svg>`])},{k:'wd',l:'بتعملها إمتى؟',t:'seg',v:h?.wd||'0123456',o:HWD}],
+  ok(v){const s=snap();if(h){h.name=v.n;h.m=+v.m;h.wd=v.wd}else S.habits.push({id:uid(),name:v.n,m:+v.m,wd:v.wd,days:{}});put(s,h?'العادة اتعدّلت':'العادة اتركّبت')},del:h?()=>{const s=snap();S.habits=S.habits.filter(x=>x!==h);put(s,'العادة اتمسحت')}:0,delTxt:'امسح العادة بكل أيامها'})}
+$('#habAdd').onclick=()=>habSheet();$('#hb').addEventListener('click',e=>{const n=e.target.closest('.n');if(n)habSheet(S.habits[n.dataset.e])});

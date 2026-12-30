@@ -1,0 +1,11 @@
+/* ── المؤقت ── */
+const PRE=[['شفطة',10,5],['خمسينة',25,5],['كوباية',50,10],['براد',90,20],['على مزاجك',40,10]];let T={brew:0,mode:'focus',pre:1,phase:'work',n:0,end:0,left:1500,task:'',iv:0};
+const wrkM=()=>PRE[T.pre][1]+(T.add||0), rstM=()=>{const r=PRE[T.pre][2];return T.n&&T.n%4===0?Math.max(r,Math.min(30,r*3)):r}, tot=()=>T.mode==='stop'?0:T.mode==='down'?((T.dm||10)+(T.add||0))*60:T.phase==='work'?wrkM()*60:(rstM()+(T.add||0))*60, cur=()=>T.mode==='stop'?(T.end?Math.floor((Date.now()-T.end)/1000):T.left):T.end?Math.max(0,Math.ceil((T.end-Date.now())/1000)):T.left;
+function setT(o){tmPart();clearInterval(T.iv);Object.assign(T,{end:0,iv:0,brew:0,add:0},o);T.left=tot();tmSave();tea();if(V==='timer')vTimer()}
+let AC,amb;const ctx=()=>{AC??=new (window.AudioContext||window.webkitAudioContext)();AC.resume();return AC};
+function beep(){try{const a=ctx();[660,880].forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(a.destination);o.start(t);o.stop(t+1)})}catch{}}
+const SND=['من غير','بحر إسكندرية','مروحة السقف','مطر على الشباك','قهوة بلدي'];let sn=0,tink;
+function sound(i){amb?.forEach(n=>n.stop());amb=null;clearTimeout(tink);sn=i;if(!i)return;const a=ctx(),b=a.createBuffer(1,a.sampleRate*4,a.sampleRate),d=b.getChannelData(0);let z=0;for(let j=0;j<d.length;j++){const w=Math.random()*2-1;z=(z+.02*w)/1.02;d[j]=i===3?w*.25:z*3.2}
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),o=a.createOscillator(),og=a.createGain();s.buffer=b;s.loop=true;f.type=i===3?'highpass':i===4?'bandpass':'lowpass';f.frequency.value=[0,650,260,1800,420][i];g.gain.value=[0,.35,.6,.22,.4][i];o.frequency.value=[0,.11,3.2,.05,.3][i];og.gain.value=[0,.25,.18,.04,.12][i];o.connect(og).connect(g.gain);s.connect(f).connect(g).connect(a.destination);s.start();o.start();amb=[s,o];if(i===4)tinks()}
+/* رنّة المعلقة في الكوباية */
+function tinks(){tink=setTimeout(()=>{if(sn!==4)return;const a=ctx();[0,.13,.27].forEach((d,j)=>{const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+d;o.frequency.value=2300+j*260;g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0005,t+.25);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.3)});tinks()},5000+Math.random()*9000)}

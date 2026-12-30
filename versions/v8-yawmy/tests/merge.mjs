@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { suite, HERE } from './lib.mjs';
 const { test, run } = suite('merge');
-const { merge3, eq } = new Function(fs.readFileSync(path.join(HERE, '../src/sync.js'), 'utf8') + ';return{merge3,eq}')();
+const { merge3, eq } = new Function(fs.readFileSync(path.join(HERE, '../src/data/sync.js'), 'utf8') + ';return{merge3,eq}')();
 const c = o => JSON.parse(JSON.stringify(o)), M = (b, m, t, u) => merge3(c(b), c(m), c(t), u), r = (id, o = {}) => ({ id, ...o });
 
 test('إضافة عند الاتنين: الاتنين يفضلوا بالترتيب', () => assert.deepEqual(M({ shop: [r(1)] }, { shop: [r(1), r(2)] }, { shop: [r(1), r(3)] }), { shop: [r(1), r(2), r(3)] }));

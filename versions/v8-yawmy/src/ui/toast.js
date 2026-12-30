@@ -1,0 +1,2 @@
+let tt;/* snap: الحالة قبل الحركة. «رجّعها» بتعكس الحركة دي بس، واللي اتكتب بعدها بيفضل. keep: الحاجات اللي راحت ماتدخلش السلة */
+function toast(msg,snap,back,keep){if(snap&&!keep)trAdd(snap);const now=snap?JSON.stringify(S):'';const t=$('#toast'),b=t.querySelector('button');t.firstElementChild.textContent=msg;b.hidden=!snap;b.onclick=()=>{const X=[];merge3(JSON.parse(now),S,JSON.parse(snap),X);if(X.length)trIn(X);save();if(back)day=back;render();t.classList.remove('show')};t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),5000)}

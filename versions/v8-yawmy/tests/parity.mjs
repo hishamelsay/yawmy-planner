@@ -15,7 +15,7 @@ test('التقويم والتنبيهات والجرد', async () => { await bot
 for (const th of ['night', 'day']) test('محتوى كل صفحة: ' + th, async () => {
   const pages = await a.ev(`S.theme='${th}';paint();return [...new Set([...Object.keys(PNAME),'me'])]`); await b.ev(`S.theme='${th}';paint()`); assert.equal(pages.length, 24);
   for (const v of pages) {
-    const g = `const I=new Map,wk=(o,p)=>{for(const k in o){const v=o[k];if(v&&typeof v==='object'){if(typeof v.id==='string')I.set(v.id,'@'+p+'/'+k);wk(v,p+'/'+k)}}};location.hash='${v}';await new Promise(r=>setTimeout(r,250));wk(S,'');return document.body.innerHTML.replace(/<script>[\\s\\S]*?<\\/script>/g,'').replace(/blob:[^"')]+/g,'blob').replace(/[\\w-]{8,}/g,x=>I.get(x)||x)`; // رقم كل سجل بيتبدل بمكانه، لأن شكل الأرقام اتغير في v8
+    const g = `const I=new Map,wk=(o,p)=>{for(const k in o){const v=o[k];if(v&&typeof v==='object'){if(typeof v.id==='string')I.set(v.id,'@'+p+'/'+k);wk(v,p+'/'+k)}}};location.hash='${v}';await new Promise(r=>setTimeout(r,250));wk(S,'');return document.body.innerHTML.replace(/\\n(\\s*\\n)+/g,'\\n').replace(/<script>[\\s\\S]*?<\\/script>/g,'').replace(/blob:[^"')]+/g,'blob').replace(/[\\w-]{8,}/g,x=>I.get(x)||x)`; // رقم كل سجل بيتبدل بمكانه، لأن شكل الأرقام اتغير في v8
     const [x, y] = await Promise.all([a.ev(g), b.ev(g)]); if (x !== y) { let i = 0; while (x[i] === y[i]) i++; assert.fail(`${v}: v7 «${x.slice(i - 60, i + 80)}» و v8 «${y.slice(i - 60, i + 80)}»`); }
   }
 });
