@@ -40,7 +40,7 @@ function syTake(y,R,ver,mode){if(noSv)throw Error('space');catchUp();
 async function syRun(call){const y=syLoad(),bad=new Set,odd=[];let hi=null,all=false;
   for(let n=0;n<40;n++){
     if(!hi){hi=await call('hello',[y.dev,/Mobi|Android/i.test(navigator.userAgent)?'موبايل':'كمبيوتر']);if(!hi.ok)return hi.code;cloud.terms=hi.terms;if(hi.deleteAt)return'deleting';if(!hi.agreed)return'terms';
-      if(y.epoch!==hi.epoch){all=!!y.epoch;y.epoch=hi.epoch;y.pend=null}}
+      if(y.epoch!==hi.epoch){all=!!y.epoch;if(all)store.drop('up');y.epoch=hi.epoch;y.pend=null}}
     if(y.pend){const p=y.pend,r=await call('push',[y.dev,p.id,y.epoch,p.base,SYV,p.items]);
       if(r.ok){for(const x of p.items)if(x.d===null)delete y.C[`${x.k}/${x.p}`];else y.C[`${x.k}/${x.p}`]=x.d;y.ver=r.ver}
       y.pend=null;syPut(y);

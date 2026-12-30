@@ -105,4 +105,21 @@ await t('من غير إعدادات بيقول كده، والردود مابت�
   assert.equal((await browser({})('me')).code, 'setup');
   const r = await handle(new Request(ORIGIN + '/api/me', { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/json' }, body: '{}' }), ENV, sb.fetch); assert.equal(r.headers.get('cache-control'), 'no-store');
 });
+await t('الصور: محتاجة المفتاح السري وحد متحدد، وكل واحد بيشوف ملفاته بس', async () => {
+  const env = { ...ENV, SUPABASE_SECRET: sb.secret }, B = await account('pic@example.com', env), C = await account('pic2@example.com', env); await ready(B); await ready(C);
+  const upload = async (X, mid, bytes, type = 'image/webp', head = {}) => X('media_up', {}, { raw: bytes, headers: { 'content-type': type, 'x-media-id': mid, ...head } });
+  const get = async (X, mid) => { const r = await handle(new Request(ORIGIN + '/api/media_get', { method: 'POST', headers: { origin: ORIGIN, 'content-type': 'application/json', cookie: Object.entries(X.jar).map(x => x.join('=')).join('; ') }, body: JSON.stringify({ id: mid }) }), env, sb.fetch); return { type: r.headers.get('content-type'), at: r.headers.get('content-disposition'), sniff: r.headers.get('x-content-type-options'), text: await r.text() }; };
+  assert.equal((await upload(B, 'a1', 'pic1')).code, 'media_closed'); // الحد لسه ماتحددش
+  await pg.query('update app.limits set media_bytes = 40');
+  assert.deepEqual(await upload(B, 'a1', 'pic1'), { ok: true }, sb.dbError); assert.deepEqual(await upload(B, 'a1', 'pic1'), { ok: true }); assert.equal(sb.files.size, 1);
+  assert.equal((await upload(B, 'a1', 'another one')).code, 'media_reused'); assert.equal((await upload(B, 'big', 'x'.repeat(60))).code, 'full');
+  const g = await get(B, 'a1'); assert.deepEqual([g.text, g.type, g.at, g.sniff], ['pic1', 'image/webp', 'attachment', 'nosniff']);
+  assert.match((await get(C, 'a1')).text, /"code":"media"/); assert.match((await get(browser(env), 'a1')).text, /"code":"auth"/);
+  assert.equal((await upload(B, 'h1', 'text', 'text/html')).ok, true); assert.equal((await get(B, 'h1')).type, 'application/octet-stream');
+  for (const bad of ['a.b', 'a/b', '']) assert.ok(['media', 'origin'].includes((await upload(B, bad, 'x')).code), bad);
+  assert.equal((await upload(B, 'a9', 'x', 'image/webp', { origin: 'https://evil.test' })).code, 'origin');
+  assert.equal((await browser()('media_up', {}, { raw: 'x', headers: { 'x-media-id': 'z' } })).code, 'media_closed'); // من غير مفتاح سري
+  assert.equal((await B('media_add', { p_id: 'q', p_mime: 'image/webp', p_bytes: 1 })).code, 'none');
+  assert.equal((await B('media_used', { p_ids: ['a1'] })).ok, true);
+});
 await pg.close(); end();

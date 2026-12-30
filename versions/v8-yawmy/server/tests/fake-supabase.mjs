@@ -10,9 +10,19 @@ export function fakeSupabase(pg) {
   const open = u => { const sid = id(), refresh_token = id(); const at = `x.${b64({ sub: u.id, sid, exp: Math.floor(Date.now() / 1000) + S.life })}.x`; sessions.set(sid, { u, rt: refresh_token }); return { access_token: at, refresh_token, user: pub(u) }; };
   const who = t => { try { const c = JSON.parse(Buffer.from(t.split('.')[1], 'base64url')), s = sessions.get(c.sid); return s && c.exp > Date.now() / 1000 ? { ...s, sid: c.sid } : null; } catch { return null; } };
   const code = u => { const c = String(100000 + S.mail.length * 7); S.mail.push({ to: u.email, code: c }); u.code = c; };
+  const files = S.files = new Map; S.secret = 'secret-key';
   S.expireAll = () => { S.life = -10; }; S.user = e => users.get(e);
   S.fetch = async (url, o) => {
-    const x = new URL(url), path = x.pathname, b = o.body ? JSON.parse(o.body) : {}, t = o.headers.authorization?.slice(7);
+    const x = new URL(url), path = x.pathname, t = o.headers.authorization?.slice(7);
+    if (path.startsWith('/storage/v1/object/')) { // المخزن: بالمفتاح السري بس
+      log.push({ path, headers: o.headers });
+      if (S.down) throw new TypeError('network');
+      if (o.headers.apikey !== S.secret || t !== S.secret) return res(400, { statusCode: '403', message: 'denied' });
+      const key = path.slice(19).replace(/^authenticated\//, '');
+      if (o.method === 'POST') { if (files.has(key)) return res(400, { statusCode: '409', message: 'The resource already exists' }); files.set(key, Buffer.from(o.body)); return res(200, { Key: key }); }
+      return files.has(key) ? new Response(files.get(key)) : res(400, { statusCode: '404' });
+    }
+    const b = o.body ? JSON.parse(o.body) : {};
     log.push({ path: path + x.search, headers: o.headers, body: b });
     if (S.down) throw new TypeError('network');
     if (path === '/auth/v1/signup') {

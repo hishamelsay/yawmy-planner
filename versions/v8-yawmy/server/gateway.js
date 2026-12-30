@@ -1,12 +1,16 @@
 /* البوابة بين الموقع وSupabase. على نفس عنوان الموقع: /api/<الباب>
    المتصفح مايشوفش مفاتيح الجلسة خالص: بتتحط في Cookie الكود مايقدرش يقراها.
-   env: SUPABASE_URL، SUPABASE_KEY (العام)، SUPABASE_SECRET (اختياري: عشان حدود المحاولات تتحسب على IP المستخدم مش IP البوابة) */
+   env: SUPABASE_URL، SUPABASE_KEY (العام)، SUPABASE_SECRET (عشان حدود المحاولات تتحسب على IP المستخدم، ولازم للصور: المخزن مقفول والبوابة بس اللي بتكتب وتقرا منه) */
 const RPC = {
   hello: ['p_device', 'p_name'], agree: ['p_kind', 'p_ver'], pull: ['p_device', 'p_epoch', 'p_since', 'p_next'],
   push: ['p_device', 'p_push', 'p_epoch', 'p_base', 'p_schema', 'p_items'], restore_day: ['p_device', 'p_day'],
-  devices: [], revoke_device: ['p_device'], media_add: ['p_id', 'p_mime', 'p_bytes'], media_ready: ['p_id'], media_used: ['p_ids'], cancel_delete: []
+  devices: [], revoke_device: ['p_device'], media_used: ['p_ids'], cancel_delete: []
 };
 export const PASS_MIN = 15, PASS_MAX = 72; // الحد الأقصى بالبايت: bcrypt بيهمل اللي بعده
+export const MEDIA_MAX = 26214400; // ٢٥ ميجا للملف، زي جدول الصور
+const MID = /^[A-Za-z0-9_-]{1,64}$/;
+/* نوع الملف من المتصفح: أي حاجة ممكن تتنفّذ أو شكلها غريب بتتخزن كملف عادي */
+const safeMime = t => { const m = String(t || '').split(';')[0].trim().toLowerCase(); return m.length <= 100 && /^[a-z]+\/[a-z0-9.+-]+$/.test(m) && !/html|svg|javascript|xml/.test(m) ? m : 'application/octet-stream'; };
 const AT = '__Host-yw_at', RT = '__Host-yw_rt', KEEP = 60 * 60 * 24 * 60;
 
 const json = (body, status = 200, cookies = []) => {
@@ -40,11 +44,12 @@ export async function handle(req, env, net = fetch) {
   const url = new URL(req.url), fn = url.pathname.replace(/^\/api\//, '');
   if (req.method !== 'POST') return no('method', 405);
   /* طلب من موقع تاني مايعدّيش: نفس العنوان، ونوع محتوى مايتبعتش من فورم عادي */
-  if (req.headers.get('origin') !== url.origin || !/^application\/json\b/.test(req.headers.get('content-type') || '')) return no('origin', 403);
+  const up = fn === 'media_up'; // الملف نفسه هو جسم الطلب، ورقمه في خانة خاصة موقع تاني مايقدرش يبعتها
+  if (req.headers.get('origin') !== url.origin || !(up ? req.headers.get('x-media-id') : /^application\/json\b/.test(req.headers.get('content-type') || ''))) return no('origin', 403);
   if (!env.SUPABASE_URL || !env.SUPABASE_KEY) return no('setup', 500);
-  const max = fn === 'push' ? 8e6 : fn === 'media_used' ? 2e5 : 4096;
+  const max = up ? MEDIA_MAX : fn === 'push' ? 8e6 : fn === 'media_used' ? 2e5 : 4096;
   if (+req.headers.get('content-length') > max) return no('big', 413);
-  let body; try { const t = await req.text(); if (t.length > max) return no('big', 413); body = JSON.parse(t || '{}'); } catch { return no('bad', 400); }
+  let body = {}; if (!up) try { const t = await req.text(); if (t.length > max) return no('big', 413); body = JSON.parse(t || '{}'); } catch { return no('bad', 400); }
   if (!body || typeof body !== 'object') return no('bad', 400);
 
   const ip = req.headers.get('cf-connecting-ip');
@@ -67,24 +72,29 @@ export async function handle(req, env, net = fetch) {
   const code = typeof body.code === 'string' ? body.code.replace(/\s/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)) : '';
 
   /* الجلسة: لو مفتاح الدخول خلص بيتجدد من غير ما الموقع يحس. بترجّع null لو لازم يدخل تاني */
-  let fresh = [];
+  let fresh = [], token0 = null;
   const session = async force => {
+    if (!force && token0) return token0; // اتجدد في نفس الطلب: الكوكي القديمة خلاص اتلغت
     const c = readCookies(req), at = c[AT], rt = c[RT];
     if (!force && at && claims(at)?.exp - 60 > Date.now() / 1000) return at;
     if (!rt) return null;
     const r = await sb('/auth/v1/token?grant_type=refresh_token', { data: { refresh_token: rt }, auth: true });
-    if (r.status === 200 && r.data?.access_token) { fresh = setSession(r.data); return r.data.access_token; }
+    if (r.status === 200 && r.data?.access_token) { fresh = setSession(r.data); return token0 = r.data.access_token; }
     if (r.status === 400 || r.status === 401 || r.status === 403) return null;
     throw Error('refresh');
   };
-  const rpc = async (name, args) => {
-    let token = await session(); if (!token) return no('auth', 200, clear);
+  /* نداء للداتابيز باسم المستخدم. بيرجّع {data}، أو {res} لو الطلب لازم يقف */
+  const db = async (name, args) => {
+    let token = await session(); if (!token) return { res: no('auth', 200, clear) };
     const go = () => sb('/rest/v1/rpc/' + name, { token, data: args, headers: { 'content-profile': 'api' } });
     let r = await go();
-    if (r.status === 401) { token = await session(true); if (!token) return no('auth', 200, clear); r = await go(); }
-    if (r.status !== 200) return json({ ok: false, code: 'server' }, 502, fresh);
-    return json(r.data, 200, fresh);
+    if (r.status === 401) { token = await session(true); if (!token) return { res: no('auth', 200, clear) }; r = await go(); }
+    if (r.status !== 200) return { res: json({ ok: false, code: 'server' }, 502, fresh) };
+    return { data: r.data };
   };
+  const rpc = async (name, args) => { const x = await db(name, args); return x.res || json(x.data, 200, fresh); };
+  /* المخزن بالمفتاح السري، والمكان دايمًا من الداتابيز مش من المتصفح */
+  const store = (path, o) => net(env.SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/object/' + path, { ...o, headers: { apikey: env.SUPABASE_SECRET, authorization: 'Bearer ' + env.SUPABASE_SECRET, ...o.headers } });
   const passLogin = (e, p) => sb('/auth/v1/token?grant_type=password', { data: { email: e, password: p, ...captcha }, auth: true });
   const who = u => ({ ok: true, user: { id: u.id, email: u.email, name: String(u.user_metadata?.name || '').slice(0, 60) } });
 
@@ -92,6 +102,29 @@ export async function handle(req, env, net = fetch) {
     if (Object.hasOwn(RPC, fn)) { // كود المزامنة بيبعت الخانات بالترتيب (قايمة)، والشاشات بأسمائها
       const v = Array.isArray(body) ? Object.fromEntries(RPC[fn].map((k, i) => [k, body[i]])) : body;
       return await rpc(fn, Object.fromEntries(RPC[fn].filter(k => v[k] !== undefined).map(k => [k, v[k]])));
+    }
+    if (up || fn === 'media_get') {
+      if (!env.SUPABASE_SECRET) return no('media_closed');
+      const mid = up ? req.headers.get('x-media-id') : body.id;
+      if (typeof mid !== 'string' || !MID.test(mid)) return no('media');
+      if (!up) {
+        const x = await db('media_path', { p_id: mid }); if (x.res) return x.res; if (!x.data.ok) return json(x.data, 200, fresh);
+        const r = await store('authenticated/media/' + x.data.path, { method: 'GET' });
+        if (r.status !== 200) return json({ ok: false, code: 'server' }, 502, fresh);
+        const h = new Headers({ 'content-type': x.data.mime, 'content-disposition': 'attachment', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+        for (const c of fresh) h.append('set-cookie', c);
+        return new Response(r.body, { status: 200, headers: h });
+      }
+      const file = await req.arrayBuffer(), mime = safeMime(req.headers.get('content-type'));
+      if (!file.byteLength) return no('media'); if (file.byteLength > MEDIA_MAX) return no('big', 413);
+      const a = await db('media_add', { p_id: mid, p_mime: mime, p_bytes: file.byteLength }); if (a.res) return a.res;
+      if (!a.data.ok) return json(a.data, 200, fresh);
+      if (!a.data.ready) {
+        const r = await store('media/' + a.data.path, { method: 'POST', body: file, headers: { 'content-type': mime } });
+        if (r.status !== 200 && !/"409"|already exists/i.test(await r.text())) return json({ ok: false, code: 'server' }, 502, fresh);
+        const z = await db('media_ready', { p_id: mid }); if (z.res) return z.res;
+      }
+      return json({ ok: true }, 200, fresh);
     }
     if (fn === 'signup') {
       const name = typeof body.name === 'string' ? body.name.trim() : '';

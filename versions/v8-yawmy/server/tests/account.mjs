@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict'; import fs from 'node:fs'; import path from 'node:path';
 import { database, suite } from './lib.mjs'; import { fakeSupabase } from './fake-supabase.mjs'; import { handle } from '../gateway.js';
 import { serve, browser, start, wait, V8 } from '../../tests/lib.mjs';
-const { t, end } = suite('الحساب'), pg = await database(), sb = fakeSupabase(pg), ENV = { SUPABASE_URL: 'https://p.supabase.test', SUPABASE_KEY: 'public-key' };
+const { t, end } = suite('الحساب'), pg = await database(), sb = fakeSupabase(pg), ENV = { SUPABASE_URL: 'https://p.supabase.test', SUPABASE_KEY: 'public-key', SUPABASE_SECRET: sb.secret };
 const gate = async (q, r) => {
-  let b = ''; for await (const x of q) b += x;
-  const res = await handle(new Request(`http://${q.headers.host}${q.url}`, { method: q.method, headers: q.headers, body: b || undefined }), ENV, sb.fetch);
-  r.writeHead(res.status, [...res.headers]); r.end(await res.text());
+  const parts = []; for await (const x of q) parts.push(x); const b = Buffer.concat(parts);
+  const res = await handle(new Request(`http://${q.headers.host}${q.url}`, { method: q.method, headers: q.headers, body: b.length ? b : undefined }), ENV, sb.fetch);
+  r.writeHead(res.status, [...res.headers]); r.end(Buffer.from(await res.arrayBuffer()));
 };
 const br = await browser(), open = [], PASS = 'الشاي بالنعناع كل صبح', day = '2026-12-30';
 async function dev(api = gate, size) {
@@ -66,6 +66,14 @@ try {
     await until(d, `await cloudGo();return cloud.st==='ok'&&!syDiff(syLoad().C,sySplit(S)).length`, 'المسح اترفع'); // الحالة كانت «تمام» من قبل الرفع
     await a.ev(`await cloudGo();return 1`); await until(a, `return !S.water['${day}']&&!S.notes['${day}']`, 'اتمسح هناك');
     await a.ev(`S.water['${day}']=6;save();await cloudGo();return 1`); await d.close();
+  });
+  await t('الصور: من غير حد بتفضل على الجهاز ويتقال، ومع حد بتترفع وتنزل على الجهاز التاني', async () => {
+    const pix = `const b=new Blob([new Uint8Array([82,73,70,70,1,2,3,4])],{type:'image/webp'});const id=await ksPut(b);S.prefs.ph=id;save();await cloudGo();await mdSync();return id`;
+    const pid = await a.ev(pix); await until(a, `return cloud.media==='media_closed'`, 'المخزن مقفول'); await acc(a); await until(a, `return $('#pf-acc').textContent.includes('الصور لسه على الجهاز بس')`, 'الرسالة');
+    await pg.query('update app.limits set media_bytes = 1000000');
+    await a.ev(`await cloudGo();await mdSync();return 1`); await until(a, `return !cloud.media&&!!store.json('up')?.['${pid}']`, 'اترفعت'); assert.equal(sb.files.size, 1);
+    const e = await dev(); await acc(e); await tap(e, 'in'); await title(e, 'دخول'); await fill(e, { email: 'sara@example.com', password: PASS }); await ok(e);
+    await until(e, `return !!ACC&&S.prefs.ph==='${pid}'&&(await ksGet('${pid}'))?.size===8`, 'نزلت على التاني'); assert.equal(sb.files.size, 1); assert.deepEqual(e.errors, []); await e.close();
   });
   await t('نسيت الباسورد من أوله لآخره', async () => {
     const c = await dev(); await acc(c); await tap(c, 'in'); await title(c, 'دخول'); await fill(c, { email: 'sara@example.com' }); await c.ev(`$('#shD').click();return 1`); await title(c, 'نسيت الباسورد'); await ok(c); await title(c, 'باسورد جديد');

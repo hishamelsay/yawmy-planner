@@ -3,6 +3,7 @@
 const AC_ERR={bad_login:'الإيميل أو الباسورد مش مظبوط',unconfirmed:'لسه ماأكدتش الإيميل، اكتب الكود اللي وصلك',short:`الباسورد لازم ${ar(15)} حرف على الأقل، جملة سهلة تفتكرها كويسة`,long:'الباسورد أطول من اللازم',common:'الباسورد ده سهل يتخمّن، جرّب جملة من دماغك',
   same:'ده نفس الباسورد القديم',code:'الكود غلط أو خلص وقته',email:'الإيميل مش مكتوب صح',name:'اكتب اسمك',slow:'محاولات كتير، استنى شوية',closed:'التسجيل مقفول دلوقتي',captcha:'أكّد إنك مش روبوت',auth:'ادخل تاني',origin:'افتح يومي من عنوانه الأصلي',server:'مفيش اتصال دلوقتي، جرّب كمان شوية'};
 const AC_ST={off:'',run:'بيتزامن',ok:'كله متزامن',part:'في حاجة ماترفعتش',wait:'مفيش نت، هيتزامن لما يرجع',auth:'ادخل تاني عشان يتزامن',revoked:'الجهاز ده اتشال من الأكونت',demo:'اللي قدامك أمثلة، ومابتترفعش',terms:'محتاج موافقتك',deleting:'الحساب مستني يتمسح',old_app:'حدّث الصفحة',space:'المساحة على الجهاز مليانة',full:'المساحة على السيرفر خلصت',busy:'بيتزامن',devices:'وصلت لأقصى عدد أجهزة'};
+const MD_ST={media_closed:'الكلام متزامن، والصور لسه على الجهاز بس',full:'مساحة الصور على السيرفر خلصت',server:'الكلام متزامن، وفي صور لسه ماوصلتش'};
 let acOn=!!ACC, acMe=null;
 try{acMe=ACC?store.json('me'):null}catch{}
 /* بيرجّع رد البوابة، أو {ok:false,code:'server'} لو مفيش اتصال */
@@ -53,6 +54,7 @@ function acStatus(st){
   /* أكونت جديد وفاضي: أسئلة أول مرة بعد أول مزامنة، مش وبياناته لسه بتنزل */
   if(st==='ok'&&!S.name&&acMe?.name){S.name=acMe.name.slice(0,24);save();render()}
   if(st==='ok'&&!S.prefs.done&&!acWz&&!document.querySelector('dialog[open]')){acWz=true;wzOpen()}
+  if(st==='ok'||st==='part')mdSync().then(()=>acDraw());
   acDraw()}
 
 /* قسم في الإعدادات. بيتضاف من هنا، عشان من غير بوابة الصفحة ماتتغيرش */
@@ -62,7 +64,7 @@ function acBuild(){if($('#pf-acc'))return;const G=$('#pfG');
 function acDraw(){if(!acOn)return;acBuild();const row=(t,b,small='')=>`<div class="pfl"><span>${t}${small&&`<small>${small}</small>`}</span><span class="pfbs">${b.map(([a,n])=>`<button class="btn quiet" data-ac="${a}">${n}</button>`).join('')}</span></div>`;
   const st=cloud.st,on=ACC&&acMe;$('#pfAs').textContent=on?AC_ST[st]||acMe.email:'من غير حساب';
   $('#pf-acc').innerHTML='<h3>حسابي</h3>'+(!ACC?row('حساب على يومي',[['up','اعمل حساب'],['in','دخول']],'بياناتك على كل أجهزتك'):
-    row(esc(acMe?.name||''),st==='auth'?[['in','ادخل']]:[['out','خروج']],esc(acMe?.email||''))+row('المزامنة',st==='deleting'?[['keep','رجّع الحساب']]:[['sync','زامن دلوقتي']],AC_ST[st]||'')+
+    row(esc(acMe?.name||''),st==='auth'?[['in','ادخل']]:[['out','خروج']],esc(acMe?.email||''))+row('المزامنة',st==='deleting'?[['keep','رجّع الحساب']]:[['sync','زامن دلوقتي']],(st==='ok'&&MD_ST[cloud.media])||AC_ST[st]||'')+
     row('أجهزتي',[['dev','اعرضها'],['all','خروج من الكل']])+row('الباسورد',[['pass','غيّره']])+row('امسح الحساب',[['del','امسح']]))}
 DRAW.push(()=>{if(V==='me')acDraw()});
 $('#sh').addEventListener('close',()=>$('#shB').querySelectorAll('[autocomplete$="password"]').forEach(i=>i.value=''));

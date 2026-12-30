@@ -1,8 +1,8 @@
 /* ── باب التخزين ──
    الوحيد اللي بيكلّم تخزين المتصفح. أي كود محتاج يقرا أو يحفظ بيعدّي من هنا، والصور والتسجيلات من data/media.js.
-   me اسم وإيميل الأكونت للعرض، main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور لسه بتتنسخ، bell التنبيهات، timer المؤقّت، sync آخر حاجة متفقين عليها مع السيرفر.
+   me اسم وإيميل الأكونت للعرض، up الصور اللي اترفعت، main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور لسه بتتنسخ، bell التنبيهات، timer المؤقّت، sync آخر حاجة متفقين عليها مع السيرفر.
    لو التخزين مليان أو مقفول بيرمي غلطة، واللي بينده هو اللي بيقرر يعمل إيه */
-const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t',sync:'.sy',me:'.me'};
+const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t',sync:'.sy',me:'.me',up:'.up'};
 /* الأكونت المفتوح في التاب ده. فاضي: من غير أكونت، والأماكن زي ما كانت بالظبط. كل أكونت ليه أماكنه، فاتنين على نفس الجهاز بياناتهم ماتختلطش */
 const ACC=(()=>{try{const v=localStorage.getItem(K+'.who')||'';return /^[\w-]{1,64}$/.test(v)?v:''}catch{return''}})(), KA=ACC?K+'@'+ACC:K;
 const store={

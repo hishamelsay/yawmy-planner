@@ -42,7 +42,7 @@ JS = [
     "features/food/fridge.js", "features/people/person.js", "features/ramadan/owed-days.js", "features/year/harvest.js", "features/home/building.js",
     "features/money/pots.js", "features/home/shopping.js", "features/home/refresh.js", "features/week/page.js", "features/week/section.js",
     "features/week/day.js", "app/sections.js", "app/first-run.js", "ui/winter.js", "features/profile/covers.js", "features/profile/profile.js",
-    "features/profile/settings.js", "data/trash.js", "data/cloud.js", "features/account/account.js", "features/profile/favorites.js", "features/profile/stations.js", "features/profile/letters.js",
+    "features/profile/settings.js", "data/trash.js", "data/cloud.js", "data/cloud-media.js", "features/account/account.js", "features/profile/favorites.js", "features/profile/stations.js", "features/profile/letters.js",
     "features/bell/bell.js", "features/ramadan/core.js", "features/ramadan/lanterns.js", "features/ramadan/day.js", "features/ramadan/khatma.js",
     "features/ramadan/imsakiya.js", "features/ramadan/mesaharati.js", "features/ramadan/sebha.js", "features/ramadan/zakat.js",
     "features/ramadan/harvest.js", "features/ramadan/prep.js", "features/ramadan/phone-calendar.js", "features/ramadan/bell.js", "platform/lock.js",

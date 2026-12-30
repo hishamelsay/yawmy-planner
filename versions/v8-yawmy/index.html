@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-0bZCvFYcb/03kkAVrrgHeC2KAIec43wPmmD8k7p0Uy8='; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-o0paMgXWxRfsfJv6idcf9MBnryMIXRdE7v/D4LZmGd8='; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1929,9 +1929,9 @@ const K='yawmy.v8',K7='yawmy.v7'; let S, day=noon(), V='today';
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,'0')).join(''), dk=k=>new Date(k+'T12:00'), ymOf=d=>key(d).slice(0,7);
 /* ── باب التخزين ──
    الوحيد اللي بيكلّم تخزين المتصفح. أي كود محتاج يقرا أو يحفظ بيعدّي من هنا، والصور والتسجيلات من data/media.js.
-   me اسم وإيميل الأكونت للعرض، main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور لسه بتتنسخ، bell التنبيهات، timer المؤقّت، sync آخر حاجة متفقين عليها مع السيرفر.
+   me اسم وإيميل الأكونت للعرض، up الصور اللي اترفعت، main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور لسه بتتنسخ، bell التنبيهات، timer المؤقّت، sync آخر حاجة متفقين عليها مع السيرفر.
    لو التخزين مليان أو مقفول بيرمي غلطة، واللي بينده هو اللي بيقرر يعمل إيه */
-const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t',sync:'.sy',me:'.me'};
+const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t',sync:'.sy',me:'.me',up:'.up'};
 /* الأكونت المفتوح في التاب ده. فاضي: من غير أكونت، والأماكن زي ما كانت بالظبط. كل أكونت ليه أماكنه، فاتنين على نفس الجهاز بياناتهم ماتختلطش */
 const ACC=(()=>{try{const v=localStorage.getItem(K+'.who')||'';return /^[\w-]{1,64}$/.test(v)?v:''}catch{return''}})(), KA=ACC?K+'@'+ACC:K;
 const store={
@@ -5243,7 +5243,7 @@ function syTake(y,R,ver,mode){if(noSv)throw Error('space');catchUp();
 async function syRun(call){const y=syLoad(),bad=new Set,odd=[];let hi=null,all=false;
   for(let n=0;n<40;n++){
     if(!hi){hi=await call('hello',[y.dev,/Mobi|Android/i.test(navigator.userAgent)?'موبايل':'كمبيوتر']);if(!hi.ok)return hi.code;cloud.terms=hi.terms;if(hi.deleteAt)return'deleting';if(!hi.agreed)return'terms';
-      if(y.epoch!==hi.epoch){all=!!y.epoch;y.epoch=hi.epoch;y.pend=null}}
+      if(y.epoch!==hi.epoch){all=!!y.epoch;if(all)store.drop('up');y.epoch=hi.epoch;y.pend=null}}
     if(y.pend){const p=y.pend,r=await call('push',[y.dev,p.id,y.epoch,p.base,SYV,p.items]);
       if(r.ok){for(const x of p.items)if(x.d===null)delete y.C[`${x.k}/${x.p}`];else y.C[`${x.k}/${x.p}`]=x.d;y.ver=r.ver}
       y.pend=null;syPut(y);
@@ -5271,11 +5271,30 @@ function cloudPing(){if(!cloud.call||cloud.st==='run')return void(cloud.again=tr
 function cloudOn(call=cloudNet){if(!ACC||!crypto.subtle||!navigator.locks)return false;const first=!cloud.call;cloud.call=call;
   if(first){addEventListener('online',()=>{cloud.fail=0;cloudGo()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){cloud.fail=0;cloudGo()}});setInterval(()=>{if(!document.hidden&&!cloud.fail)cloudGo()},60000)}
   cloudGo();return true}
+/* ═════════ الصور والتسجيلات على السيرفر ═════════
+   بعد كل مزامنة: اللي على الجهاز ومستخدم بيترفع مرة واحدة، واللي مستخدم وناقص هنا بينزل. الفشل مابيمسحش حاجة، وبيتجرّب المرة الجاية */
+const MD_MAX=26214400;let mdBusy=null,mdSent='';
+const mdSync=()=>mdBusy??=mdRun().catch(()=>{cloud.media='server'}).finally(()=>mdBusy=null);
+const mdPost=(fn,headers,body)=>fetch('/api/'+fn,{method:'POST',headers,body,signal:AbortSignal.timeout(120000)});
+async function mdRun(){const used=[...ksUsed()].filter(i=>/^[\w-]{1,64}$/.test(i)).sort();let up={},got=0,stop='';try{up=store.json('up')||{}}catch{}
+  const here=new Set((await ksTx(0,s=>s.getAllKeys())).map(String));
+  for(const id of used){let r;
+    if(here.has(id)){if(up[id])continue;const b=await ksGet(id);if(!b||b.size>MD_MAX)continue;
+      r=await(await mdPost('media_up',{'x-media-id':id,'content-type':b.type.split(';')[0]||'application/octet-stream'},b)).json()}
+    else{const x=await mdPost('media_get',{'content-type':'application/json'},JSON.stringify({id}));
+      if(x.ok&&x.headers.get('content-disposition')){await ksPut(await x.blob(),id);delete ksUrl[id];got++;r={ok:true}}else r=await x.json()}
+    if(r.ok){up[id]=1;store.set('up',JSON.stringify(up))}
+    else if(r.code!=='media'){stop=r.code;if(['media_closed','auth','server','deleting'].includes(r.code))break} // media: لسه ماترفعتش من جهازها
+  }
+  cloud.media=stop;
+  const sig=used.join();if(sig!==mdSent&&(await(await mdPost('media_used',{'content-type':'application/json'},JSON.stringify({p_ids:used}))).json()).ok)mdSent=sig;
+  if(got)render()}
 /* ═════════ الأكونت: إنشاء ودخول وإعدادات ═════════
    بيظهر بس لو الموقع وراه بوابة (/api). من غيرها يومي زي ما هو بالظبط، ومفيش زرار ولا طلب بيتكرر */
 const AC_ERR={bad_login:'الإيميل أو الباسورد مش مظبوط',unconfirmed:'لسه ماأكدتش الإيميل، اكتب الكود اللي وصلك',short:`الباسورد لازم ${ar(15)} حرف على الأقل، جملة سهلة تفتكرها كويسة`,long:'الباسورد أطول من اللازم',common:'الباسورد ده سهل يتخمّن، جرّب جملة من دماغك',
   same:'ده نفس الباسورد القديم',code:'الكود غلط أو خلص وقته',email:'الإيميل مش مكتوب صح',name:'اكتب اسمك',slow:'محاولات كتير، استنى شوية',closed:'التسجيل مقفول دلوقتي',captcha:'أكّد إنك مش روبوت',auth:'ادخل تاني',origin:'افتح يومي من عنوانه الأصلي',server:'مفيش اتصال دلوقتي، جرّب كمان شوية'};
 const AC_ST={off:'',run:'بيتزامن',ok:'كله متزامن',part:'في حاجة ماترفعتش',wait:'مفيش نت، هيتزامن لما يرجع',auth:'ادخل تاني عشان يتزامن',revoked:'الجهاز ده اتشال من الأكونت',demo:'اللي قدامك أمثلة، ومابتترفعش',terms:'محتاج موافقتك',deleting:'الحساب مستني يتمسح',old_app:'حدّث الصفحة',space:'المساحة على الجهاز مليانة',full:'المساحة على السيرفر خلصت',busy:'بيتزامن',devices:'وصلت لأقصى عدد أجهزة'};
+const MD_ST={media_closed:'الكلام متزامن، والصور لسه على الجهاز بس',full:'مساحة الصور على السيرفر خلصت',server:'الكلام متزامن، وفي صور لسه ماوصلتش'};
 let acOn=!!ACC, acMe=null;
 try{acMe=ACC?store.json('me'):null}catch{}
 /* بيرجّع رد البوابة، أو {ok:false,code:'server'} لو مفيش اتصال */
@@ -5326,6 +5345,7 @@ function acStatus(st){
   /* أكونت جديد وفاضي: أسئلة أول مرة بعد أول مزامنة، مش وبياناته لسه بتنزل */
   if(st==='ok'&&!S.name&&acMe?.name){S.name=acMe.name.slice(0,24);save();render()}
   if(st==='ok'&&!S.prefs.done&&!acWz&&!document.querySelector('dialog[open]')){acWz=true;wzOpen()}
+  if(st==='ok'||st==='part')mdSync().then(()=>acDraw());
   acDraw()}
 
 /* قسم في الإعدادات. بيتضاف من هنا، عشان من غير بوابة الصفحة ماتتغيرش */
@@ -5335,7 +5355,7 @@ function acBuild(){if($('#pf-acc'))return;const G=$('#pfG');
 function acDraw(){if(!acOn)return;acBuild();const row=(t,b,small='')=>`<div class="pfl"><span>${t}${small&&`<small>${small}</small>`}</span><span class="pfbs">${b.map(([a,n])=>`<button class="btn quiet" data-ac="${a}">${n}</button>`).join('')}</span></div>`;
   const st=cloud.st,on=ACC&&acMe;$('#pfAs').textContent=on?AC_ST[st]||acMe.email:'من غير حساب';
   $('#pf-acc').innerHTML='<h3>حسابي</h3>'+(!ACC?row('حساب على يومي',[['up','اعمل حساب'],['in','دخول']],'بياناتك على كل أجهزتك'):
-    row(esc(acMe?.name||''),st==='auth'?[['in','ادخل']]:[['out','خروج']],esc(acMe?.email||''))+row('المزامنة',st==='deleting'?[['keep','رجّع الحساب']]:[['sync','زامن دلوقتي']],AC_ST[st]||'')+
+    row(esc(acMe?.name||''),st==='auth'?[['in','ادخل']]:[['out','خروج']],esc(acMe?.email||''))+row('المزامنة',st==='deleting'?[['keep','رجّع الحساب']]:[['sync','زامن دلوقتي']],(st==='ok'&&MD_ST[cloud.media])||AC_ST[st]||'')+
     row('أجهزتي',[['dev','اعرضها'],['all','خروج من الكل']])+row('الباسورد',[['pass','غيّره']])+row('امسح الحساب',[['del','امسح']]))}
 DRAW.push(()=>{if(V==='me')acDraw()});
 $('#sh').addEventListener('close',()=>$('#shB').querySelectorAll('[autocomplete$="password"]').forEach(i=>i.value=''));

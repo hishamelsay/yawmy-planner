@@ -212,6 +212,16 @@ begin
   return json_build_object('ok', true);
 end $$;
 
+-- مكان ملف جاهز بتاع اللي داخل، عشان البوابة تنزّله
+create function api.media_path(p_id text) returns json language plpgsql stable security definer set search_path = '' as $$
+declare m app.media;
+begin
+  if app.me() is null then return app.no('auth'); end if;
+  select * into m from app.media where user_id = app.me() and media_id = p_id and ready;
+  if not found then return app.no('media'); end if;
+  return json_build_object('ok', true, 'path', m.user_id || '/' || m.media_id, 'mime', m.mime);
+end $$;
+
 -- الملفات اللي لسه مستخدمة. الباقي بياخد تاريخ، ومايتمسحش غير بعد المهلة
 create function api.media_used(p_ids text[]) returns json language plpgsql security definer set search_path = '' as $$
 declare u uuid := app.me();
