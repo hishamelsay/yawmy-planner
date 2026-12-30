@@ -31,6 +31,7 @@ html = f"""<!DOCTYPE html>
 {f("mahatat.css")}
 {f("rama.css")}
 {f("sky.css")}
+{f("phone.css")}
 @keyframes ww{{to{{transform:translateX(-60px)}}}}
 @media(prefers-reduced-motion:reduce){{*,*::before,*::after{{animation:none!important;transition-duration:.01s!important}}}}
 </style>

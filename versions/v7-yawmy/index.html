@@ -1484,6 +1484,44 @@ html[data-ac] :is(.sf input,.sf textarea,.fin):focus{border-color:var(--ac)}
 [data-theme=day] #cTasks .row:not(.sw) .fg{background:none}
 /* أيقونة زرار الشتا على الموبايل تبان في كل وضع */
 .sub .mwn[data-state=snow]{--a:#17506E}.sub .mwn[data-state=lit]{--a:#17233F}
+/* الموبايل بس: مقاسات وطريقة عرض. الترتيب والكلام زي ما هم، ومفيش حاجة هنا بتوصل للتابلت أو الكمبيوتر */
+@media(max-width:620px){
+.g{gap:12px}.side,.two.page,.rgr,.s7g,.s7k,#jMain,.jcols{gap:14px}
+.panel,#v-ramadan .panel,.panel.s7t,.panel.s7x,.panel.s7v,.panel.s7w{padding:16px}
+/* الأزرار والعناوين سطر واحد */
+.btn,.plus,.chips button{white-space:nowrap}.btn.dash{white-space:normal}
+.shg-say .dbtn .btn{padding:0 10px;font-size:.92rem;flex:1 1 auto}
+#wkHow{margin-bottom:0}#wkJobs:not(:has(*)){display:none}#wkFile{margin-top:18px;padding-top:16px}
+/* البيت */
+.hmtp{gap:10px}.hmtp h2{white-space:nowrap}.hmtp .btn{padding-inline:12px;font-size:.9rem}
+/* بلاط العادات */
+#habAdd{margin-top:14px}.hb .n{padding:8px 0 4px;min-height:0}
+/* عامل إيه */
+#mood{display:grid;grid-template-columns:auto auto 1.4fr auto auto;width:100%;gap:5px}#mood button{padding:0 6px;font-size:.84rem}
+.moodc .face{width:92px;height:86px}.vit{margin-top:14px}
+/* بطاريتك ونومك */
+.cell{height:86px;border-radius:22px}.slw{margin-top:10px}
+/* الفلوس: الورق في صف، والخانات من غير فراغات */
+#cash{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#cash button{padding:0;min-width:0}
+.pay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.pay>:not(.sr){width:100%;min-width:0;padding-inline:6px;box-sizing:border-box}.pay input{padding-inline:10px}
+/* الحصّالة والهرم: الرسمة جنب الكلام */
+.potb{grid-template-columns:104px minmax(0,1fr);gap:4px 14px;align-items:start}.potb>svg{max-width:104px;margin:6px 0 0}.potb .big{font-size:1.9rem}
+.potb .notes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0 6px}.potb .notes button{padding:0;min-width:0}
+.gob>svg{max-width:128px}
+.wchart{min-height:140px}
+.cook .plate{width:132px;padding:16px;font-size:1.1rem}
+.copy textarea{min-height:128px}
+/* رمضان */
+.fanl button{min-height:72px;padding-top:10px}.fanl svg{height:44px}#v-ramadan .fanl{gap:4px 0}
+.rdg button{min-height:72px}.kmw{width:min(100%,240px)}
+.prf{flex-wrap:nowrap}.prf button{flex:1 1 auto;padding:0 4px;font-size:.84rem}
+/* جرد الأسبوع */
+#v-week .panel .btn{padding-inline:10px;font-size:.88rem}
+#jL a{padding:12px}#v-week #jL b{margin-top:2px}#v-week #jL .jmb{margin:6px 0 4px;height:38px}
+.jhelp li,#wkHow li{line-height:1.6}
+/* مذاكرتي */
+.s7q button{padding:8px 10px}
+}
 @keyframes ww{to{transform:translateX(-60px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
 </style>
