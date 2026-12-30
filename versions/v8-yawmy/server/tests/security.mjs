@@ -15,6 +15,7 @@ await t('من غير دخول: ولا باب بيفتح', async () => {
   for (const x of f) assert.equal((await as(pg, null, `select api.${x.n}(${Array(x.a).fill('null').join(',')}) r`))[0].r.code, 'auth', x.n);
 });
 await t('الدوال الداخلية والصيانة مقفولة على المستخدم', async () => { for (const x of ['clean()', 'check_all()', `why_bad('a','b','c','d')`]) await no(as(pg, A.u, `select app.${x}`)); });
+await t('الصيانة: للمفتاح السري بس', async () => { for (const [u, role] of [[A.u, 'authenticated'], [null, 'anon']]) for (const x of ['due()', 'files()', "done('{}')"]) await no(as(pg, u, `select maint.${x}`, [], role)); });
 await t('كل واحد بيشوف بياناته بس', async () => {
   const a = await pull(pg, A), b = await pull(pg, B); assert.match(a.items[0].d, /سر أ/); assert.match(b.items[0].d, /سر ب/); assert.equal(a.items.length, 1); assert.equal(b.items.length, 1);
 });

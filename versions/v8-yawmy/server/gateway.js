@@ -1,6 +1,6 @@
 /* البوابة بين الموقع وSupabase. على نفس عنوان الموقع: /api/<الباب>
    المتصفح مايشوفش مفاتيح الجلسة خالص: بتتحط في Cookie الكود مايقدرش يقراها.
-   env: SUPABASE_URL، SUPABASE_KEY (العام)، SUPABASE_SECRET (عشان حدود المحاولات تتحسب على IP المستخدم، ولازم للصور: المخزن مقفول والبوابة بس اللي بتكتب وتقرا منه) */
+   env: SUPABASE_URL، SUPABASE_KEY (العام)، MAINTAIN_KEY (كلمة سر طويلة للمهمة اليومية)، SUPABASE_SECRET (عشان حدود المحاولات تتحسب على IP المستخدم، ولازم للصور: المخزن مقفول والبوابة بس اللي بتكتب وتقرا منه) */
 const RPC = {
   hello: ['p_device', 'p_name'], agree: ['p_kind', 'p_ver'], pull: ['p_device', 'p_epoch', 'p_since', 'p_next'],
   push: ['p_device', 'p_push', 'p_epoch', 'p_base', 'p_schema', 'p_items'], restore_day: ['p_device', 'p_day'],
@@ -40,9 +40,31 @@ export function weakPassword(p, email = '', name = '') {
 const EMAIL = /^[^\s@<>()",;:\\]{1,64}@[^\s@<>()",;:\\]{1,185}\.[^\s@<>()",;:\\.]{2,}$/;
 const AUTH_CODE = { invalid_credentials: 'bad_login', email_not_confirmed: 'unconfirmed', over_request_rate_limit: 'slow', over_email_send_rate_limit: 'slow', weak_password: 'common', same_password: 'same', otp_expired: 'code', captcha_failed: 'captcha', signup_disabled: 'closed', validation_failed: 'bad' };
 
+/* المهمة اليومية: تنضيف، ومسح الحسابات اللي مهلتها خلصت، ومسح ملفاتها. لو حاجة وقعت بتفضل في الدور للمرة الجاية */
+const same = (a, b) => { let d = a.length ^ b.length; for (let i = 0; i < b.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return !d; };
+async function maintain(req, env, net) {
+  const key = env.MAINTAIN_KEY || '';
+  if (key.length < 32 || !env.SUPABASE_SECRET || !env.SUPABASE_URL) return no('none', 404);
+  if (!same(req.headers.get('x-maintain-key') || '', key)) return no('none', 404);
+  const base = env.SUPABASE_URL.replace(/\/$/, ''), h = { apikey: env.SUPABASE_SECRET, authorization: 'Bearer ' + env.SUPABASE_SECRET, 'content-type': 'application/json', 'content-profile': 'maint' };
+  const rpc = async (n, a = {}) => { const r = await net(base + '/rest/v1/rpc/' + n, { method: 'POST', headers: h, body: JSON.stringify(a) }); if (r.status !== 200) throw Error(n); return r.json(); };
+  try {
+    let users = 0; const due = await rpc('due');
+    for (const u of due.users) { if (!/^[0-9a-f-]{36}$/i.test(u)) continue; const r = await net(base + '/auth/v1/admin/users/' + u, { method: 'DELETE', headers: h }); if (r.status === 200 || r.status === 204 || r.status === 404) users++; }
+    const done = [];
+    for (const p of (await rpc('files')).paths) {
+      const r = await net(base + '/storage/v1/object/media/' + p, { method: 'DELETE', headers: { apikey: h.apikey, authorization: h.authorization } });
+      if (r.status === 200 || r.status === 404 || /not.?found|"404"/i.test(await r.text())) done.push(p);
+    }
+    if (done.length) await rpc('done', { p_paths: done });
+    return json({ ok: true, users, files: done.length });
+  } catch { return no('server', 502); }
+}
+
 export async function handle(req, env, net = fetch) {
   const url = new URL(req.url), fn = url.pathname.replace(/^\/api\//, '');
   if (req.method !== 'POST') return no('method', 405);
+  if (fn === 'maintain') return maintain(req, env, net); // مهمة مجدولة، مش متصفح: بمفتاحها هي
   /* طلب من موقع تاني مايعدّيش: نفس العنوان، ونوع محتوى مايتبعتش من فورم عادي */
   const up = fn === 'media_up'; // الملف نفسه هو جسم الطلب، ورقمه في خانة خاصة موقع تاني مايقدرش يبعتها
   if (req.headers.get('origin') !== url.origin || !(up ? req.headers.get('x-media-id') : /^application\/json\b/.test(req.headers.get('content-type') || ''))) return no('origin', 403);

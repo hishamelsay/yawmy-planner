@@ -122,4 +122,17 @@ await t('الصور: محتاجة المفتاح السري وحد متحدد، 
   assert.equal((await B('media_add', { p_id: 'q', p_mime: 'image/webp', p_bytes: 1 })).code, 'none');
   assert.equal((await B('media_used', { p_ids: ['a1'] })).ok, true);
 });
+await t('المهمة اليومية: بمفتاحها بس، وبتمسح الحساب اللي مهلته خلصت وملفاته، وغيره لأ', async () => {
+  const env = { ...ENV, SUPABASE_SECRET: sb.secret, MAINTAIN_KEY: 'm'.repeat(40) }, B = await account('gone@example.com', env), C = await account('stays@example.com', env); await ready(B); await ready(C);
+  await pg.query('update app.limits set media_bytes = 1000');
+  for (const [X, mid] of [[B, 'g1'], [C, 'k1']]) assert.equal((await X('media_up', {}, { raw: 'file', headers: { 'content-type': 'image/webp', 'x-media-id': mid } })).ok, true, sb.dbError);
+  const run = async (key, e = env) => (await handle(new Request(ORIGIN + '/api/maintain', { method: 'POST', headers: key ? { 'x-maintain-key': key } : {} }), e, sb.fetch)).json();
+  for (const [k, e] of [[''], ['x'.repeat(40)], ['m'.repeat(39)], ['short', { ...env, MAINTAIN_KEY: 'short' }]]) assert.equal((await run(k, e)).code, 'none', k);
+  assert.equal((await B('ask_delete', { password: PASS, days: 0 })).ok, true, sb.dbError); const before = sb.files.size;
+  const r = await run(env.MAINTAIN_KEY); assert.equal(r.ok, true, sb.dbError); assert.equal(r.users, 1); assert.ok(r.files >= 1); assert.equal(sb.files.size, before - 1);
+  assert.equal((await B('me')).code, 'auth'); assert.equal((await C('me')).ok, true); assert.equal((await pg.query('select count(*)::int n from app.file_deletions')).rows[0].n, 0);
+  for (const fn of ['maintain', 'due', 'files', 'done', 'maintain_due']) if (fn !== 'maintain') assert.equal((await C(fn)).code, 'none', fn);
+  for (const fn of ['due']) assert.equal((await C(fn)).code, 'none', fn);
+  const me = (await C('me')).user.id; await assert.rejects(pg.transaction(async q => { await q.exec('set local role authenticated'); await q.query('select maint.due()'); }), /permission denied/);
+});
 await pg.close(); end();

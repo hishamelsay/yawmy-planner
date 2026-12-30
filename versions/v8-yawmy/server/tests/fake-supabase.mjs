@@ -19,6 +19,7 @@ export function fakeSupabase(pg) {
       if (S.down) throw new TypeError('network');
       if (o.headers.apikey !== S.secret || t !== S.secret) return res(400, { statusCode: '403', message: 'denied' });
       const key = path.slice(19).replace(/^authenticated\//, '');
+      if (o.method === 'DELETE') return files.delete(key.replace(/^media\//, 'media/')) ? res(200, {}) : res(400, { statusCode: '404', message: 'Object not found' });
       if (o.method === 'POST') { if (files.has(key)) return res(400, { statusCode: '409', message: 'The resource already exists' }); files.set(key, Buffer.from(o.body)); return res(200, { Key: key }); }
       return files.has(key) ? new Response(files.get(key)) : res(400, { statusCode: '404' });
     }
@@ -38,6 +39,10 @@ export function fakeSupabase(pg) {
     if (path === '/auth/v1/token') { // التجديد: المفتاح القديم بيتلغي
       for (const [sid, s] of sessions) if (s.rt === b.refresh_token) { sessions.delete(sid); return res(200, open(s.u)); }
       return fail(400, 'refresh_token_not_found');
+    }
+    if (t === S.secret) { // المهمة اليومية
+      if (path.startsWith('/auth/v1/admin/users/')) { const uid = path.split('/').pop(); for (const [k, u] of users) if (u.id === uid) users.delete(k); for (const [sid, s] of sessions) if (s.u.id === uid) sessions.delete(sid); await pg.query('delete from auth.users where id = $1', [uid]); return res(200, {}); }
+      if (path.startsWith('/rest/v1/rpc/') && o.headers['content-profile'] === 'maint') { const { as } = await import('./lib.mjs'), n = Object.keys(b); const rows = await as(pg, null, `select maint.${path.slice(13)}(${n.map((k, i) => `${k} => $${i + 1}`).join(',')}) r`, n.map(k => b[k]), 'service_role'); return res(200, rows[0].r); }
     }
     const me = t && who(t); if (!me) return fail(401, 'bad_jwt');
     if (path === '/auth/v1/user') {
