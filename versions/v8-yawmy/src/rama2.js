@@ -139,7 +139,7 @@ function vZk(){const R=S.rama,n=R.zp||1,a=R.za||0,f=R.zf?.y===zkY(),L=zkL(),T=L.
 $('#zkS').onclick=e=>{const d=e.target.closest('button')?.dataset,R=S.rama;if(!d)return;const s=snap(),give=a=>{(S.rama.sad??=[]).push(zkAdd(a,'صدقة'));rdOn('sd',1);sndCoin();put(s,'تقبّل الله، واتحسبت في مصروف النهاردة')};
   if(d.z==='+'||d.z==='-'){R.zp=clamp((R.zp||1)+(d.z==='+'?1:-1),1,60);save();vZk();rFoc(`#zkS [data-z="${d.z}"]`)}
   else if(d.z==='ok'){const a=(R.zp||1)*R.za;R.zf={...zkAdd(a,'زكاة الفطر'),y:zkY()};sndCoin();put(s,'تقبّل الله، واتحسبت في مصروف النهاردة')}
-  else if(d.z==='un'){zkDel(R.zf);delete R.zf;put(s,'رجعت')}
+  else if(d.z==='un'){zkDel(R.zf);delete R.zf;put(s,'رجعت',0,1)}
   else if(d.del){const x=R.sad.find(x=>x.id===d.del);zkDel(x);R.sad=R.sad.filter(y=>y!==x);put(s,'اتمسحت')}
   else if(d.c==='?')sheet({i:'i-hand',h:'صدقة',btn:'سجّلها',f:[{k:'a',l:'كام جنيه؟',t:'num',req:'اكتب المبلغ'}],ok:v=>give(+v.a)});
   else if(d.c)give(+d.c)};

@@ -11,7 +11,7 @@ function subjSheet(x){sheet({i:'i-book',h:x?'عدّل المادة':'مادة ج
     {k:'exam',l:'الامتحان يوم إيه؟ (لو معروف)',t:'date',v:x?.exam},
     {k:'t',l:'الدروس (كل درس في سطر)',t:'area',v:x?x.topics.map(t=>t.t).join('\n'):''},
     {k:'c',l:'لون الجلدة',t:'seg',v:x?.c??S.subj.length%SC5.length,o:SC5.map((c,i)=>[i,`<i class="swt" style="background:${c}" role="img" aria-label="لون ${ar(i+1)}"></i>`])}],
-  ok(v){const s=snap(),old=new Map((x?.topics||[]).map(t=>[t.t,t])),o={n:v.n,exam:v.exam,c:+v.c,topics:v.t.split('\n').map(t=>t.trim()).filter(Boolean).map(t=>old.get(t)||{t,d:0})};
+  ok(v){const s=snap(),P=x?.topics||[],N=v.t.split('\n').map(t=>t.trim()).filter(Boolean),U=new Set,R=N.map(n=>{const t=P.find(t=>t.t===n&&!U.has(t));if(t)U.add(t);return t}),/* اسم درس اتعدّل: لو عدد السطور زي ما هو، ده نفس الدرس باسم جديد */T=N.map((n,i)=>R[i]||(N.length===P.length&&!U.has(P[i])?Object.assign(P[i],{t:n}):{id:uid(),t:n,d:0})),o={n:v.n,exam:v.exam,c:+v.c,topics:T};
     if(x)Object.assign(x,o);else S.subj.push({id:uid(),...o});put(s,'المادة اتحفظت')},
   del:x?()=>{const s=snap();S.subj=S.subj.filter(i=>i!==x);put(s,'المادة اتمسحت')}:0,delTxt:'امسح المادة'})}
 function cStudy(){const w=wkKeys(),L=[...S.subj].sort((a,b)=>(a.exam||'9').localeCompare(b.exam||'9')).slice(0,3);

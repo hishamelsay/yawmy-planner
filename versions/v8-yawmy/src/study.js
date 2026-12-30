@@ -11,7 +11,8 @@ const rvLate=k=>Math.round((noon()-dk(k))/864e5), rvTxt=t=>{if(!t.d)return'';if(
 const rvYes=t=>{t.r=(t.r||0)+1;t.lr=key(noon());const l=t.rl??=[];if(!l.includes(t.lr))l.push(t.lr)}, rvNo=t=>{t.at=t.fg=key(noon());t.r=0;delete t.lr};
 const subSeg=v=>({k:'s',l:'المادة',t:'seg',v:v||S.subj[0]?.id,o:S.subj.map(x=>[x.id,esc(x.n)])}), needSub=()=>S.subj.length?0:(toast('ضيف مادة الأول'),subjSheet(),1);
 /* الدرس خلص أو رجع: ومهمته في جدول الأيام معاه */
-function tpDone(x,t,on){tpSet(t,on);all().forEach(o=>{if(o.x.tp?.s===x.id&&o.x.tp.t===t.t&&!!o.x.done!==!!on){o.x.done=!!on;o.x.st=on?'done':'todo'}})}
+const tpIs=(o,s,t)=>o.tp?.s===s&&(o.tp.i?o.tp.i===t.id:o.tp.t===t.t);
+function tpDone(x,t,on){tpSet(t,on);all().forEach(o=>{if(tpIs(o.x,x.id,t)&&!!o.x.done!==!!on){o.x.done=!!on;o.x.st=on?'done':'todo'}})}
 
 /* ── ١: امتحاناتي وتسليماتي، ومعاهم: هتلحق ولا لأ ── */
 const nLes=n=>nU(n,'l');
@@ -117,4 +118,4 @@ function fStuRow(l,o,p0){const g=fStu(l),now=key(noon());if(!g)return null;const
   if(w==='ذاكرت'){const m=fDur(l);if(m)return{k,x:`ذاكرت ${t.t} ${nMin(m)}`,sub:`${when(d)}، مادة ${x.n}`,go(){const q=S.study[d]??={};q[x.id]=(q[x.id]||0)+m;S.focus[d]=(S.focus[d]||0)+m}}}
   if(w==='نسيت')return t.d?{k,x:`نسيت ${t.t}`,sub:`${x.n}، هنراجعه من الأول من بكرة`,go(){rvNo(t)}}:null;
   if(w==='راجعت'){if(!t.d)return null;const r=t.r||0;return{k,x:`راجعت ${t.t}`,sub:t.at?r>=3?`${x.n}، ده ثابت أصلًا`:`${x.n}، اتراجع ${ar(r+1)} من ٣`:`${x.n}، وهيدخل المراجعة`,dup:r>=3||t.lr===now,go(){t.at?r<3&&rvYes(t):tpSet(t,1)}}}
-  return{k,x:`خلصت ${t.t}`,sub:t.d?`${x.n}، متعلّم قبل كده`:`${x.n}، وهفكّرك تراجعه`,dup:!!t.d,go(){if(!t.d)tpSet(t,1,d);all().forEach(z=>{if(z.x.tp?.s===x.id&&z.x.tp.t===t.t&&!z.x.done){z.x.done=true;z.x.st='done'}})}}}
+  return{k,x:`خلصت ${t.t}`,sub:t.d?`${x.n}، متعلّم قبل كده`:`${x.n}، وهفكّرك تراجعه`,dup:!!t.d,go(){if(!t.d)tpSet(t,1,d);all().forEach(z=>{if(tpIs(z.x,x.id,t)&&!z.x.done){z.x.done=true;z.x.st='done'}})}}}

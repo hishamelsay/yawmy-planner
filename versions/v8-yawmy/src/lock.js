@@ -20,7 +20,7 @@ const lkWait=()=>{const o=lkG(),s=Math.ceil(((o?.u||0)-Date.now())/1000);return 
 function lkMiss(){const o=lkG();if(!o)return;o.f=(o.f||0)+1;if(o.f%5===0)o.u=Date.now()+30000*Math.min(20,o.f/5);lkLog(o,'no');lkS(o)}
 /* الرقم أو البصمة طلعوا صح */
 function lkYes(how){const m=Q.m,go=Q.go,o=lkG(),bad=o?.f||0;if(o){o.f=0;o.u=0;if(m==='in')lkLog(o,how);lkS(o)}Q=null;$('#qfD').close();if(m==='ask')return go();
-  sessionStorage.setItem(LKO,'1');lkAt=Date.now();document.documentElement.classList.remove('lkd');try{const r=localStorage.getItem(K);if(r)S=mig(JSON.parse(r))}catch{}render();if(bad)toast(bad===1?'حد كتب رقم غلط قبل ما تدخل':`اتكتب رقم غلط ${ar(bad)} مرات قبل ما تدخل`)}
+  sessionStorage.setItem(LKO,'1');lkAt=Date.now();document.documentElement.classList.remove('lkd');try{const r=localStorage.getItem(K);if(r&&r!==BASE)pull(r)}catch{}render();if(bad)toast(bad===1?'حد كتب رقم غلط قبل ما تدخل':`اتكتب رقم غلط ${ar(bad)} مرات قبل ما تدخل`)}
 async function lkKey(n){if(!Q||Q.busy||Q.rec)return;if(n==='b')return lkBio();if(n==='x'){Q.v=Q.v.slice(0,-1);return lkDraw()}if(Q.v.length>3)return;const chk=Q.m==='in'||Q.m==='ask',w=chk&&lkWait();if(w)return lkNo(w);Q.v+=n;lkDraw();if(Q.v.length<4)return;
   Q.busy=1;await new Promise(r=>setTimeout(r,140));if(!Q)return;const v=Q.v,m=Q.m;
   try{if(m==='new'){Q.one=v;Q.v='';Q.m='again';lkDraw()}

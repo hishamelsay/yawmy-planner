@@ -56,15 +56,56 @@ t('السلة: اللي اتمسح بيرجع مكانه', async () => {
 t('تابين: التعديل بيوصل للتاني', async () => {
   const q = await br.page(); await q.go(U); await p.ev(MINE); await wait(300); assert.equal(await q.ev(`return ${HAS}`), true); await q.close();
 });
-// مشاكل معروفة من المراجعة، هتتصلّح في الخطوة ٢. أول ما تتصلّح الاختبار هينبّه عشان نشيل todo
+// اللي كان بيضيّع بيانات في v7
 t('تابين: التعديل مايضيعش لو في نافذة مفتوحة', async () => {
   const q = await br.page(); await q.go(U); await q.ev(`itemSheet('');return 1`); await p.ev(MINE); await wait(300);
   await q.ev(`$('#shF').elements.title.value='من التاب التاني';$('#shOk').click();return 1`); await wait(300); const r = await p.ev(`const o=JSON.parse(localStorage.getItem(K));return JSON.stringify(o.items).includes('بيانات حقيقية')`); await q.close(); assert.equal(r, true);
-}, { todo: 'R-04' });
+});
 t('الرجوع مايمسحش اللي اتكتب بعده', async () => {
   assert.equal(await p.ev(`const s=snap();S.shop.push({id:'u1',t:'أ'});put(s,'اتضافت');S.notes[key(noon())]='بعدها';save();$('#toast button').click();return S.notes[key(noon())]`), 'بعدها');
-}, { todo: 'R-09' });
+});
 t('السلة مش معتمدة على كلام الرسالة', async () => {
   assert.equal(await p.ev(`const s=snap();S.shop=S.shop.slice(1);put(s,'راحت');return trL().length`), 1);
-}, { todo: 'R-08' });
+});
+const two = f => async () => { const q = await br.page(); await q.go(U); try { await f(q); assert.deepEqual(q.errors, []); } finally { await q.close(); } };
+const saved = `JSON.parse(localStorage.getItem(K))`;
+t('تابين: نافذة مفتوحة بتتقفل من غير حفظ، والتاب بيتحدّث', two(async q => {
+  await q.ev(`itemSheet('');return 1`); await p.ev(MINE); await wait(300); assert.equal(await q.ev(`return ${HAS}`), false); await q.ev(`$('#shX').click()`); await wait(200); assert.equal(await q.ev(`return ${HAS}`), true);
+}));
+t('تابين: عدّلت مهمة والتاني نقلها لبكرة، تفضل واحدة بالتعديلين', two(async q => {
+  await p.ev(MINE); await wait(200); await q.ev(`itemSheet('mine1');$('#shF').elements.title.value='اسم جديد';return 1`); await p.ev(`moveTo(loc('mine1'),key(add(noon(),1)));save();return 1`); await wait(200); await q.ev(`$('#shOk').click();return 1`); await wait(300);
+  for (const x of [p, q]) assert.deepEqual(await x.ev(`return Object.entries(${saved}.items).flatMap(([k,l])=>l.filter(x=>x.id==='mine1').map(x=>[k,x.title]))`), [['2026-12-31', 'اسم جديد']]);
+}));
+t('تابين: كل واحد مسح وضاف، والمسح مايرجعش', two(async q => {
+  await q.ev(`sheet({h:'x',f:[],ok(){}});return 1`); const [x, y] = await p.ev(`return S.shop.slice(0,2).map(x=>x.id)`);
+  await p.ev(`S.shop=S.shop.filter(x=>x.id!=='${x}');S.water[key(noon())]=(S.water[key(noon())]||0)+1;save();return 1`); await wait(200); await q.ev(`S.shop=S.shop.filter(x=>x.id!=='${y}');S.shop.push({id:'q1',t:'من التاني'});S.water[key(noon())]=(S.water[key(noon())]||0)+2;save();$('#sh').close();return 1`); await wait(300);
+  for (const w of [p, q]) assert.deepEqual(await w.ev(`return [S.shop.some(x=>x.id==='${x}'||x.id==='${y}'),S.shop.some(x=>x.id==='q1'),S.water[key(noon())]]`), [false, true, 6]);
+}));
+t('تابين: «ابدأ على نضافة» في واحد مايرجّعش القديم من التاني', two(async q => {
+  await p.ev(MINE); await wait(200); await q.ev(`own();freshS();put(snap(),'x',0,1);return 1`); await wait(300); await p.ev(`S.shop.push({id:'n1',t:'بعدها'});save();return 1`); await wait(200);
+  for (const w of [p, q]) assert.deepEqual(await w.ev(`return [${HAS},S.shop.map(x=>x.id)]`), [false, ['n1']]);
+}));
+t('رجّعها: كل حركة بترجع زي ما كانت بالظبط', async () => {
+  const r = await p.ev(`const same=(x,y)=>eq(x,y),T=key(noon()),out=[];const A={'مسح مهمة'(){const x=items()[0];itemSheet(x.id);$('#shD').click()},'مادة'(){subjSheet(S.subj[0]);$('#shF').elements.t.value='أ\\nب';$('#shOk').click()},'مسح مادة'(){subjSheet(S.subj[0]);$('#shD').click()},'مثال الشغل'(){jobEg()},'نضافة'(){$('#fresh').click();$('#shOk').click()},'تجريبية'(){$('#reset').click();$('#shOk').click()},'المتأخر'(){location.hash='tasks';vTasks();$('#tkLate .btn').click()},'سريع'(){quickAdd('بكرة قهوة 20 جنيه')}};
+for(const n in A){save();const a=JSON.parse(snap());A[n]();const mid=JSON.parse(snap());$('#toast button').click();out.push([n,!same(a,mid),same(a,JSON.parse(snap()))])}return out`);
+  for (const [n, changed, back] of r) assert.deepEqual([n, changed, back], [n, true, true]);
+});
+t('السلة: القايمة لما تفضى أو نسخة ترجع مابتترميش فيها حاجة', async () => {
+  assert.equal(await p.ev(`$('#fresh').click();$('#shOk').click();return trL().length`), 0);
+});
+t('ملف الشغلانة: الخطوات بتفضل معاه لو اسمه اتغير', two(async q => {
+  await p.ev(`jobEg();return 1`); await wait(200); const n = await p.ev(`return jobT(S.jobs[0]).length`);
+  await q.ev(`addFrom(Object.assign(document.createElement('input'),{value:'خطوة من التاني'}),{scope:'work',prj:S.jobs[0].n,jid:S.jobs[0].id},noon());return 1`); await wait(200); await p.ev(`jobSheet(S.jobs[0]);$('#shF').elements.n.value='اسم تاني';$('#shOk').click();return 1`); await wait(200);
+  for (const w of [p, q]) assert.deepEqual(await w.ev(`jobSync();return [jobT(S.jobs[0]).length,S.jobs.length,jobT(S.jobs[0]).every(o=>o.x.prj==='اسم تاني')]`), [n + 1, 3, true]);
+}));
+t('الدرس: لو اسمه اتغير، علامته ومهمته بيفضلوا', async () => {
+  const r = await p.ev(`const x=S.subj[0],n=x.topics.length;items(key(noon())).push({id:'tp',title:'مذاكرة',scope:'me',tp:{s:x.id,t:x.topics[2].t}});S=mig(JSON.parse(snap()));save();const y=S.subj[0];subjSheet(y);const F=$('#shF').elements;F.t.value=F.t.value.replace(y.topics[0].t,'اسم أول').replace(y.topics[2].t,'اسم تالت');$('#shOk').click();mark(loc('tp').x);const z=S.subj[0];return [z.topics.length===n,z.topics[0].t,z.topics[0].d,z.topics[2].t,z.topics[2].d,new Set(z.topics.map(t=>t.id)).size===n]`);
+  assert.deepEqual(r, [true, 'اسم أول', 1, 'اسم تالت', 1, true]);
+});
+t('الأكلة: لو اسمها اتغير، المنيو بيفضل عليها', async () => {
+  assert.deepEqual(await p.ev(`S.foods.unshift({id:'fo',n:'مكرونتي',g:['مكرونة'],m:'g',s:false});(S.plan['2026-12-31']??={}).g='مكرونتي';foodSheet(S.foods[0]);$('#shF').elements.n.value='مكرونة ماما';$('#shOk').click();return [S.plan['2026-12-31'].g,dishOf('g','2026-12-31').n]`), ['مكرونة ماما', 'مكرونة ماما']);
+});
+t('الأرقام الثابتة: ١٠٠ ألف من غير تكرار، وبتنفع على شبكة البيت', async () => {
+  assert.deepEqual(await p.ev(`const s=new Set;for(let i=0;i<1e5;i++)s.add(uid());return [s.size,[...s].every(x=>/^[a-z0-9]{20}$/.test(x)),/randomUUID/.test(uid)]`), [100000, true, false]);
+});
 run(async () => { srv = await serve(); br = await browser(); p = await br.page(); U = srv.url + V8 + '/'; }, async () => { await br?.close(); await srv?.stop(); });

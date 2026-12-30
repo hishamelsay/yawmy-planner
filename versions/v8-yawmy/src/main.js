@@ -10,7 +10,7 @@ const satOf=d=>add(d,-((d.getDay()+1)%7)), CHECK='<svg viewBox="0 0 24 24" aria-
 
 /* ── البيانات ── */
 const K='yawmy.v8',K7='yawmy.v7'; let S, day=noon(), V='today';
-const uid=()=>Math.random().toString(36).slice(2), dk=k=>new Date(k+'T12:00'), ymOf=d=>key(d).slice(0,7);
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,'0')).join(''), dk=k=>new Date(k+'T12:00'), ymOf=d=>key(d).slice(0,7);
 /* المواقيت بتتحسب من عاصمة المحافظة */
 const GOVG=[['القاهرة الكبرى',{'القاهرة':[30.0444,31.2357],'الجيزة':[30.0131,31.2089],'القليوبية':[30.466,31.1848]}],['الدلتا وبحري',{'الإسكندرية':[31.2001,29.9187],'الشرقية':[30.5877,31.502],'الدقهلية':[31.0409,31.3785],'الغربية':[30.7865,31.0004],'المنوفية':[30.5526,31.009],'البحيرة':[31.0341,30.4682],'كفر الشيخ':[31.1107,30.9388],'دمياط':[31.4165,31.8133]}],['القناة وسينا',{'بورسعيد':[31.2653,32.3019],'الإسماعيلية':[30.5965,32.2715],'السويس':[29.9668,32.5498],'شمال سيناء':[31.1313,33.7984],'جنوب سيناء':[28.2417,33.6222]}],['الصعيد',{'الفيوم':[29.3084,30.8428],'بني سويف':[29.0661,31.0994],'المنيا':[28.1099,30.7503],'أسيوط':[27.1809,31.1837],'سوهاج':[26.5591,31.6957],'قنا':[26.1551,32.716],'الأقصر':[25.6872,32.6396],'أسوان':[24.0889,32.8998]}],['الحدود والبحر',{'مطروح':[31.3543,27.2373],'البحر الأحمر':[27.2579,33.8116],'الوادي الجديد':[25.4514,30.5466]}]], GOV=Object.assign({},...GOVG.map(g=>g[1])), GOVA={'المنصورة':'الدقهلية','طنطا':'الغربية'},
   govO=v=>GOVG.map(([g,l])=>`<optgroup label="${g}">${Object.keys(l).map(n=>`<option ${n===v?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('');
@@ -30,7 +30,14 @@ function seed(){const t=noon(),k=key(t),w=satOf(t),I=(title,o={})=>({id:uid(),ti
 /* يكمّل أي بيانات ناقصة، ويقرا بيانات v3 زي ما هي */
 function mig(s){if(!GOV[s.gov])s.gov=GOVA[s.gov]||'القاهرة';if(s.meds.some(m=>typeof m==='string')){const ids=s.meds.map(uid);s.meds=s.meds.map((n,i)=>({id:ids[i],n,q:'',t:''}));for(const k in s.medsLog)s.medsLog[k]=s.medsLog[k].map(i=>ids[i]).filter(Boolean)}
   s.sleepGoal??=8;s.foods??=[];s.plan??={};s.dates??=[];delete s.dish;return mig8(mig7(mig6(mig5(s))))}
-function mig8(s){s.move??={};s.mvP??={};s.mvGoal??=150;s.care??={steps:[],log:{},rep:[]};s.body??={w:[],bp:[],su:[]};s.visits??=[];const ok=(a,f)=>(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null&&f.every(k=>/^\d{4}-\d\d-\d\d$/.test(x[k])));s.miles=ok(s.miles,['d']);s.lets=ok(s.lets,['at','to']);return s}
+function mig8(s){s.move??={};s.mvP??={};s.mvGoal??=150;s.care??={steps:[],log:{},rep:[]};s.body??={w:[],bp:[],su:[]};s.visits??=[];const ok=(a,f)=>(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null&&f.every(k=>/^\d{4}-\d\d-\d\d$/.test(x[k])));s.miles=ok(s.miles,['d']);s.lets=ok(s.lets,['at','to']);return lnk(s)}
+/* الربط برقم ثابت بدل الاسم: درس المادة (tp.i) وملف الشغلانة (jid). لو الاسم ينفع لأكتر من واحد بيفضل بالاسم زي ما كان */
+function lnk(s){for(const x of s.subj||[]){const U=new Set((x.topics||[]).map(t=>t.id));(x.topics||[]).forEach((t,i)=>{if(t.id==null){let n=`${x.id}-${i}`;while(U.has(n))n+='x';U.add(t.id=n)}})}
+  const J=s.jobs||[],one=l=>l.length===1?l[0].id:undefined;for(const l of [...Object.values(s.items||{}),s.later||[]])for(const x of l){
+    if(x.tp&&!x.tp.i){const i=one((s.subj?.find(q=>q.id===x.tp.s)?.topics||[]).filter(t=>t.t===x.tp.t));if(i)x.tp.i=i}
+    if(x.jid){const j=J.find(j=>j.id===x.jid);if(j)x.prj=j.n;else delete x.jid}
+    if(x.prj&&!x.jid){const i=one(J.filter(j=>j.n===x.prj));if(i)x.jid=i}}
+  return s}
 /* v7: الظروف */
 function mig7(s){s.jobs??=[];s.kash??=[{id:'k0',n:'كشكولي',c:0}];if(!s.kash.length)s.kash=[{id:'k0',n:'كشكولي',c:0}];s.boards??=[];if(!s.env&&isDemo(s)){const E=(n,a,w,c)=>({id:uid(),n,a,w,c}),B=s.bills.reduce((a,b)=>a+b.a,0);s.env=[E('أكل وشرب',2600,['أكل','اكل','لحمة','فراخ','خضار','قهوة','شاي','غدا','عشا','عيش'],0),E('البيت والفواتير',Math.ceil((B+300)/100)*100,['الفواتير','البيت','ايجار','نت'],3),E('المواصلات',250,['مواصلات','بنزين','اوبر','تاكسي'],1),E('الجمعية',s.gams.filter(g=>g.on).reduce((a,g)=>a+g.amt,0)||1000,['الجمعية'],5),E('خروج ودلع',900,['خروجة','لبس','هدية','سينما'],2),E('للزمن',600,['دوا','دكتور','تصليح'],4)]}
   /* مذاكرتي: كتب، وتواريخ لأمثلة الدروس عشان المراجعات تبان */
@@ -79,8 +86,15 @@ function ldS(){const rd=r=>{const o=JSON.parse(r);if(!o||typeof o!=='object'||Ar
   const o=mig(seed());if(raw){kpBad(raw,'n');o.prefs.done=1}return o}
 S=ldS();
 const kpGood=j=>{if(j.length>15e5)return;KGt=Date.now();try{localStorage.setItem(KG,KGt+'\n'+j)}catch{}};
-const save=()=>{jStamp(S);const j=JSON.stringify(S),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{localStorage.setItem(K,j)}catch{try{localStorage.removeItem(KG);localStorage.setItem(K,j)}catch{return no()}}if(Date.now()-KGt>36e5)kpGood(j)};
+/* ── أكتر من تاب ──
+   BASE: آخر حاجة التاب ده قراها أو كتبها. لو المحفوظ غيرها يبقى تاب تاني كتب، فبندمج الاتنين قبل ما نحفظ. BJ: نفسها بعد التجهيز، وهي الأصل في الدمج */
+let BASE=null,BJ='',PND=0;const own=()=>{BASE=localStorage.getItem(K)};
+function pull(r){try{const t=JSON.parse(r);if(heal(t))return false;const j=JSON.stringify(mig(t));merge3(JSON.parse(BJ),S,t);BASE=r;BJ=j;lnk(S);return true}catch{return false}}
+/* النافذة المفتوحة مابتتلمسش: الرسم بيستنى لما تتقفل */
+function pullUI(){if(!PND||document.querySelector('dialog[open]'))return;PND=0;const r=localStorage.getItem(K);if(r&&r!==BASE)pull(r);render()}
+const save=()=>{jStamp(S);const cur=localStorage.getItem(K);if(cur&&cur!==BASE&&pull(cur)){PND=1;setTimeout(pullUI)}const j=JSON.stringify(S),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{localStorage.setItem(K,j)}catch{try{localStorage.removeItem(KG);localStorage.setItem(K,j)}catch{return no()}}BASE=BJ=j;if(Date.now()-KGt>36e5)kpGood(j)};
 if(BAD&&!noSv)try{localStorage.setItem(K,JSON.stringify(S))}catch{}
+own();BJ=JSON.stringify(S);
 const money3=n=>S.prefs?.hm?'•••':Number(n).toLocaleString('ar-EG');
 const items=(k=key(day))=>S.items[k]??=[];
 const loc=id=>{for(const k in S.items){const x=S.items[k].find(i=>i.id===id);if(x)return{k,x}}};
@@ -173,7 +187,8 @@ $('#close').onclick=()=>{const l=items(),r=l.filter(x=>!x.done),sp=(S.spend[key(
 $('#dlg').onclose=()=>{if($('#dlg').returnValue!=='ok')return;const s=JSON.stringify(S),d=day,mv=new Set([...document.querySelectorAll('#dlist input:checked')].map(i=>i.value)),k=key(day),out=items().filter(x=>mv.has(x.id));
   S.items[k]=items().filter(x=>!mv.has(x.id));items(key(add(day,1))).push(...out);save();tear(-1,out.length?'بكرة أحلى':'عاش يا بطل');toast('اليوم اتقفل',s,d)};
 
-let tt;function toast(msg,snap,back){if(snap)trAdd(snap,msg);const t=$('#toast'),b=t.querySelector('button');t.firstElementChild.textContent=msg;b.hidden=!snap;b.onclick=()=>{S=JSON.parse(snap);save();if(back)day=back;render();t.classList.remove('show')};t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),5000)}
+let tt;/* snap: الحالة قبل الحركة. «رجّعها» بتعكس الحركة دي بس، واللي اتكتب بعدها بيفضل. keep: الحاجات اللي راحت ماتدخلش السلة */
+function toast(msg,snap,back,keep){if(snap&&!keep)trAdd(snap);const now=snap?JSON.stringify(S):'';const t=$('#toast'),b=t.querySelector('button');t.firstElementChild.textContent=msg;b.hidden=!snap;b.onclick=()=>{const X=[];merge3(JSON.parse(now),S,JSON.parse(snap),X);if(X.length)trIn(X);save();if(back)day=back;render();t.classList.remove('show')};t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),5000)}
 
 /* ═════════ الصفحة الرئيسية ═════════ */
 const press=(b,v)=>b.setAttribute('aria-pressed',!!v), seg=(id,l,cur)=>$(id).innerHTML=l.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('');

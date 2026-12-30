@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-4Pl+GrVZ+p8oxAPd9DgLZFnKUxrtHEl+G/GSUNvbJ2s='; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-yP6B9/JGdyqK9bCWCkYHsjuZzlHyETlXTvCTKCrnkHY='; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1863,6 +1863,51 @@ html[data-ac] :is(.sf input,.sf textarea,.fin):focus{border-color:var(--ac)}
 <details id="tnM"><summary>تفاصيل زيادة، لو حابب</summary><div class="tnm"><label class="sf">الساعة<input type="time" name="time"></label><label class="sf">بتتكرر؟<select class="fin" name="rep"></select></label><fieldset class="sf w"><legend>المجال</legend><div class="rad"><label><input type="radio" name="scope" value="me"><span>شخصي</span></label><label><input type="radio" name="scope" value="work"><span>شغل</span></label></div></fieldset><label class="sf ck w">مستعجلة<input type="checkbox" class="sw" name="pri"></label><label class="sf">الخطوات، كل خطوة في سطر<textarea name="subs"></textarea></label><label class="sf">ملاحظة<textarea name="note"></textarea></label></div></details>
 <p class="err" id="tnE" role="alert"></p><div class="dbtn"><button class="btn go">ضيفها</button><button class="btn quiet" id="tnA">ضيف وكمان واحدة</button></div></form></dialog>
 <script>
+/* ═════════ دمج التعديلات ═════════
+   b: الأصل اللي الاتنين بدأوا منه، m: نسختي (بتتعدل مكانها عشان أي نافذة مفتوحة تفضل ماسكة نفس السجل)، t: نسخة التاني.
+   اللي اتغير عند واحد بس بيمشي، والسجلات اللي ليها id بتتقارن سجل سجل، ولو نفس الخانة اتغيرت عند الاتنين نسختي هي اللي تمشي.
+   u: قايمة في حالة «رجّعها» بس (t ساعتها هي الحالة القديمة): اللي هيترجّع بعد ما اتعدّل بيتحط فيها عشان يروح السلة. p: مكان الخانة */
+const isO=v=>v!==null&&typeof v==='object', cpy=v=>isO(v)?JSON.parse(JSON.stringify(v)):v;
+/* عدّادات: الزيادة عند الاتنين بتتجمع */
+const CNT=/^(water|focus)\/|(^|\/)(has|seen)$|^pot\/log\/|^rama\/(juz$|jl\/)/;
+function eq(a,b){if(a===b)return true;if(!isO(a)||!isO(b)||Array.isArray(a)!==Array.isArray(b))return false;
+  if(Array.isArray(a))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));
+  for(const k in a)if(a[k]!==undefined&&!eq(a[k],b[k]))return false;for(const k in b)if(b[k]!==undefined&&a[k]===undefined)return false;return true}
+const recs=a=>a.every(x=>isO(x)&&x.id!=null)&&new Set(a.map(x=>String(x.id))).size===a.length;
+function mrg(b,m,t,u,p=[]){if(eq(b,t)||eq(m,t))return m;
+  if(!isO(m)||!isO(t)||Array.isArray(m)!==Array.isArray(t))return eq(b,m)?cpy(t):typeof m==='number'&&typeof t==='number'&&CNT.test(p.join('/'))?Math.max(0,m+t-(+b||0)):m;
+  if(Array.isArray(m)){const B=Array.isArray(b)?b:[];
+    if(recs(B)&&recs(m)&&recs(t))return mrgL(B,m,t,u,p);
+    if(B.length===m.length&&m.length===t.length&&[B,m,t].every(l=>l.every(x=>isO(x)&&!Array.isArray(x)))){m.forEach((_,i)=>m[i]=mrg(B[i],m[i],t[i],u,[...p,String(i)]));return m}
+    /* قايمة كلام أو أرقام: اللي أنا شيلته يتشال، واللي ضفته يتضاف */
+    const R=cpy(t),less=(x,y)=>{const Y=y.map(v=>JSON.stringify(v));return x.filter(v=>{const i=Y.indexOf(JSON.stringify(v));if(i<0)return true;Y.splice(i,1);return false})};
+    for(const v of less(B,m)){const i=R.findIndex(x=>eq(x,v));if(i>=0)R.splice(i,1)}R.push(...less(less(m,B),less(t,B)));m.splice(0,m.length,...R);return m}
+  const B=isO(b)&&!Array.isArray(b)?b:{},em=v=>Array.isArray(v)?!v.length:!Object.keys(v).length;
+  for(const k of new Set([...Object.keys(m),...Object.keys(t)])){const x=m[k],y=t[k],o=B[k],q=[...p,k];if(k==='__proto__')continue;
+    if(x!==undefined&&y!==undefined){m[k]=mrg(o,x,y,u,q);continue}
+    if(x===undefined&&y===undefined||o===undefined&&y===undefined)continue;
+    if(o===undefined){m[k]=cpy(y);continue}
+    if(eq(o,x??y)){delete m[k];continue}
+    /* واحد شال الخانة كلها والتاني غيّر فيها: اللي اتغير بس هو اللي يفضل */
+    if(isO(x??y)){const r=mrg(o,x??(Array.isArray(y)?[]:{}),y??(Array.isArray(x)?[]:{}),u,q);if(em(r))delete m[k];else m[k]=r}
+    else if(typeof o==='number'&&CNT.test(q.join('/'))){const n=(x??y)-o;if(n>0)m[k]=n;else delete m[k]}
+    else if(x===undefined&&!u)m[k]=y}
+  return m}
+function mrgL(b,m,t,u,p){const ix=l=>new Map(l.map(x=>[String(x.id),x])),B=ix(b),M=ix(m),T=ix(t),R=new Map;
+  for(const i of new Set([...M.keys(),...T.keys()])){const o=B.get(i),x=M.get(i),y=T.get(i);
+    if(x&&y)R.set(i,mrg(o,x,y,u,[...p,'#'+i]));
+    else if(x){if(!o)R.set(i,x);else if(!eq(o,x)){if(u)u.push({at:Date.now(),p,x});else R.set(i,x)}}
+    else if(!o)R.set(i,cpy(y));else if(!u&&!eq(o,y))R.set(i,cpy(y))}
+  /* الترتيب: بتاع اللي رتّب، والجديد عند التاني بينزل بعد اللي كان قبله */
+  const cm=l=>l.map(x=>String(x.id)).filter(i=>B.has(i)&&M.has(i)&&T.has(i)).join(),A=cm(m)===cm(b)?[t,m]:[m,t],L=A[0].map(x=>String(x.id)).filter(i=>R.has(i));
+  A[1].forEach((x,n)=>{const i=String(x.id);if(!R.has(i)||L.includes(i))return;let j=-1;for(let z=n-1;z>=0&&j<0;z--)j=L.indexOf(String(A[1][z].id));L.splice(j+1,0,i)});
+  m.splice(0,m.length,...L.map(i=>R.get(i)));return m}
+/* مهمة أو مصروف اتنقل ليوم تاني عند واحد، والتاني عدّل فيه: يفضل سجل واحد في اليوم الجديد */
+function mvs(b,m,t){for(const g of ['items','spend','move']){const at=s=>{const I=new Map;for(const k in s[g]||{})if(Array.isArray(s[g][k]))s[g][k].forEach(x=>x.id!=null&&I.set(String(x.id),k));if(g==='items')s.later?.forEach(x=>I.set(String(x.id),''));return I},
+    ls=(s,k)=>k===''?s.later??=[]:(s[g]??={})[k]??=[],B=at(b),M=at(m),T=at(t);
+  for(const[i,k]of M){const y=T.get(i);if(y===undefined||y===k)continue;const to=B.get(i)===k?y:k;
+    for(const[s,I]of[[b,B],[m,M],[t,T]]){const f=I.get(i);if(f===undefined||f===to)continue;const l=ls(s,f);ls(s,to).push(...l.splice(l.findIndex(x=>String(x.id)===i),1))}}}}
+const merge3=(b,m,t,u)=>{mvs(b,m,t);return mrg(b,m,t,u)};
 const $=s=>document.querySelector(s), esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ar=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false}), MQ=matchMedia('(prefers-reduced-motion:reduce)'), calm={get matches(){return MQ.matches||!!window.__still}};
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1875,7 +1920,7 @@ const satOf=d=>add(d,-((d.getDay()+1)%7)), CHECK='<svg viewBox="0 0 24 24" aria-
 
 /* ── البيانات ── */
 const K='yawmy.v8',K7='yawmy.v7'; let S, day=noon(), V='today';
-const uid=()=>Math.random().toString(36).slice(2), dk=k=>new Date(k+'T12:00'), ymOf=d=>key(d).slice(0,7);
+const uid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,'0')).join(''), dk=k=>new Date(k+'T12:00'), ymOf=d=>key(d).slice(0,7);
 /* المواقيت بتتحسب من عاصمة المحافظة */
 const GOVG=[['القاهرة الكبرى',{'القاهرة':[30.0444,31.2357],'الجيزة':[30.0131,31.2089],'القليوبية':[30.466,31.1848]}],['الدلتا وبحري',{'الإسكندرية':[31.2001,29.9187],'الشرقية':[30.5877,31.502],'الدقهلية':[31.0409,31.3785],'الغربية':[30.7865,31.0004],'المنوفية':[30.5526,31.009],'البحيرة':[31.0341,30.4682],'كفر الشيخ':[31.1107,30.9388],'دمياط':[31.4165,31.8133]}],['القناة وسينا',{'بورسعيد':[31.2653,32.3019],'الإسماعيلية':[30.5965,32.2715],'السويس':[29.9668,32.5498],'شمال سيناء':[31.1313,33.7984],'جنوب سيناء':[28.2417,33.6222]}],['الصعيد',{'الفيوم':[29.3084,30.8428],'بني سويف':[29.0661,31.0994],'المنيا':[28.1099,30.7503],'أسيوط':[27.1809,31.1837],'سوهاج':[26.5591,31.6957],'قنا':[26.1551,32.716],'الأقصر':[25.6872,32.6396],'أسوان':[24.0889,32.8998]}],['الحدود والبحر',{'مطروح':[31.3543,27.2373],'البحر الأحمر':[27.2579,33.8116],'الوادي الجديد':[25.4514,30.5466]}]], GOV=Object.assign({},...GOVG.map(g=>g[1])), GOVA={'المنصورة':'الدقهلية','طنطا':'الغربية'},
   govO=v=>GOVG.map(([g,l])=>`<optgroup label="${g}">${Object.keys(l).map(n=>`<option ${n===v?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('');
@@ -1895,7 +1940,14 @@ function seed(){const t=noon(),k=key(t),w=satOf(t),I=(title,o={})=>({id:uid(),ti
 /* يكمّل أي بيانات ناقصة، ويقرا بيانات v3 زي ما هي */
 function mig(s){if(!GOV[s.gov])s.gov=GOVA[s.gov]||'القاهرة';if(s.meds.some(m=>typeof m==='string')){const ids=s.meds.map(uid);s.meds=s.meds.map((n,i)=>({id:ids[i],n,q:'',t:''}));for(const k in s.medsLog)s.medsLog[k]=s.medsLog[k].map(i=>ids[i]).filter(Boolean)}
   s.sleepGoal??=8;s.foods??=[];s.plan??={};s.dates??=[];delete s.dish;return mig8(mig7(mig6(mig5(s))))}
-function mig8(s){s.move??={};s.mvP??={};s.mvGoal??=150;s.care??={steps:[],log:{},rep:[]};s.body??={w:[],bp:[],su:[]};s.visits??=[];const ok=(a,f)=>(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null&&f.every(k=>/^\d{4}-\d\d-\d\d$/.test(x[k])));s.miles=ok(s.miles,['d']);s.lets=ok(s.lets,['at','to']);return s}
+function mig8(s){s.move??={};s.mvP??={};s.mvGoal??=150;s.care??={steps:[],log:{},rep:[]};s.body??={w:[],bp:[],su:[]};s.visits??=[];const ok=(a,f)=>(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null&&f.every(k=>/^\d{4}-\d\d-\d\d$/.test(x[k])));s.miles=ok(s.miles,['d']);s.lets=ok(s.lets,['at','to']);return lnk(s)}
+/* الربط برقم ثابت بدل الاسم: درس المادة (tp.i) وملف الشغلانة (jid). لو الاسم ينفع لأكتر من واحد بيفضل بالاسم زي ما كان */
+function lnk(s){for(const x of s.subj||[]){const U=new Set((x.topics||[]).map(t=>t.id));(x.topics||[]).forEach((t,i)=>{if(t.id==null){let n=`${x.id}-${i}`;while(U.has(n))n+='x';U.add(t.id=n)}})}
+  const J=s.jobs||[],one=l=>l.length===1?l[0].id:undefined;for(const l of [...Object.values(s.items||{}),s.later||[]])for(const x of l){
+    if(x.tp&&!x.tp.i){const i=one((s.subj?.find(q=>q.id===x.tp.s)?.topics||[]).filter(t=>t.t===x.tp.t));if(i)x.tp.i=i}
+    if(x.jid){const j=J.find(j=>j.id===x.jid);if(j)x.prj=j.n;else delete x.jid}
+    if(x.prj&&!x.jid){const i=one(J.filter(j=>j.n===x.prj));if(i)x.jid=i}}
+  return s}
 /* v7: الظروف */
 function mig7(s){s.jobs??=[];s.kash??=[{id:'k0',n:'كشكولي',c:0}];if(!s.kash.length)s.kash=[{id:'k0',n:'كشكولي',c:0}];s.boards??=[];if(!s.env&&isDemo(s)){const E=(n,a,w,c)=>({id:uid(),n,a,w,c}),B=s.bills.reduce((a,b)=>a+b.a,0);s.env=[E('أكل وشرب',2600,['أكل','اكل','لحمة','فراخ','خضار','قهوة','شاي','غدا','عشا','عيش'],0),E('البيت والفواتير',Math.ceil((B+300)/100)*100,['الفواتير','البيت','ايجار','نت'],3),E('المواصلات',250,['مواصلات','بنزين','اوبر','تاكسي'],1),E('الجمعية',s.gams.filter(g=>g.on).reduce((a,g)=>a+g.amt,0)||1000,['الجمعية'],5),E('خروج ودلع',900,['خروجة','لبس','هدية','سينما'],2),E('للزمن',600,['دوا','دكتور','تصليح'],4)]}
   /* مذاكرتي: كتب، وتواريخ لأمثلة الدروس عشان المراجعات تبان */
@@ -1944,8 +1996,15 @@ function ldS(){const rd=r=>{const o=JSON.parse(r);if(!o||typeof o!=='object'||Ar
   const o=mig(seed());if(raw){kpBad(raw,'n');o.prefs.done=1}return o}
 S=ldS();
 const kpGood=j=>{if(j.length>15e5)return;KGt=Date.now();try{localStorage.setItem(KG,KGt+'\n'+j)}catch{}};
-const save=()=>{jStamp(S);const j=JSON.stringify(S),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{localStorage.setItem(K,j)}catch{try{localStorage.removeItem(KG);localStorage.setItem(K,j)}catch{return no()}}if(Date.now()-KGt>36e5)kpGood(j)};
+/* ── أكتر من تاب ──
+   BASE: آخر حاجة التاب ده قراها أو كتبها. لو المحفوظ غيرها يبقى تاب تاني كتب، فبندمج الاتنين قبل ما نحفظ. BJ: نفسها بعد التجهيز، وهي الأصل في الدمج */
+let BASE=null,BJ='',PND=0;const own=()=>{BASE=localStorage.getItem(K)};
+function pull(r){try{const t=JSON.parse(r);if(heal(t))return false;const j=JSON.stringify(mig(t));merge3(JSON.parse(BJ),S,t);BASE=r;BJ=j;lnk(S);return true}catch{return false}}
+/* النافذة المفتوحة مابتتلمسش: الرسم بيستنى لما تتقفل */
+function pullUI(){if(!PND||document.querySelector('dialog[open]'))return;PND=0;const r=localStorage.getItem(K);if(r&&r!==BASE)pull(r);render()}
+const save=()=>{jStamp(S);const cur=localStorage.getItem(K);if(cur&&cur!==BASE&&pull(cur)){PND=1;setTimeout(pullUI)}const j=JSON.stringify(S),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{localStorage.setItem(K,j)}catch{try{localStorage.removeItem(KG);localStorage.setItem(K,j)}catch{return no()}}BASE=BJ=j;if(Date.now()-KGt>36e5)kpGood(j)};
 if(BAD&&!noSv)try{localStorage.setItem(K,JSON.stringify(S))}catch{}
+own();BJ=JSON.stringify(S);
 const money3=n=>S.prefs?.hm?'•••':Number(n).toLocaleString('ar-EG');
 const items=(k=key(day))=>S.items[k]??=[];
 const loc=id=>{for(const k in S.items){const x=S.items[k].find(i=>i.id===id);if(x)return{k,x}}};
@@ -2038,7 +2097,8 @@ $('#close').onclick=()=>{const l=items(),r=l.filter(x=>!x.done),sp=(S.spend[key(
 $('#dlg').onclose=()=>{if($('#dlg').returnValue!=='ok')return;const s=JSON.stringify(S),d=day,mv=new Set([...document.querySelectorAll('#dlist input:checked')].map(i=>i.value)),k=key(day),out=items().filter(x=>mv.has(x.id));
   S.items[k]=items().filter(x=>!mv.has(x.id));items(key(add(day,1))).push(...out);save();tear(-1,out.length?'بكرة أحلى':'عاش يا بطل');toast('اليوم اتقفل',s,d)};
 
-let tt;function toast(msg,snap,back){if(snap)trAdd(snap,msg);const t=$('#toast'),b=t.querySelector('button');t.firstElementChild.textContent=msg;b.hidden=!snap;b.onclick=()=>{S=JSON.parse(snap);save();if(back)day=back;render();t.classList.remove('show')};t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),5000)}
+let tt;/* snap: الحالة قبل الحركة. «رجّعها» بتعكس الحركة دي بس، واللي اتكتب بعدها بيفضل. keep: الحاجات اللي راحت ماتدخلش السلة */
+function toast(msg,snap,back,keep){if(snap&&!keep)trAdd(snap);const now=snap?JSON.stringify(S):'';const t=$('#toast'),b=t.querySelector('button');t.firstElementChild.textContent=msg;b.hidden=!snap;b.onclick=()=>{const X=[];merge3(JSON.parse(now),S,JSON.parse(snap),X);if(X.length)trIn(X);save();if(back)day=back;render();t.classList.remove('show')};t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),5000)}
 
 /* ═════════ الصفحة الرئيسية ═════════ */
 const press=(b,v)=>b.setAttribute('aria-pressed',!!v), seg=(id,l,cur)=>$(id).innerHTML=l.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===cur}">${t}</button>`).join('');
@@ -2415,7 +2475,7 @@ $('#shF').onsubmit=e=>{e.preventDefault();const o=SH,F=e.target.elements,v={},mo
   for(const f of o.f||[]){const x=F[f.k];v[f.k]=f.t==='check'?x.checked:f.t==='num'?num(x.value):String(x.value).trim();if(f.req&&!v[f.k]){$('#shE').textContent=f.req;return x.focus?.()}}
   const er=o.ok(v);if(er){$('#shE').textContent=er;return}if(more)return sheet(o.more(v));$('#sh').close()};
 $('#shD').onclick=()=>{$('#sh').close();SH.del()};
-const put=(s,msg,d)=>{save();render();toast(msg,s,d)};
+const put=(s,msg,d,keep)=>{save();render();toast(msg,s,d,keep)};
 
 /* ── محطة أو مهمة: نفس البيانات، والميعاد هو اللي بيفرّق ── */
 function itemSheet(id,o={}){const L=id&&loc(id),x=L?L.x:{},k=L?L.k:o.date||key(day),st=L?!!x.time:!!o.st;
@@ -2500,7 +2560,7 @@ function book(){const q=nz($('#fdQ').value.trim()),L=foods().filter(x=>(!fm||x.m
 const openBook=()=>{fm=ml;fs=false;$('#fdQ').value='';book();$('#fd').showModal();$('#fdL').scrollTop=0};$('#bookGo').onclick=()=>{mk='';openBook()};$('#fdX').onclick=()=>$('#fd').close();$('#fdQ').oninput=book;$('#fdS').onclick=()=>{fs=!fs;book()};$('#fdM').onclick=e=>{const v=e.target.dataset.v;if(v!=null){fm=v;book()}};
 $('#fdL').onclick=e=>{const n=e.target.closest('.pk')?.dataset.n,d=e.target.dataset.ed;if(d)return foodSheet(S.foods.find(x=>x.id===d));if(!n)return;const x=foods().find(y=>y.n===n);if(!x.m.includes(ml))ml=x.m[0];setDish(n);$('#fd').close();render();toast(`«${n}» على ${MEAL[ml]} ${when(mk||key(day))}`)};
 function foodSheet(o){$('#fd').close();sheet({i:'i-pan',h:o?'عدّل الأكلة':'أكلة من عندك',btn:o?'احفظ التعديل':'ضيفها للدفتر',f:[{k:'n',l:'اسم الأكلة',v:o?.n,p:'مكرونة ماما',req:'اكتب اسم الأكلة'},{k:'g',l:'الطلبات (افصل بينهم بفاصلة)',t:'area',v:o?.g.join('، '),p:'مكرونة، صلصة، توم',req:'اكتب طلباتها'},{k:'m',l:'بتتاكل إمتى؟',t:'seg',v:o?.m||ml,o:[...Object.entries(MEAL),['fga','أي وقت']]},{k:'s',l:'صيامي',t:'check',v:o?.s}],
-  ok(v){if(foods().some(x=>x!==o&&x.n===v.n))return'فيه أكلة بنفس الاسم في الدفتر';const s=snap(),x={n:v.n,g:v.g.split(/[،,\n]/).map(t=>t.trim()).filter(Boolean),m:v.m,s:v.s};if(!x.g.length)return'اكتب طلباتها';if(o)Object.assign(o,x);else S.foods.unshift({id:uid(),...x});if(!x.m.includes(ml))ml=x.m[0];setDish(x.n);put(s,`«${x.n}» في الدفتر وعلى طبق ${MEAL[ml]}`)},del:o?()=>{const s=snap();S.foods=S.foods.filter(x=>x!==o);put(s,'الأكلة اتمسحت')}:0,delTxt:'امسح الأكلة'})}
+  ok(v){if(foods().some(x=>x!==o&&x.n===v.n))return'فيه أكلة بنفس الاسم في الدفتر';const s=snap(),x={n:v.n,g:v.g.split(/[،,\n]/).map(t=>t.trim()).filter(Boolean),m:v.m,s:v.s};if(!x.g.length)return'اكتب طلباتها';if(o){/* المنيو ماسك الأكلة باسمها */if(o.n!==x.n)for(const k in S.plan)for(const m in S.plan[k])if(S.plan[k][m]===o.n)S.plan[k][m]=x.n;Object.assign(o,x)}else S.foods.unshift({id:uid(),...x});if(!x.m.includes(ml))ml=x.m[0];setDish(x.n);put(s,`«${x.n}» في الدفتر وعلى طبق ${MEAL[ml]}`)},del:o?()=>{const s=snap();S.foods=S.foods.filter(x=>x!==o);put(s,'الأكلة اتمسحت')}:0,delTxt:'امسح الأكلة'})}
 $('#fdA').onclick=()=>foodSheet();
 
 /* ── الحفظ: نسخة احتياطية، وبداية نضيفة ── */
@@ -2514,12 +2574,12 @@ function bkSafe(d){const ok=/^[\w-]{1,64}$/,R=new Map,cl=v=>v.replace(/[<>"'&`]/
     if(typeof v==='string'){if(R.has(v))v=R.get(v);else if(['k','dir','side','scope','st','rep','u','ph','cvp','cv'].includes(k)||(bd&&!['t','n','cap'].includes(k)))v=cl(v);o[k]=v}
     if(bd&&NUM.includes(k)&&typeof v!=='number'){if(v&&isFinite(v))o[k]=+v;else delete o[k]}else if(v&&typeof v==='object')go(v,bd||(k==='it'&&Array.isArray(v)));
     if(R.has(k)){o[R.get(k)]=o[k];delete o[k]}}};go(d);return d}
-$('#bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d,M;try{d=JSON.parse(await f.text());if(d.yawmy==='enc'){d=await bkOpen(d);if(!d)return}M=d._media;delete d._media;if(!d.items||!Array.isArray(d.habits)||!Array.isArray(d.meds))throw 0;bkSafe(d);heal(d);d=mig(d)}catch{return toast('الملف ده مش نسخة من يومي')}ask('ترجّع النسخة دي؟','بياناتك اللي هنا دلوقتي هتتبدل باللي في الملف.','رجّعها',async()=>{await ksIn(M).catch(()=>toast('الصور مارجعتش، مساحة المتصفح مش مكفية'));const s=snap();ksId=lwId='';gi=0;gs=null;$('#ring').innerHTML='';try{S=d;render()}catch{S=JSON.parse(s);render();return toast('الملف ده فيه حاجة بايظة، وبياناتك زي ما هي')}put(s,'النسخة رجعت')})};
+$('#bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d,M;try{d=JSON.parse(await f.text());if(d.yawmy==='enc'){d=await bkOpen(d);if(!d)return}M=d._media;delete d._media;if(!d.items||!Array.isArray(d.habits)||!Array.isArray(d.meds))throw 0;bkSafe(d);heal(d);d=mig(d)}catch{return toast('الملف ده مش نسخة من يومي')}ask('ترجّع النسخة دي؟','بياناتك اللي هنا دلوقتي هتتبدل باللي في الملف.','رجّعها',async()=>{await ksIn(M).catch(()=>toast('الصور مارجعتش، مساحة المتصفح مش مكفية'));const s=snap();ksId=lwId='';gi=0;gs=null;$('#ring').innerHTML='';try{own();S=d;render()}catch{S=JSON.parse(s);render();return toast('الملف ده فيه حاجة بايظة، وبياناتك زي ما هي')}put(s,'النسخة رجعت',0,1)})};
 function freshS(){const e=seed();S=mig({...e,lbX:0,hlX:0,books:[],prefs:S.prefs,waterGoal:S.waterGoal,layout:S.layout,sleepGoal:S.sleepGoal,budget:S.budget,theme:S.theme,zina:S.zina,name:S.name,gov:S.gov,pray:S.pray,items:{},habits:[],spend:{},water:{},mood:{},batt:{},sleep:{},meds:[],medsLog:{},focus:{},notes:{},gams:[],pot:{name:'هدفي',goal:1000,has:0},goal:{name:'هدفي الجديد',steps:[]},bills:[],shop:[],foods:[],plan:{},dates:[]});day=noon();sel='';gi=0;gs=null;$('#ring').innerHTML=''}
-$('#fresh').onclick=()=>ask('تبدأ على نضافة؟','كل البيانات اللي هنا هتتمسح، وتبدأ بصفحة فاضية ليك. لو كتبت حاجة تهمك، نزّل نسخة احتياطية الأول.','امسح وابدأ',()=>{const s=snap();freshS();[TRK,KG,KB].forEach(k=>localStorage.removeItem(k));KGt=0;put(s,'صفحة جديدة، بسم الله')});
-$('#reset').onclick=()=>ask('ترجّع البيانات التجريبية؟','بياناتك اللي هنا دلوقتي هتتمسح وترجع الأمثلة الأولى.','رجّع الأمثلة',()=>{const s=snap();S=mig({...seed(),prefs:S.prefs,layout:S.layout});day=noon();sel='';gi=0;gs=null;$('#ring').innerHTML='';put(s,'رجعت البيانات التجريبية')});
+$('#fresh').onclick=()=>ask('تبدأ على نضافة؟','كل البيانات اللي هنا هتتمسح، وتبدأ بصفحة فاضية ليك. لو كتبت حاجة تهمك، نزّل نسخة احتياطية الأول.','امسح وابدأ',()=>{const s=snap();own();freshS();[TRK,KG,KB].forEach(k=>localStorage.removeItem(k));KGt=0;put(s,'صفحة جديدة، بسم الله',0,1)});
+$('#reset').onclick=()=>ask('ترجّع البيانات التجريبية؟','بياناتك اللي هنا دلوقتي هتتمسح وترجع الأمثلة الأولى.','رجّع الأمثلة',()=>{const s=snap();own();S=mig({...seed(),prefs:S.prefs,layout:S.layout});day=noon();sel='';gi=0;gs=null;$('#ring').innerHTML='';put(s,'رجعت البيانات التجريبية',0,1)});
 /* لو الصفحة مفتوحة في تابين، الاتنين يفضلوا على نفس البيانات */
-addEventListener('storage',e=>{if(e.key!==K||!e.newValue||document.querySelector('dialog[open]'))return;try{S=mig(JSON.parse(e.newValue));render()}catch{}});
+addEventListener('storage',e=>{if(e.key!==K||!e.newValue)return;PND=1;pullUI()});document.addEventListener('close',pullUI,true);
 /* ═════════ v5: رتّب صفحتي ═════════
    S.layout={order:[مفاتيح],hide:[مفاتيح]}، وبيأثر على الصفحة الرئيسية بس */
 const CARD=[['metro','#cMetro','خط اليوم','i-train'],['tasks','#cTasks','مهام اليوم','i-list'],['tea','#ahwa','كوباية تركيز','i-cup'],['water','section.water','شربت مية؟','i-drop'],['batt','#battCard','بطاريتك','i-bolt'],['sleep','section.sleep','نومك','i-moon'],['habits','#cHabits','بلاط العادات','i-tile'],['mood','section.moodc','عامل إيه؟ والفيتامينات','i-smile'],['study','#cStudy','مذاكرتي','i-book'],['month','#cMonth','دفتر الشهر','i-ledger'],['people','#cPeople','الناس والواجب','i-hand'],['gam','#cGam','الجمعية','i-ring'],['money','#money','مصروف اليوم','i-wallet'],['pot','section.potc','الحصّالة','i-pot'],['goal','section.goalc','هرم الهدف','i-pyr'],['week','section.weekc','إنجاز الأسبوع','i-chart'],['bill','section.bill','فواتير البيت','i-bill'],['shop','section.shop','طلبات البيت','i-cart'],['cook','section.cook','هنطبخ إيه؟','i-pan'],['note','#noteCard','كشكول اليوم','i-note'],['occ','section.occ','فاضل على','i-cal']].filter(c=>$(c[1]));
@@ -2750,7 +2810,7 @@ function addFrom(inp,o,base){if(!inp.value.trim()||!quickAdd(inp.value,{base,...
 function repNext(k,x){const t=key(noon()),dom=x.dom||+k.slice(8);let d=dk(k),i=0;const ok=()=>x.rep==='work'?d.getDay()<5:x.rep==='days'&&x.rd?.length?x.rd.includes(d.getDay()):true;
   do{if(x.rep==='month'){const f=new Date(d.getFullYear(),d.getMonth()+1,1,12);d=new Date(f.getFullYear(),f.getMonth(),Math.min(dom,new Date(f.getFullYear(),f.getMonth()+1,0).getDate()),12)}else d=add(d,x.rep==='week'?7:1)}while((!ok()||key(d)<t)&&++i<4000);return key(d)}
 function mark(x,k=key(day)){x.done=!x.done;x.st=x.done?'done':'todo';if(x.done)x.dn=key(noon());else delete x.dn;
-  if(x.tp){const q=subjOf(x.tp.s)?.topics.find(t=>t.t===x.tp.t);if(q&&!!q.d!==!!x.done)tpSet(q,x.done)}
+  if(x.tp){const q=subjOf(x.tp.s)?.topics.find(t=>tpIs(x,x.tp.s,t));if(q&&!!q.d!==!!x.done)tpSet(q,x.done)}
   if(x.done&&x.rep&&!x.nx){if(x.rep==='month')x.dom??=+k.slice(8);const c={...x,id:uid(),done:false,st:'todo',subs:(x.subs||[]).map(s=>({...s,d:0}))};delete c.nx;delete c.mv;delete c.dn;items(repNext(k,x)).push(c);x.nx=c.id}
   /* رجعت فيها: النسخة الجاية بتتشال معاها */
   else if(!x.done&&x.nx){const o=loc(x.nx);if(o&&!o.x.done)S.items[o.k]=S.items[o.k].filter(i=>i!==o.x);delete x.nx}}
@@ -2998,7 +3058,7 @@ function subjSheet(x){sheet({i:'i-book',h:x?'عدّل المادة':'مادة ج
     {k:'exam',l:'الامتحان يوم إيه؟ (لو معروف)',t:'date',v:x?.exam},
     {k:'t',l:'الدروس (كل درس في سطر)',t:'area',v:x?x.topics.map(t=>t.t).join('\n'):''},
     {k:'c',l:'لون الجلدة',t:'seg',v:x?.c??S.subj.length%SC5.length,o:SC5.map((c,i)=>[i,`<i class="swt" style="background:${c}" role="img" aria-label="لون ${ar(i+1)}"></i>`])}],
-  ok(v){const s=snap(),old=new Map((x?.topics||[]).map(t=>[t.t,t])),o={n:v.n,exam:v.exam,c:+v.c,topics:v.t.split('\n').map(t=>t.trim()).filter(Boolean).map(t=>old.get(t)||{t,d:0})};
+  ok(v){const s=snap(),P=x?.topics||[],N=v.t.split('\n').map(t=>t.trim()).filter(Boolean),U=new Set,R=N.map(n=>{const t=P.find(t=>t.t===n&&!U.has(t));if(t)U.add(t);return t}),/* اسم درس اتعدّل: لو عدد السطور زي ما هو، ده نفس الدرس باسم جديد */T=N.map((n,i)=>R[i]||(N.length===P.length&&!U.has(P[i])?Object.assign(P[i],{t:n}):{id:uid(),t:n,d:0})),o={n:v.n,exam:v.exam,c:+v.c,topics:T};
     if(x)Object.assign(x,o);else S.subj.push({id:uid(),...o});put(s,'المادة اتحفظت')},
   del:x?()=>{const s=snap();S.subj=S.subj.filter(i=>i!==x);put(s,'المادة اتمسحت')}:0,delTxt:'امسح المادة'})}
 function cStudy(){const w=wkKeys(),L=[...S.subj].sort((a,b)=>(a.exam||'9').localeCompare(b.exam||'9')).slice(0,3);
@@ -3024,7 +3084,8 @@ const rvLate=k=>Math.round((noon()-dk(k))/864e5), rvTxt=t=>{if(!t.d)return'';if(
 const rvYes=t=>{t.r=(t.r||0)+1;t.lr=key(noon());const l=t.rl??=[];if(!l.includes(t.lr))l.push(t.lr)}, rvNo=t=>{t.at=t.fg=key(noon());t.r=0;delete t.lr};
 const subSeg=v=>({k:'s',l:'المادة',t:'seg',v:v||S.subj[0]?.id,o:S.subj.map(x=>[x.id,esc(x.n)])}), needSub=()=>S.subj.length?0:(toast('ضيف مادة الأول'),subjSheet(),1);
 /* الدرس خلص أو رجع: ومهمته في جدول الأيام معاه */
-function tpDone(x,t,on){tpSet(t,on);all().forEach(o=>{if(o.x.tp?.s===x.id&&o.x.tp.t===t.t&&!!o.x.done!==!!on){o.x.done=!!on;o.x.st=on?'done':'todo'}})}
+const tpIs=(o,s,t)=>o.tp?.s===s&&(o.tp.i?o.tp.i===t.id:o.tp.t===t.t);
+function tpDone(x,t,on){tpSet(t,on);all().forEach(o=>{if(tpIs(o.x,x.id,t)&&!!o.x.done!==!!on){o.x.done=!!on;o.x.st=on?'done':'todo'}})}
 
 /* ── ١: امتحاناتي وتسليماتي، ومعاهم: هتلحق ولا لأ ── */
 const nLes=n=>nU(n,'l');
@@ -3130,7 +3191,7 @@ function fStuRow(l,o,p0){const g=fStu(l),now=key(noon());if(!g)return null;const
   if(w==='ذاكرت'){const m=fDur(l);if(m)return{k,x:`ذاكرت ${t.t} ${nMin(m)}`,sub:`${when(d)}، مادة ${x.n}`,go(){const q=S.study[d]??={};q[x.id]=(q[x.id]||0)+m;S.focus[d]=(S.focus[d]||0)+m}}}
   if(w==='نسيت')return t.d?{k,x:`نسيت ${t.t}`,sub:`${x.n}، هنراجعه من الأول من بكرة`,go(){rvNo(t)}}:null;
   if(w==='راجعت'){if(!t.d)return null;const r=t.r||0;return{k,x:`راجعت ${t.t}`,sub:t.at?r>=3?`${x.n}، ده ثابت أصلًا`:`${x.n}، اتراجع ${ar(r+1)} من ٣`:`${x.n}، وهيدخل المراجعة`,dup:r>=3||t.lr===now,go(){t.at?r<3&&rvYes(t):tpSet(t,1)}}}
-  return{k,x:`خلصت ${t.t}`,sub:t.d?`${x.n}، متعلّم قبل كده`:`${x.n}، وهفكّرك تراجعه`,dup:!!t.d,go(){if(!t.d)tpSet(t,1,d);all().forEach(z=>{if(z.x.tp?.s===x.id&&z.x.tp.t===t.t&&!z.x.done){z.x.done=true;z.x.st='done'}})}}}
+  return{k,x:`خلصت ${t.t}`,sub:t.d?`${x.n}، متعلّم قبل كده`:`${x.n}، وهفكّرك تراجعه`,dup:!!t.d,go(){if(!t.d)tpSet(t,1,d);all().forEach(z=>{if(tpIs(z.x,x.id,t)&&!z.x.done){z.x.done=true;z.x.st='done'}})}}}
 /* ═════════ v6: السنة في بلاطة ═════════
    كل يوم مربع، ولونه بييجي لوحده من اللي اتسجل في اليوم ده */
 let YY=noon().getFullYear(),YMo=noon().getMonth(),ym='pct',yv='year',yx=false,yk=key(noon());
@@ -3287,11 +3348,11 @@ $('#tkList').onclick=e=>{if(e.target.dataset.more){MORE=1;return vTasks()}const 
   if(r.dataset.lt){if(!D.l)return;const s=snap(),x=S.later.find(x=>x.id===r.dataset.lt);S.later=S.later.filter(y=>y!==x);if(D.l==='x')return put(s,'المهمة اتمسحت');items(D.l).push(x);return put(s,`اتنقلت ${when(D.l)}`)}
   const o=loc(r.dataset.id);if(D.to){const s=snap();moveTo(o,D.to);return put(s,`اتنقلت ${when(D.to)}`)}const c=e.target.closest('.chk');if(c){mark(o.x,o.k);save();press(c,o.x.done);r.classList.toggle('fin1',o.x.done);setTimeout(render,calm.matches?0:380)}else openTask(o.x.id)};
 $('#tkEdit').onchange=e=>{const o=loc(sel),f=e.target.dataset.f,s=e.target.dataset.s,v=e.target.value;if(!o)return;
-  if(s!=null)o.x.subs[s].d=+e.target.checked;else if(f==='date'){if(!v||v===o.k)return;moveTo(o,v);delete o.x.dom}else if(f==='pri')o.x.pri=+e.target.checked;else if(f==='title'){if(!v.trim())return edit();o.x.title=v.trim()}else if(f){o.x[f]=v.trim()||undefined;if(f==='rep'){delete o.x.dom;if(v==='days'&&!o.x.rd?.length)o.x.rd=[dk(o.k).getDay()]}}else return;upd()};
+  if(s!=null)o.x.subs[s].d=+e.target.checked;else if(f==='date'){if(!v||v===o.k)return;moveTo(o,v);delete o.x.dom}else if(f==='pri')o.x.pri=+e.target.checked;else if(f==='title'){if(!v.trim())return edit();o.x.title=v.trim()}else if(f){o.x[f]=v.trim()||undefined;if(f==='prj'){delete o.x.jid;lnk(S)}if(f==='rep'){delete o.x.dom;if(v==='days'&&!o.x.rd?.length)o.x.rd=[dk(o.k).getDay()]}}else return;upd()};
 $('#tkEdit').onsubmit=e=>{e.preventDefault();const i=e.target.querySelector('input'),o=loc(sel);if(!i.value.trim())return i.focus();(o.x.subs??=[]).push({t:i.value.trim(),d:0});upd();$('#eS input').focus()};
 $('#tkEdit').onclick=e=>{const b=e.target.closest('button'),o=loc(sel);if(!b||!o)return;const{z,rd,sx,tea,cls,spl}=b.dataset;
   if(cls){sel='';return vTasks()}
-  if(spl){const s=snap(),L=items(o.k),i=L.indexOf(o.x),N=parts(o.x).map((title,j)=>j?{id:uid(),title,scope:o.x.scope,pri:o.x.pri,prj:o.x.prj}:{...o.x,title});L.splice(i,1,...N);if(V!=='tasks'||innerWidth<1081)$('#tkD').close();return put(s,`بقوا ${nTask(N.length)}`)}
+  if(spl){const s=snap(),L=items(o.k),i=L.indexOf(o.x),N=parts(o.x).map((title,j)=>j?{id:uid(),title,scope:o.x.scope,pri:o.x.pri,prj:o.x.prj,jid:o.x.jid}:{...o.x,title});L.splice(i,1,...N);if(V!=='tasks'||innerWidth<1081)$('#tkD').close();return put(s,`بقوا ${nTask(N.length)}`)}
   if(z==='later'){const s=snap(),x=o.x;S.items[o.k]=S.items[o.k].filter(i=>i!==x);delete x.time;delete x.rep;delete x.rd;S.later.push(x);sel='';if($('#tkD').open)$('#tkD').close();return put(s,'اتحطت في «بعدين»')}
   if(z){if(z===o.k)return;const s=snap();moveTo(o,z);save();render();if(V!=='tasks')edit();toast(`اتنقلت ${when(z)}`,s)}
   else if(rd!=null){const d=+rd,R=o.x.rd||[];if(R.includes(d)&&R.length===1)return toast('سيب يوم واحد على الأقل');o.x.rd=R.includes(d)?R.filter(i=>i!==d):[...R,d];upd()}
@@ -3417,15 +3478,15 @@ drag($('#cGrid'),{move:x=>$('#cGrid').style.transform=`translateX(${x}px)`,end:(
 $('#cDay').onsubmit=e=>{e.preventDefault();const i=$('#cN');addFrom(i,{},day);const n=$('#cN');if(!i.value)n.value='';n.focus()};$('#cDay').onclick=tqAct;
 matchMedia('(max-width:820px)').addEventListener('change',()=>V==='calendar'&&vCal());
 /* ═════════ الشغل: كل شغلانة بمعاد تسليم ═════════
-   الشغلانة في S.jobs، وخطواتها مهام عادية بينهم اسمها (x.prj). اللي اتقبض بيتسجل في الدخل على طول (x.job) */
+   الشغلانة في S.jobs، وخطواتها مهام عادية بينهم رقمها (x.jid) واسمها (x.prj). اللي اتقبض بيتسجل في الدخل على طول (x.job) */
 const COL=[['todo','لسه','#2F7FA8','ابدأها','i-list'],['doing','شغال عليها','#F5B01C','خلّصتها','i-bolt'],['done','خلصت','#0E7A5F','رجّعها','i-flag']];
 let WP='',shMore=0,jobOld=0;const stOf=x=>x.done?'done':x.st==='doing'?'doing':'todo', shAll=()=>all().filter(o=>o.x.scope==='work'), shN=n=>jN(n,['خطوة واحدة','خطوتين','خطوات','خطوة']);
-const jobT=j=>shAll().filter(o=>o.x.prj===j.n), jobPd=j=>S.income.reduce((a,x)=>a+(x.job===j.id?x.a:0),0), jobRem=j=>Math.max(0,(j.amt||0)-jobPd(j)), jobD=j=>j.due?Math.round((dk(j.due)-noon())/864e5):null, jobOf=id=>S.jobs.find(j=>j.id===id), jobC=j=>SC5[(j.c||0)%SC5.length], jobEnd=j=>j.dn&&!jobRem(j);
+const jobIs=(x,j)=>x.jid?x.jid===j.id:!!x.prj&&x.prj===j.n, jobT=j=>shAll().filter(o=>jobIs(o.x,j)), jobPd=j=>S.income.reduce((a,x)=>a+(x.job===j.id?x.a:0),0), jobRem=j=>Math.max(0,(j.amt||0)-jobPd(j)), jobD=j=>j.due?Math.round((dk(j.due)-noon())/864e5):null, jobOf=id=>S.jobs.find(j=>j.id===id), jobC=j=>SC5[(j.c||0)%SC5.length], jobEnd=j=>j.dn&&!jobRem(j);
 /* تبدأ بإيه: اللي شغال عليها، وبعدها المستعجل، وبعدها الأقرب معاد */
 const shPick=l=>[...l].filter(o=>!o.x.done).sort((a,b)=>(stOf(b.x)==='doing')-(stOf(a.x)==='doing')||!!b.x.pri-!!a.x.pri||a.k.localeCompare(b.k)||(a.x.time||'99').localeCompare(b.x.time||'99'))[0];
 const jobSort=()=>S.jobs.filter(j=>!jobEnd(j)).sort((a,b)=>!!a.dn-!!b.dn||(a.due||'9').localeCompare(b.due||'9'));
 /* أي اسم شغلانة اتكتب من تفاصيل المهمة بيبقى له ملف */
-const jobSync=()=>shAll().forEach(({x})=>x.prj&&!S.jobs.some(j=>j.n===x.prj)&&S.jobs.push({id:uid(),n:x.prj,c:S.jobs.length,at:key(noon())}));
+const jobSync=()=>{shAll().forEach(({x})=>x.prj&&!S.jobs.some(j=>jobIs(x,j))&&S.jobs.push({id:uid(),n:x.prj,c:S.jobs.length,at:key(noon())}));lnk(S)};
 /* هتلحق ولا لأ: الخطوات الباقية على الأيام الباقية. [اللون، الحالة، الكلام] */
 function jobSt(j){const T=jobT(j),n=T.filter(o=>!o.x.done).length,d=jobD(j),r=jobRem(j);
   if(j.dn)return r?['hot','مستني الفلوس',`سلّمتها ${when(j.dn)}، وباقي لك ${EGP(r)}.`]:['ok','خلصت واتقفلت',`سلّمتها ${when(j.dn)}${j.amt?` وقبضت ${EGP(jobPd(j))}`:''}.`];
@@ -3466,9 +3527,9 @@ function jobDays(due,n){const t=noon(),D=[],e=due?Math.max(0,Math.round((dk(due)
 function jobPlan(j){const L=jobT(j).filter(o=>stOf(o.x)==='todo'&&!(o.x.time&&o.k>=key(noon()))),D=jobDays(j.due,L.length);if(!L.length)return toast('الخطوات الباقية ليها مواعيد خلاص');ask(`توزّع خطوات ${j.n}؟`,`${L.map((o,i)=>`${o.x.title} ${when(D[i])}`).join('، ')}.`,'وزّعهم على أيامي',()=>{const s=snap();L.forEach((o,i)=>o.k!==D[i]&&moveTo(o,D[i]));put(s,'الخطوات اتوزعت على أيامك')})}
 function jobSheet(j){sheet({i:'i-bag',h:j?'عدّل الشغلانة':'شغلانة جديدة',btn:j?'احفظ التعديل':'افتح لها ملف',note:j?'':'الاسم بس مطلوب، والباقي تقدر تكمّله بعدين.',f:[{k:'n',l:'الشغلانة إيه؟',v:j?.n,p:'لوجو كافيه الركن',max:40,req:'اكتب اسم الشغلانة'},{k:'who',l:'لمين؟',v:j?.who,p:'عميل أو مدير',max:40,w:0},{k:'due',l:'تتسلّم إمتى؟',t:'date',v:j?.due,w:0},{k:'amt',l:'بكام؟ (لو ليها فلوس)',t:'num',v:j?.amt||'',w:0},...(j?[]:[{k:'st',l:'خطواتها، كل خطوة في سطر',t:'area',p:'أجمع أفكار\nأول تصميم\nتعديلات العميل'}])],
   ok(v){const n=v.n.trim();if(S.jobs.some(q=>q!==j&&q.n===n))return'عندك شغلانة بنفس الاسم';if(!j&&v.due&&v.due<key(noon()))return'المعاد ده فات، اختار يوم جاي';const s=snap(),o={n,who:v.who||'',due:v.due||'',amt:+v.amt||0};
-    if(j){if(j.n!==n)jobT(j).forEach(q=>q.x.prj=n);Object.assign(j,o);return put(s,'الشغلانة اتعدّلت')}
-    const T=(v.st||'').split('\n').map(x=>x.replace(/^[\s\-•*\d٠-٩.)]+(?=\S)/,'').trim()).filter(Boolean).slice(0,40),D=jobDays(o.due,T.length),N={id:uid(),...o,c:S.jobs.length,at:key(noon())};S.jobs.push(N);T.forEach((title,i)=>items(D[i]).push({id:uid(),title,scope:'work',prj:n}));WP=N.id;put(s,T.length?'الملف اتفتح، والخطوات اتوزعت على أيامك':'الملف اتفتح، ضيف خطواته تحت')},
-  del:j?()=>{const s=snap();jobT(j).forEach(o=>delete o.x.prj);S.jobs=S.jobs.filter(q=>q!==j);WP='';put(s,'الملف اتمسح، وخطواته راحت لـ«شغل سريع»')}:0,delTxt:'امسح الشغلانة'})}
+    if(j){if(j.n!==n)jobT(j).forEach(q=>{q.x.prj=n;q.x.jid=j.id});Object.assign(j,o);return put(s,'الشغلانة اتعدّلت')}
+    const T=(v.st||'').split('\n').map(x=>x.replace(/^[\s\-•*\d٠-٩.)]+(?=\S)/,'').trim()).filter(Boolean).slice(0,40),D=jobDays(o.due,T.length),N={id:uid(),...o,c:S.jobs.length,at:key(noon())};S.jobs.push(N);T.forEach((title,i)=>items(D[i]).push({id:uid(),title,scope:'work',prj:n,jid:N.id}));WP=N.id;put(s,T.length?'الملف اتفتح، والخطوات اتوزعت على أيامك':'الملف اتفتح، ضيف خطواته تحت')},
+  del:j?()=>{const s=snap();jobT(j).forEach(o=>{delete o.x.prj;delete o.x.jid});S.jobs=S.jobs.filter(q=>q!==j);WP='';put(s,'الملف اتمسح، وخطواته راحت لـ«شغل سريع»')}:0,delTxt:'امسح الشغلانة'})}
 function jobOut(j){const n=jobT(j).filter(o=>!o.x.done).length,f=()=>{const s=snap();j.dn=key(noon());put(s,jobRem(j)?`مبروك التسليم، فاضل تقبض ${EGP(jobRem(j))}`:'مبروك التسليم، الملف اتقفل');if(!calm.matches)$(`#wkJobs [data-j="${j.id}"] .shj-s`)?.animate([{transform:'scale(1.500) rotate(-8deg)',opacity:0},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.23,1,.32,1)'})};n?ask(`تسلّم ${j.n}؟`,`لسه فيها ${shN(n)}. لو خلصتها برّه الموقع سلّمها عادي.`,'أيوه، سلّمتها',f):f()}
 function jobPay(j){const r=jobRem(j);sheet({i:'i-wallet',h:j.dn?`قبضت كام من ${j.n}؟`:`عربون ${j.n}`,note:`باقي لك ${EGP(r)}. هيتسجل في دخل الشهر لوحده.`,btn:'سجّله',f:[{k:'a',l:'المبلغ',t:'num',v:j.dn?r:'',w:0,req:'اكتب المبلغ'},{k:'d',l:'يوم إيه',t:'date',v:key(noon()),w:0,req:'اختار اليوم'}],ok(v){if(v.a>r)return`الباقي ${EGP(r)} بس`;const s=snap();S.income.push({id:uid(),n:j.n,a:v.a,d:v.d,rep:false,job:j.id});put(s,jobRem(j)?`اتسجل، باقي ${EGP(jobRem(j))}`:'قبضت كله، بالهنا والشفا')}})}
 /* رسايل جاهزة، بتتعدل قبل ما تتبعت */
@@ -3478,10 +3539,10 @@ function jobAsk(j){const a=EGP(jobRem(j)),w=j.who||'فندم';msgSheet('فكّر
 function shRep(){const t=key(noon()),A=shAll().filter(o=>o.k===t||(o.x.done&&o.x.dn===t)),L=s=>A.filter(o=>stOf(o.x)===s),sec=(h,l)=>l.length?`${h}:\n${l.map(o=>`- ${o.x.title}${o.x.prj?` (${o.x.prj})`:''}`).join('\n')}`:'',d=L('done'),g=L('doing'),o=L('todo'),nm=fmt(noon(),{weekday:'long',day:'numeric',month:'long'}),J=(...x)=>x.filter(Boolean).join('\n\n');if(!A.length)return toast('مفيش شغل متسجل النهاردة لسه');
   msgSheet('تقرير شغل النهاردة',[['رسمي',J(`ملخص شغل ${nm}`,sec('تم الانتهاء من',d),sec('جاري العمل على',g),sec('المتبقي',o))],['مختصر',`${nm}: خلصت ${ar(d.length)} من ${ar(A.length)}.${g.length?` شغال على: ${g.map(o=>o.x.title).join('، ')}.`:''}${o.length?` باقي: ${o.map(o=>o.x.title).join('، ')}.`:''}`],['بهزار',J(`يا ريس، تقرير ${nm} وصل`,sec('اتقفل واترمى ورا ضهرنا',d),sec('ماسك فيه بإيدي وسناني',g),sec('مستني دوره',o))]])}
 /* مثال بيوري الدورة كلها: شغالة، ومستعجلة، ومستنية فلوسها */
-function jobEg(){const s=snap(),D=n=>key(add(noon(),n)),mk=(n,who,due,amt,T,dn)=>{const id=uid();S.jobs.push({id,n,who,due:D(due),amt,c:S.jobs.length,at:D(-6),eg:1,...(dn!=null&&{dn:D(dn)})});T.forEach(([title,k,st])=>items(D(k)).push({id:uid(),title,scope:'work',prj:n,...(st===2?{done:true,st:'done',dn:D(k)}:st?{st:'doing'}:{})}));return id};
+function jobEg(){const s=snap(),D=n=>key(add(noon(),n)),mk=(n,who,due,amt,T,dn)=>{const id=uid();S.jobs.push({id,n,who,due:D(due),amt,c:S.jobs.length,at:D(-6),eg:1,...(dn!=null&&{dn:D(dn)})});T.forEach(([title,k,st])=>items(D(k)).push({id:uid(),title,scope:'work',prj:n,jid:id,...(st===2?{done:true,st:'done',dn:D(k)}:st?{st:'doing'}:{})}));return id};
   WP=mk('لوجو كافيه الركن','أستاذ سامي',6,6000,[['أجمع أفكار وألوان',-2,2],['أرسم ٣ أشكال',-1,2],['أول تصميم على الكمبيوتر',0,1],['أبعت التصميم للعميل',2],['تعديلات العميل',4]]);mk('تقرير المبيعات','المدير',1,0,[['أجمع أرقام الفروع',0],['أكتب الملخص',0]]);mk('منيو مطعم الحاج','الحاج رجب',-3,2500,[['تصميم المنيو',-5,2],['تجهيز الطباعة',-4,2]],-3);put(s,'ده مثال، جرّب فيه براحتك وامسحه بعدين')}
-function jobNoEg(){const s=snap(),E=S.jobs.filter(j=>j.eg),N=E.map(j=>j.n),I=E.map(j=>j.id);for(const k in S.items)S.items[k]=S.items[k].filter(x=>!(x.scope==='work'&&N.includes(x.prj)));S.income=S.income.filter(x=>!I.includes(x.job));S.jobs=S.jobs.filter(j=>!j.eg);WP='';put(s,'المثال اتمسح')}
-function setSt(id,s){const o=loc(id);if(!o||stOf(o.x)===s)return;const t=key(noon()),f=()=>{let k=o.k;/* اللي بتبدأها النهاردة بتبقى شغل النهاردة */if(s!=='todo'&&k>t&&!o.x.rep){moveTo(o,t);k=t}if((s==='done')!==!!o.x.done)mark(o.x,k);o.x.st=s;refresh();const j=S.jobs.find(j=>j.n===o.x.prj);if(s==='done'&&j&&!j.dn&&jobT(j).every(o=>o.x.done))toast(`كل خطوات ${j.n} خلصت، دوس «سلّمتها» لما تسلّم`)};if(document.startViewTransition&&!calm.matches){const v=document.startViewTransition(f);v.ready.catch(()=>{});v.finished.catch(()=>{})}else f()}
+function jobNoEg(){const s=snap(),E=S.jobs.filter(j=>j.eg),I=E.map(j=>j.id);for(const k in S.items)S.items[k]=S.items[k].filter(x=>!(x.scope==='work'&&E.some(j=>jobIs(x,j))));S.income=S.income.filter(x=>!I.includes(x.job));S.jobs=S.jobs.filter(j=>!j.eg);WP='';put(s,'المثال اتمسح')}
+function setSt(id,s){const o=loc(id);if(!o||stOf(o.x)===s)return;const t=key(noon()),f=()=>{let k=o.k;/* اللي بتبدأها النهاردة بتبقى شغل النهاردة */if(s!=='todo'&&k>t&&!o.x.rep){moveTo(o,t);k=t}if((s==='done')!==!!o.x.done)mark(o.x,k);o.x.st=s;refresh();const j=S.jobs.find(j=>jobIs(o.x,j));if(s==='done'&&j&&!j.dn&&jobT(j).every(o=>o.x.done))toast(`كل خطوات ${j.n} خلصت، دوس «سلّمتها» لما تسلّم`)};if(document.startViewTransition&&!calm.matches){const v=document.startViewTransition(f);v.ready.catch(()=>{});v.finished.catch(()=>{})}else f()}
 const shTea=id=>{setT({task:id,phase:'work',mode:'focus',n:0});location.hash='timer';toast('الكوباية جاهزة، دوس ابدأ')};
 const jobDo=(j,d)=>d.dn?jobOut(j):d.pay?jobPay(j):d.ask?jobAsk(j):d.msg?jobMsg(j):d.edit?jobSheet(j):d.back?(()=>{const s=snap();delete j.dn;put(s,'رجعت للشغل')})():0;
 const jobTop=e=>{const d=e.target.dataset;d.new?jobSheet():d.eg?jobEg():d.noeg?jobNoEg():d.tea?shTea(d.tea):d.rep&&shRep()};
@@ -3489,7 +3550,7 @@ $('#wkDesk').onclick=$('#wkHead').onclick=jobTop;$('#wkFile').onclick=e=>{const 
 $('#wkJobs').onclick=e=>{if(e.target.dataset.old){jobOld=!jobOld;return vWork()}const id=e.target.closest('[data-j]')?.dataset.j;if(!id)return;if(e.target.closest('.btn'))return jobDo(jobOf(id),e.target.dataset);if(!e.target.closest('.shj-o'))return;WP=id;shMore=0;vWork();$(`#wkJobs [data-j="${id}"] .shj-o`)?.focus({preventScroll:true});const r=$('#wkFile').getBoundingClientRect();if(r.top>innerHeight*.75)$('#wkFile').scrollIntoView({behavior:calm.matches?'auto':'smooth',block:'start'})};
 $('#wkLate').onclick=e=>{if(!e.target.closest('.btn'))return;const j=jobOf(WP);if(j)return jobPlan(j);const s=snap(),t=key(noon());shAll().filter(o=>!o.x.prj&&!o.x.done&&o.k<t).forEach(o=>moveTo(o,t));put(s,'الشغل المتأخر اتنقل للنهاردة')};
 $('#kan').onclick=e=>{if(e.target.dataset.all){shMore=1;return vWork()}const c=e.target.closest('.kc');if(!c)return;const id=c.dataset.id,o=loc(id),d=e.target.dataset;if(d.next){const s=stOf(o.x);setSt(id,s==='todo'?'doing':s==='doing'?'done':'todo')}else if(d.back)setSt(id,'todo');else if(d.tea)shTea(id);else if(e.target.closest('.kt'))openTask(id)};
-$('#wkAdd').onsubmit=e=>{e.preventDefault();const j=jobOf(WP);addFrom($('#wkN'),{scope:'work',...(j&&{prj:j.n})},noon())};
+$('#wkAdd').onsubmit=e=>{e.preventDefault();const j=jobOf(WP);addFrom($('#wkN'),{scope:'work',...(j&&{prj:j.n,jid:j.id})},noon())};
 /* السحب بالماوس بين الأعمدة. على الموبايل الزرار أسهل ومايخانقش مع السكرول */
 {const K=$('#kan');let d=null;const over=e=>document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.parentNode===K);
   K.addEventListener('pointerdown',e=>{const c=e.target.closest('.kc');if(!c||e.pointerType!=='mouse'||e.button||e.target.closest('.btn'))return;d={c,x:e.clientX,y:e.clientY,on:false}});
@@ -3501,10 +3562,10 @@ $('#wkAdd').onsubmit=e=>{e.preventDefault();const j=jobOf(WP);addFrom($('#wkN'),
 function logStudy(x){sheet({i:'i-book',h:`سجّل مذاكرة ${x.n}`,note:'لو ذاكرت من غير المؤقّت، سجّل الوقت هنا عشان يتحسب.',btn:'سجّل',f:[{k:'n',l:'كام دقيقة؟',t:'num',v:30,w:0,req:'اكتب كام دقيقة'},{k:'d',l:'يوم إيه',t:'date',v:key(noon()),w:0,req:'اختار اليوم'}],
   ok(v){if(v.n>720)return'ده أكتر من ١٢ ساعة، راجع الرقم';if(v.d>key(noon()))return'اليوم ده لسه ماجاش';const s=snap(),o=S.study[v.d]??={},n=Math.round(v.n);o[x.id]=(o[x.id]||0)+n;S.focus[v.d]=(S.focus[v.d]||0)+n;put(s,`اتسجل ${nMin(n)} مذاكرة`)}})}
 /* الدروس الباقية بتتوزع من النهاردة لليوم اللي قبل الامتحان، كل درس مهمة، ولما تخلص الدرس يتعلّم */
-function planStudy(x){const n=toExam(x),has=t=>all().some(o=>!o.x.done&&o.x.tp?.s===x.id&&o.x.tp.t===t),L=x.topics.filter(t=>!t.d&&!has(t.t)).map(t=>t.t);
+function planStudy(x){const n=toExam(x),has=t=>all().some(o=>!o.x.done&&tpIs(o.x,x.id,t)),Q=x.topics.filter(t=>!t.d&&!has(t)),L=Q.map(t=>t.t);
   if(n==null)return toast('حط معاد الامتحان الأول من «عدّل»');if(n<1)return toast('مفيش أيام قبل الامتحان نوزع عليها');if(!L.length)return toast('كل الدروس الباقية متوزعة خلاص');
   const D=L.map((_,i)=>key(add(noon(),L.length>=n?Math.floor(i*n/L.length):Math.round(i*(n-1)/Math.max(L.length-1,1)))));
-  ask(`توزّع دروس ${x.n}؟`,`${L.length===1?'درس واحد':L.length===2?'درسين':`${ar(L.length)} دروس`}: ${L.map((t,i)=>`${t} ${when(D[i])}`).join('، ')}.`,'وزّعهم على أيامي',()=>{const s=snap();L.forEach((t,i)=>items(D[i]).push({id:uid(),title:`مذاكرة ${x.n}: ${t}`,scope:'me',tp:{s:x.id,t}}));put(s,'الدروس اتوزعت على أيامك')})}
+  ask(`توزّع دروس ${x.n}؟`,`${L.length===1?'درس واحد':L.length===2?'درسين':`${ar(L.length)} دروس`}: ${L.map((t,i)=>`${t} ${when(D[i])}`).join('، ')}.`,'وزّعهم على أيامي',()=>{const s=snap();L.forEach((t,i)=>items(D[i]).push({id:uid(),title:`مذاكرة ${x.n}: ${t}`,scope:'me',tp:{s:x.id,t,i:Q[i].id}}));put(s,'الدروس اتوزعت على أيامك')})}
 /* ═════════ الكشكول: ورق فيه كتابة ورسم وصور وصوت ═════════
    الكلام والرسم في S.pages، والصور والتسجيلات في IndexedDB لأنها كبيرة على localStorage */
 const KSI=['#0E5344','#B0433A','#2F6FA0','#7A5AB0','#A8650F','#3E5C2B'], KSP={lined:'مسطّرة',grid:'مربعات',dot:'نقط',plain:'سادة'}, KSN=[['كريمي','#FBF5E4'],['أبيض','#FFFFFF'],['وردي','#FBE6EA'],['سماوي','#E4F0F7'],['زرعي','#E7F3E6'],['كرافت','#E9D3AE']], KSC=[['حبر','#2B1A12'],['أحمر','#B3261E'],['أزرق','#1D5C94'],['أخضر','#0B6350'],['بنفسجي','#6B3FA0']], KSH=[['أصفر','#FFE27A'],['وردي','#FFC2D4'],['أخضر','#BCEBC4'],['أزرق','#BFE0F7']];
@@ -4691,7 +4752,7 @@ $('#potTabs').onclick=e=>{const o=e.target.dataset.o;if(o==null)return;const i=(
 const SHG=[['خضري',/طماطم|بصل|بطاطس|خيار|جزر|كوس|بدنجان|باذنجان|فلفل|توم|ليمون|خضار|خضر|فاكه|موز|تفاح|برتقان|بطيخ|جرجير|كزبر|بقدونس|شبت|ملوخي|باميا|محشي|كرنب|خس/],['فرن',/عيش|فينو|توست|كيزر|بقسماط|قرص|فطير/],['جزار وفراخ',/لحم|فراخ|كفت|سمك|كبد|سجق|بانيه|رومي|جمبري|بط/],['صيدلية',/دوا|بنادول|فيتامين|حباي|لزق|شاش|كريم|مرهم|معجون|شامبو/]], shG=t=>SHG.find(([,r])=>r.test(nz(t))||r.test(t))?.[0]||'بقال', shP=x=>x.p??S.prc?.[nz(x.t)]??0;
 function shopHome(){const L=S.shop,G=[...SHG.map(g=>g[0]),'بقال'];$('#shop').innerHTML=G.map(g=>{const l=L.filter(x=>shG(x.t)===g);return l.length?`<li class="shg">${g}</li>`+l.map(x=>`<li><button class="chk" data-id="${x.id}" aria-pressed="${!!x.d}"><span class="box">${CHECK}</span><span class="lbl">${esc(x.t)}</span></button><button class="ed" data-pr="${x.id}" aria-label="سعر ${esc(x.t)}">${shP(x)?`${money3(shP(x))} ج`:'السعر؟'}</button><button class="mv" data-del="${x.id}" aria-label="امسح ${esc(x.t)}">×</button></li>`).join(''):''}).join('')||'<li class="empty">البيت مش ناقصه حاجة.</li>';shopSum()}
 const shopFin=()=>{const L=S.shop.filter(x=>x.d);if(!L.length)return toast('علّم على اللي جبته الأول');const t=L.reduce((a,x)=>a+shP(x),0),e=S.env.length&&envOf('أكل');
-  sheet({i:'i-cart',h:'خلصت الشرا',note:`${L.slice(0,4).map(x=>x.t).join('، ')}${L.length>4?`، و${ar(L.length-4)} كمان`:''} هيتشالوا من القايمة.`,btn:'سجّل وفضّي',f:[{k:'a',l:'دفعت كام؟ (بيتسجل في المصروف)',t:'num',v:t||'',w:0},...(S.env.length?[{k:'e',l:'من أنهي ظرف؟',t:'seg',v:e?e.id:S.env[0].id,o:S.env.map(e=>[e.id,esc(e.n)])}]:[])],ok(v){const s=snap();L.forEach(x=>{if(x.dn)(S.bought??=[]).push({t:x.t,dn:x.dn})});S.shop=S.shop.filter(x=>!x.d);if(v.a>0)(S.spend[hNow()]??=[]).push({id:uid(),c:'سوبر ماركت',a:v.a,...(v.e&&{e:v.e})});put(s,v.a>0?`القايمة فضيت، واتسجل ${EGP(v.a)}`:'القايمة فضيت')}})};
+  sheet({i:'i-cart',h:'خلصت الشرا',note:`${L.slice(0,4).map(x=>x.t).join('، ')}${L.length>4?`، و${ar(L.length-4)} كمان`:''} هيتشالوا من القايمة.`,btn:'سجّل وفضّي',f:[{k:'a',l:'دفعت كام؟ (بيتسجل في المصروف)',t:'num',v:t||'',w:0},...(S.env.length?[{k:'e',l:'من أنهي ظرف؟',t:'seg',v:e?e.id:S.env[0].id,o:S.env.map(e=>[e.id,esc(e.n)])}]:[])],ok(v){const s=snap();L.forEach(x=>{if(x.dn)(S.bought??=[]).push({t:x.t,dn:x.dn})});S.shop=S.shop.filter(x=>!x.d);if(v.a>0)(S.spend[hNow()]??=[]).push({id:uid(),c:'سوبر ماركت',a:v.a,...(v.e&&{e:v.e})});put(s,v.a>0?`القايمة فضيت، واتسجل ${EGP(v.a)}`:'القايمة فضيت',0,1)}})};
 const shopPr=x=>sheet({i:'i-cart',h:x.t,note:'هفتكر السعر للمرة الجاية.',f:[{k:'t',l:'الطلب',v:x.t,req:'اكتب الطلب'},{k:'p',l:'بكام تقريبًا؟',t:'num',v:shP(x)||'',w:0}],ok(v){const s=snap();x.t=v.t;x.p=v.p;if(v.p)(S.prc??={})[nz(v.t)]=v.p;put(s,'السعر اتحفظ')}});
 $('#shFin').onclick=shopFin;
 
@@ -5075,7 +5136,7 @@ function pfDraw(){const p=S.prefs;
   s('#pf1',{day:'نهار',night:'ليل',auto:'زي الجهاز'}[PFQ.theme[0]()]+(p.big?'، والخط كبير':''));s('#pf2',off?`مقفول ${ar(off)} من ${ar(MODL.length)} قسم`:'كل الأقسام مفتوحة');s('#pf2b',off?`مفتوح ${ar(MODL.length-off)} من ${ar(MODL.length)}`:'كلها مفتوحة');s('#pf3',ntSay());s('#pf4',lk?'مقفول برقم سري':p.hm?'المبالغ مستخبية':'من غير قفل');s('#pf5',bt);s('#krK',bt);
   lkUi();
   const st=$('#pfSt');if(document.activeElement!==st)st.innerHTML=ALLP().filter(x=>x!=='me'&&pageOn(x)).map(x=>`<option value="${x}" ${x===(p.start||'today')?'selected':''}>${PNAME[x]}</option>`).join('');
-  s('#pfTn',T.length?`${ar(T.length)} في السلة، وبتتفضّى بعد ٣٠ يوم`:'السلة فاضية');$('#pfTx').hidden=!T.length;$('#pfT').hidden=!T.length;$('#pfT').innerHTML=T.map(x=>`<li><span>${esc(trN(x.x))}<small>${[TRN[x.p[0]],trD(x.at)].filter(Boolean).join('، ')}</small></span><button class="btn quiet" data-id="${esc(String(x.x.id))}">رجّعها</button></li>`).join('');
+  s('#pfTn',T.length?`${ar(T.length)} في السلة، وبتتفضّى بعد ٣٠ يوم`:'السلة فاضية');$('#pfTx').hidden=!T.length;$('#pfT').hidden=!T.length;$('#pfT').innerHTML=T.map(x=>`<li><span>${esc(trN(x.x))}<small>${[TRN[x.p.at(-1)]||TRN[x.p[0]],trD(x.at)].filter(Boolean).join('، ')}</small></span><button class="btn quiet" data-id="${esc(String(x.x.id))}">رجّعها</button></li>`).join('');
   if(pfO==='data')pfSize()}
 async function pfSize(){let b=new Blob([snap()]).size;try{for(const x of await ksTx(0,s=>s.getAll()))b+=x.b?.size||0}catch{}const m=b/1048576;$('#pfZ').textContent=m<.1?'أقل من ١٠٠ كيلوبايت':m<1?`${ar(Math.round(b/1024))} كيلوبايت`:`${ar(Math.round(m*10)/10)} ميجابايت`}
 SUBS.me=[['me','حسابي']];VIEWS.me=pfDraw;PNAME.me='حسابي وإعداداتي';
@@ -5116,14 +5177,15 @@ $('#krO').onclick=()=>$('#bkOut').click();$('#krI').onclick=()=>$('#bkIn').click
 addEventListener('resize',()=>{if(V==='me'&&pfW()&&!pfO)pfDraw()});
 
 /* ═════════ سلة المهملات: أي حاجة بتتمسح بتستنى ٣٠ يوم على الجهاز ده ═════════ */
-const TRK=K+'.tr',TRN={miles:'محطة',lets:'رسالة',items:'مهمة',later:'مهمة',shop:'طلب للبيت',bills:'فاتورة',spend:'مصروف',income:'دخل',books:'كتاب',courses:'كورس',pages:'ملاحظة',kash:'كشكول',boards:'لوحة',habits:'عادة',meds:'دوا',foods:'أكلة',jobs:'شغل',subj:'مادة',hand:'تسليم',occ:'مناسبة',dates:'مناسبة',pots:'هدف حصّالة',gams:'جمعية',env:'ظرف',visits:'كشف',duty:'واجب',debts:'حساب مع حد'};
+const TRK=K+'.tr',TRN={miles:'محطة',lets:'رسالة',items:'مهمة',later:'مهمة',shop:'طلب للبيت',bills:'فاتورة',spend:'مصروف',income:'دخل',books:'كتاب',courses:'كورس',pages:'ملاحظة',kash:'كشكول',boards:'لوحة',habits:'عادة',meds:'دوا',foods:'أكلة',jobs:'شغل',subj:'مادة',topics:'درس',hand:'تسليم',occ:'مناسبة',dates:'مناسبة',pots:'هدف حصّالة',gams:'جمعية',env:'ظرف',visits:'كشف',duty:'واجب',debts:'حساب مع حد'};
 const trN=x=>{const t=x.title||x.n||x.name||x.t||x.c||x.who||x.w||String(x.h||'').replace(/<[^>]+>|&\w+;/g,' ').trim();return(String(t||'حاجة من غير اسم')).slice(0,70)},trD=at=>{const d=Math.round((noon()-dk(key(new Date(at))))/864e5);return d<1?'النهاردة':d===1?'امبارح':`من ${nDay(d)}`};
 const trIds=(o,I=new Set)=>{if(Array.isArray(o))o.forEach(x=>{if(x&&typeof x==='object'){if(x.id!=null)I.add(String(x.id));trIds(x,I)}});else if(o&&typeof o==='object')Object.values(o).forEach(v=>trIds(v,I));return I};
 function trL(){let L;try{L=JSON.parse(localStorage.getItem(TRK))||[]}catch{L=[]}const n=L.length,I=n?trIds(S):0;L=L.filter(x=>Date.now()-x.at<2592e6&&!I.has(String(x.x.id)));return L}
 const trS=L=>{try{localStorage.setItem(TRK,JSON.stringify(L.slice(0,80)))}catch{}};
-function trAdd(b,msg){if(!/مسح|اتشال|اترم/.test(msg))return;try{const B=JSON.parse(b),I=trIds(S),R=[];
+function trAdd(b){try{const B=JSON.parse(b),I=trIds(S),R=[];
   const go=(o,p)=>{if(Array.isArray(o))o.forEach(x=>{if(!x||typeof x!=='object')return;if(x.id!=null&&!I.has(String(x.id)))R.push({at:Date.now(),p,x});else go(x,x.id!=null?[...p,'#'+x.id]:p)});else if(o&&typeof o==='object')for(const k in o)if(p.length||!['prefs','layout','bought'].includes(k))go(o[k],[...p,k])};go(B,[]);
-  if(R.length&&R.length<21){const N=new Set(R.map(r=>String(r.x.id)));trS([...R,...trL().filter(x=>!N.has(String(x.x.id)))])}}catch{}}
+  if(R.length&&R.length<21)trIn(R)}catch{}}
+const trIn=R=>{const N=new Set(R.map(r=>String(r.x.id)));trS([...R,...trL().filter(x=>!N.has(String(x.x.id)))])};
 function trBack(id){const L=trL(),r=L.find(x=>String(x.x.id)===id);if(!r)return;const s=snap();let o=S;r.p.forEach((k,i)=>{if(o==null)return;o=k[0]==='#'?Array.isArray(o)?o.find(x=>String(x.id)===k.slice(1)):null:(o[k]??=i===r.p.length-1||r.p[i+1][0]==='#'?[]:{})});if(!Array.isArray(o))return toast('المكان اللي كانت فيه اتمسح هو كمان، رجّعه الأول');o.push(r.x);trS(L.filter(x=>x!==r));put(s,'رجعت مكانها')}
 $('#pfT').onclick=e=>{const b=e.target.closest('button');if(b)trBack(b.dataset.id)};
 $('#pfTx').onclick=()=>ask('تفضّي السلة؟','اللي فيها هيتمسح نهائي، ومش هيرجع.','فضّيها',()=>{localStorage.removeItem(TRK);pfDraw();toast('السلة فضيت')});
@@ -5388,7 +5450,7 @@ function vZk(){const R=S.rama,n=R.zp||1,a=R.za||0,f=R.zf?.y===zkY(),L=zkL(),T=L.
 $('#zkS').onclick=e=>{const d=e.target.closest('button')?.dataset,R=S.rama;if(!d)return;const s=snap(),give=a=>{(S.rama.sad??=[]).push(zkAdd(a,'صدقة'));rdOn('sd',1);sndCoin();put(s,'تقبّل الله، واتحسبت في مصروف النهاردة')};
   if(d.z==='+'||d.z==='-'){R.zp=clamp((R.zp||1)+(d.z==='+'?1:-1),1,60);save();vZk();rFoc(`#zkS [data-z="${d.z}"]`)}
   else if(d.z==='ok'){const a=(R.zp||1)*R.za;R.zf={...zkAdd(a,'زكاة الفطر'),y:zkY()};sndCoin();put(s,'تقبّل الله، واتحسبت في مصروف النهاردة')}
-  else if(d.z==='un'){zkDel(R.zf);delete R.zf;put(s,'رجعت')}
+  else if(d.z==='un'){zkDel(R.zf);delete R.zf;put(s,'رجعت',0,1)}
   else if(d.del){const x=R.sad.find(x=>x.id===d.del);zkDel(x);R.sad=R.sad.filter(y=>y!==x);put(s,'اتمسحت')}
   else if(d.c==='?')sheet({i:'i-hand',h:'صدقة',btn:'سجّلها',f:[{k:'a',l:'كام جنيه؟',t:'num',req:'اكتب المبلغ'}],ok:v=>give(+v.a)});
   else if(d.c)give(+d.c)};
@@ -5468,7 +5530,7 @@ const lkWait=()=>{const o=lkG(),s=Math.ceil(((o?.u||0)-Date.now())/1000);return 
 function lkMiss(){const o=lkG();if(!o)return;o.f=(o.f||0)+1;if(o.f%5===0)o.u=Date.now()+30000*Math.min(20,o.f/5);lkLog(o,'no');lkS(o)}
 /* الرقم أو البصمة طلعوا صح */
 function lkYes(how){const m=Q.m,go=Q.go,o=lkG(),bad=o?.f||0;if(o){o.f=0;o.u=0;if(m==='in')lkLog(o,how);lkS(o)}Q=null;$('#qfD').close();if(m==='ask')return go();
-  sessionStorage.setItem(LKO,'1');lkAt=Date.now();document.documentElement.classList.remove('lkd');try{const r=localStorage.getItem(K);if(r)S=mig(JSON.parse(r))}catch{}render();if(bad)toast(bad===1?'حد كتب رقم غلط قبل ما تدخل':`اتكتب رقم غلط ${ar(bad)} مرات قبل ما تدخل`)}
+  sessionStorage.setItem(LKO,'1');lkAt=Date.now();document.documentElement.classList.remove('lkd');try{const r=localStorage.getItem(K);if(r&&r!==BASE)pull(r)}catch{}render();if(bad)toast(bad===1?'حد كتب رقم غلط قبل ما تدخل':`اتكتب رقم غلط ${ar(bad)} مرات قبل ما تدخل`)}
 async function lkKey(n){if(!Q||Q.busy||Q.rec)return;if(n==='b')return lkBio();if(n==='x'){Q.v=Q.v.slice(0,-1);return lkDraw()}if(Q.v.length>3)return;const chk=Q.m==='in'||Q.m==='ask',w=chk&&lkWait();if(w)return lkNo(w);Q.v+=n;lkDraw();if(Q.v.length<4)return;
   Q.busy=1;await new Promise(r=>setTimeout(r,140));if(!Q)return;const v=Q.v,m=Q.m;
   try{if(m==='new'){Q.one=v;Q.v='';Q.m='again';lkDraw()}

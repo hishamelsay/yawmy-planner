@@ -2,13 +2,13 @@
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const VERSIONS = path.resolve(HERE, '../..');
 export const V7 = 'v7-yawmy', V8 = 'v8-yawmy';
+export const TMP = path.join(HERE, '.tmp'); fs.mkdirSync(TMP, { recursive: true }); // الملفات المؤقتة جنب الاختبارات، مش على قرص الويندوز
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp' };
 
@@ -29,7 +29,7 @@ const BROWSERS = [process.env.YAWMY_BROWSER, 'C:/Program Files (x86)/Microsoft/E
 export async function browser() {
   const exe = BROWSERS.find(x => x && fs.existsSync(x));
   if (!exe) throw new Error('مفيش Edge أو Chrome. حط مساره في YAWMY_BROWSER');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'yawmy-test-'));
+  const dir = fs.mkdtempSync(path.join(TMP, 'yawmy-test-'));
   const ps = spawn(exe, ['--headless=new', '--remote-debugging-port=0', '--user-data-dir=' + dir, '--no-first-run', '--hide-scrollbars', '--disable-gpu', '--force-color-profile=srgb', 'about:blank'], { stdio: 'ignore' });
   let port;
   for (let i = 0; i < 100 && !port; i++) { await wait(150); try { port = fs.readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch { } }
@@ -55,7 +55,8 @@ async function page(port, { now = NOW, run = true, fixed = true } = {}) {
     else if (m.method === 'Runtime.exceptionThrown') { const x = m.params.exceptionDetails; errors.push((x.exception?.description || x.text).slice(0, 300)); }
     else if (m.method === 'Page.loadEventFired') loaded?.();
   };
-  const cdp = (method, params = {}) => new Promise((ok, no) => { pend.set(++id, m => m.error ? no(new Error(method + ': ' + m.error.message)) : ok(m.result)); ws.send(JSON.stringify({ id, method, params })); });
+  // أي أمر مايردش في دقيقة بيقع برسالة، بدل ما الاختبار يفضل واقف
+  const cdp = (method, params = {}) => new Promise((ok, no) => { const tm = setTimeout(() => no(new Error(method + ': مفيش رد من دقيقة')), 60000); pend.set(++id, m => { clearTimeout(tm); m.error ? no(new Error(method + ': ' + m.error.message)) : ok(m.result); }); ws.send(JSON.stringify({ id, method, params })); });
   for (const d of ['Runtime', 'Page', 'Network']) await cdp(d + '.enable');
   await cdp('Emulation.setTimezoneOverride', { timezoneId: 'Africa/Cairo' });
   if (fixed) await cdp('Page.addScriptToEvaluateOnNewDocument', { source: FIX(now, run) });
@@ -66,12 +67,13 @@ async function page(port, { now = NOW, run = true, fixed = true } = {}) {
     return r.result.value;
   };
   const go = async (u, settle = 700) => { if (u.includes('#')) await cdp('Page.navigate', { url: 'about:blank' }), await wait(150); const l = new Promise(ok => loaded = ok); await cdp('Page.navigate', { url: u }); await Promise.race([l, wait(20000).then(() => { throw new Error('الصفحة مافتحتش: ' + u); })]); await wait(settle); };
-  return { cdp, ev, go, errors, close: () => cdp('Page.close').catch(() => { }) };
+  return { cdp, ev, go, errors, close: async () => { const gone = new Promise(r => ws.onclose = r); await fetch(`http://127.0.0.1:${port}/json/close/${t.id}`).catch(() => { }); await Promise.race([gone, wait(3000)]); } };
 }
 
 // بداية نضيفة من غير شاشة الترحيب، وبيانات تجريبية
-export const start = async (p, url) => {
-  await p.go(url); await p.ev(`localStorage.clear();sessionStorage.clear();S=mig(seed());S.prefs.done=1;save();return 1`); await p.go(url);
+// st: بيانات جاهزة، عشان نسختين يبدأوا من نفس الحاجة بالظبط
+export const start = async (p, url, st) => {
+  await p.go(url); await p.ev((k, s) => { localStorage.clear(); sessionStorage.clear(); if (s) return localStorage.setItem(K, s); S = mig(seed()); S.prefs.done = 1; save(); }, 0, st); await p.go(url); if (!st) await p.ev(`glSeed();save()`); // الأمثلة اللي بتتضاف مع الفتح بتاخد أرقام ثابتة
 };
 
 // كل ملف بيسجّل اختباراته هنا، وبيطلع بكود ١ لو حاجة وقعت

@@ -51,6 +51,7 @@ html = f"""<!DOCTYPE html>
 {f("add.html")}
 {f("v5.html")}
 <script>
+{f("sync.js")}
 {f("main.js")}
 {f("natiga.js")}
 {f("cards.js")}
