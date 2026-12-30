@@ -13,7 +13,7 @@ function hmCo(){const n=noon(),m=ymOf(n),p=ymOf(new Date(n.getFullYear(),n.getMo
 function hmDue(){const m=ymOf(noon()),R=[];
   if(!modOff('bill'))S.bills.filter(b=>!b.paid[m]).forEach(b=>R.push({k:'bill',id:b.id,n:`فاتورة ${b.n}`,a:b.a,d:due(b)}));
   if(!modOff('gam'))S.gams.forEach(g=>{for(let i=0;i<g.n;i++){const x=gM(g,i);if(x<=m&&!g.log[x])R.push({k:'gam',id:`${g.id}|${x}`,n:`قسط ${g.name}`,a:g.amt,d:gLeft(g,x)})}});
-  if(!modOff('people'))S.debts.filter(x=>x.dir==='on'&&dRem(x)>0).forEach(x=>R.push({k:'debt',id:x.id,n:`ترجّع لـ ${x.who}`,a:dRem(x),d:dDays(x)}));
+  if(!modOff('people'))S.debts.filter(x=>x.dir==='on'&&dRem(x)>0).forEach(x=>R.push({k:'debt',id:x.id,n:`ترجّع لـ ${pN(x)}`,a:dRem(x),d:dDays(x)}));
   return R.sort((a,b)=>(a.d??999)-(b.d??999))}
 const hmWh=n=>n==null?'من غير معاد':n<0?`فات من ${nDay(-n)}`:n===0?'النهاردة':n===1?'بكرة':`فاضل ${nDay(n)}`;
 const fxD=x=>Math.round((dk(x.last)-noon())/864e5)+x.every, hmFx=k=>(S.fix||[]).filter(x=>x.log?.includes(k)).map(x=>x.n);

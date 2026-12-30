@@ -9,7 +9,7 @@ function sheet(o){SH=o;$('#shT').textContent=o.h;$('#shN').textContent=o.note||'
     if(f.t==='sel')return`<label class="sf ${w}">${f.l}<select class="fin" name="${f.k}">${f.html||f.o.map(([a,b])=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
     if(f.t==='area')return`<label class="sf ${w}">${f.l}<textarea name="${f.k}" placeholder="${f.p||''}">${esc(String(v))}</textarea></label>`;
     return`<label class="sf ${w}">${f.l}<input name="${f.k}" ${f.t==='num'?'inputmode="numeric"':`type="${f.t||'text'}"`} maxlength="${f.max||80}" placeholder="${f.p||''}" value="${esc(f.t==='num'&&v!==''?ar(v):String(v))}"></label>${f.after||''}`}).join('');
-  if(!$('#sh').open)$('#sh').showModal();const i=$('#shB input:not([type=radio]),#shB textarea');if(i&&!o.del)i.focus()}
+  o.on?.();if(!$('#sh').open)$('#sh').showModal();const i=$('#shB input:not([type=radio]),#shB textarea');if(i&&!o.del)i.focus()}
 $('#shX').onclick=()=>$('#sh').close();$('#sh').onclick=e=>{const t=e.target.closest('[data-t]');if(t)$('#shF').elements.time.value=t.dataset.t};
 $('#shF').onsubmit=e=>{e.preventDefault();const o=SH,F=e.target.elements,v={},more=e.submitter?.id==='shMore';
   for(const f of o.f||[]){const x=F[f.k];v[f.k]=f.t==='check'?x.checked:f.t==='num'?num(x.value):String(x.value).trim();if(f.req&&!v[f.k]){$('#shE').textContent=f.req;return x.focus?.()}}

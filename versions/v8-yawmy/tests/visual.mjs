@@ -48,5 +48,9 @@ run(async () => {
     const p = await br.page({ run: false }); await p.cdp('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: sz === 'phone' }); await p.cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await p.cdp('Emulation.setFocusEmulationEnabled', { enabled: true });
     await start(p, `${s.url}${v}/`, st); st ??= await p.ev(`return localStorage.getItem(K)`); await p.ev(`S.theme='${th}';S.auto=false;save()`); await p.go(`${s.url}${v}/`); await p.ev(`await Promise.all(['500','600','700','800','900'].map(w=>document.fonts.load(w+' 16px Cairo','يوم')).concat(document.fonts.load('16px Rakkas','يوم')));const st=document.createElement('style');st.textContent='*,*::before,*::after,dialog::backdrop{--__shot:1;backdrop-filter:none!important}#tkQb{display:none!important}';document.head.append(st)`); return p;
   };
-  a = await open(srv7, V7, b7); b = await open(srv8, self ? V7 : V8, b8);
+  a = await open(srv7, V7, b7);
+  // كل فتحة للمتصفح ممكن ترسم الحروف بشكل مختلف شوية (v7 لوحدها طلعت بـ ٤ أشكال في ١٢ فتحة)، فبنفتح التاني لحد ما يرسم v7 نفسها زي الأول، وبعدها بس نقارن
+  const cal = async p => { await p.ev(`location.hash='menu';await new Promise(r=>setTimeout(r,300))`); return shot(p, true); }, A = await cal(a);
+  for (let i = 0; i < 12; i++) { const c = await open(srv7, V7, b8), same = !differ(A, await cal(c)); await c.close(); if (same) break; if (i === 11) throw new Error('المتصفحين مش بيرسموا v7 زي بعض'); await b8.close(); b8 = await browser(); }
+  b = await open(srv8, self ? V7 : V8, b8);
 }, async () => { await Promise.all([b7?.close(), b8?.close()]); await srv7?.stop(); await srv8?.stop(); });

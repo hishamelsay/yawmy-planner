@@ -27,13 +27,13 @@ function ntAll(){const R=[],n=nowM(),N=noon(),t=key(N),tm=key(add(N,1)),mo=ymOf(
   /* فلوس */
   if(on('bill'))S.bills.filter(b=>!b.paid[mo]&&due(b)<=3).forEach(b=>P('money','b'+b.id,`فاتورة ${b.n}`,`${money3(b.a)} جنيه، ${due(b)<0?'معادها فات':due(b)===0?'آخر معاد النهاردة':`فاضل ${nDay(due(b))}`}`,lv(due(b)),{go:'home',a:['دفعتها',un(()=>b.paid[mo]=true,'اتدفعت، نورك مكمّل')]}));
   if(on('gam')){gamDue().forEach(g=>P('money',`g${g.id}${g.m}`,`قسط ${g.name}`,`${money3(g.amt)} جنيه، ${g.txt}`,lv(g.n),{go:'home'}));S.gams.filter(g=>g.turn&&!g.got&&gM(g,g.turn-1)===mo).forEach(g=>P('money','t'+g.id,`دورك في ${g.name}`,`هتقبض ${money3(g.amt*g.n)} جنيه الشهر ده`,'soon',{go:'home'}))}
-  if(on('people'))S.debts.filter(x=>dRem(x)&&x.due&&dDays(x)<=3).forEach(x=>P('money','d'+x.id,x.dir==='me'?`ليك عند ${x.who}`:`عليك لـ ${x.who}`,`${EGP(dRem(x))}، ${dTxt(dDays(x))}`,lv(dDays(x)),{go:'people'}));
+  if(on('people'))S.debts.filter(x=>dRem(x)&&x.due&&dDays(x)<=3).forEach(x=>P('money','d'+x.id,x.dir==='me'?`ليك عند ${pN(x)}`:`عليك لـ ${pN(x)}`,`${EGP(dRem(x))}، ${dTxt(dDays(x))}`,lv(dDays(x)),{go:'people'}));
   if(on('money')){const h=hmSafe();if(h.sp>0&&h.left<0)P('money','over','مصروف النهاردة عدّى',`زاد ${EGP(-h.left)}، خِف إيدك شوية`,'day',{go:'home'})}
   if(on('month'))envBell().forEach(([a,b],i)=>P('money','v'+a,a,b,'soon',{go:'month'}));
   /* بيت وناس ومناسبات */
   (S.fix||[]).filter(x=>fxD(x)<=2).forEach(x=>P('home','f'+x.id,x.n,fxD(x)<0?`متأخرة ${nDay(-fxD(x))}`:hmWh(fxD(x)),lv(fxD(x)),{go:'home'}));
   if(on('shop')){const q=S.shop.filter(x=>!x.d);if(q.length)P('home','shop',`البيت ناقصه ${ar(q.length)} ${q.length>=3&&q.length<=10?'حاجات':'حاجة'}`,q.slice(0,3).map(x=>x.t).join('، '),'soon',{go:'home'})}
-  if(on('people'))duties().filter(x=>dutyN(x).n<=1).forEach(x=>P('ppl',x.id,`${KD[x.k][0]}: ${x.who}`,dutyTxt(x),dutyN(x).n<=0?'day':'soon',{go:'people',a:dutyN(x).n<=0?[x.k==='call'?heSh(x.who,'كلمته','كلمتها'):'عملته',()=>dutyDone(x)]:0}));
+  if(on('people'))duties().filter(x=>dutyN(x).n<=1).forEach(x=>P('ppl',x.id,`${KD[x.k][0]}: ${pN(x)}`,dutyTxt(x),dutyN(x).n<=0?'day':'soon',{go:'people',a:dutyN(x).n<=0?[x.k==='call'?heSh(x.who,'كلمته','كلمتها'):'عملته',()=>dutyDone(x)]:0}));
   if(on('rama'))S.rama.inv.filter(x=>!x.iid&&(x.d===t||x.d===tm)).forEach(x=>P('ppl','i'+x.id,x.side==='me'?`عازم ${x.who}`:`معزوم عند ${x.who}`,when(x.d),x.d===t?'day':'soon',{go:'ramadan'}));
   if(on('rama'))ramaBell(P,N,n);
   if(on('occ')){S.dates.forEach(o=>{const d=Math.round((nextOf(o)-N)/864e5);if(d>=0&&d<=3)P('occ',o.id||o.n,o.n,when(key(nextOf(o))),lv(d),{go:'calendar'})});S.lets.filter(l=>rsSt(l)==='due').forEach(l=>P('occ','rs'+l.id,'جالك جواب من نفسك',`كتبته ${rsF(l.at)}`,'day',{go:'me'}));S.miles.filter(m=>m.d.slice(5)===t.slice(5)&&m.d<t).forEach(m=>P('occ','mh'+m.id,m.t,`زي النهاردة من ${nYear(+t.slice(0,4)-+m.d.slice(0,4))}`,'day',{go:'me'}));if(bdOn(N))P('occ','bd','عيد ميلاد سعيد','النهاردة يومك، الشغل يستنى','day',{go:'me'});[0,1].forEach(i=>{const h=holiday(add(N,i));if(h)P('occ','h'+i,h,i?'بكرة، كل سنة وانت طيب':'كل سنة وانت طيب',i?'soon':'day',{go:'calendar'})})}

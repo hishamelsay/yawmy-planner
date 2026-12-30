@@ -30,7 +30,7 @@ JS = [
     "features/today/day-bar.js", "features/fadfada/rules.js", "features/fadfada/voice.js", "features/study/subjects.js", "features/week/verdict.js",
     "ui/copy.js", "app/today-pages.js", "features/study/core.js", "features/study/exams.js", "features/study/today.js", "features/study/notebooks.js",
     "features/study/courses-books.js", "features/study/week.js", "features/study/fadfada.js", "features/year/year.js", "features/food/week-menu.js",
-    "features/people/messages.js", "features/people/debts.js", "features/people/noqta.js", "features/people/duties.js", "features/people/page.js",
+    "features/people/messages.js", "features/people/who.js", "features/people/debts.js", "features/people/noqta.js", "features/people/duties.js", "features/people/page.js",
     "features/bell/sources.js", "features/tasks/page.js", "features/tasks/new-task.js", "features/calendar/page.js", "features/work/work.js",
     "features/study/plan.js", "features/notes/core.js", "data/media.js", "features/notes/clean.js", "features/notes/shelf.js",
     "features/notes/paper.js", "features/notes/draw.js", "features/notes/events.js", "features/board/core.js", "features/board/draw.js",

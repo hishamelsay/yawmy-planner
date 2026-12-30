@@ -32,6 +32,33 @@ t('التواريخ والأرقام بنفس الشكل بعد تخزين أد�
   assert.deepEqual(await ev(`const O=[{weekday:'long'},{day:'numeric',month:'long'},{weekday:'long',day:'numeric',month:'long'},{month:'long',year:'numeric'}],bad=[];for(const x of [0,-0,7,-3,1234567,0.5,'12',NaN,1e9,3.14159]){if(ar(x)!==Number(x).toLocaleString('ar-EG',{useGrouping:false}))bad.push('ar '+x);if(money3(x)!==Number(x).toLocaleString('ar-EG'))bad.push('money3 '+x)}
     for(let i=-400;i<400;i+=13){const d=add(noon(),i);for(const o of O)if(fmt(d,o)!==new Intl.DateTimeFormat('ar-EG',o).format(d))bad.push(key(d));for(const c of ['coptic','islamic-umalqura'])if(cal(d,c)!==new Intl.DateTimeFormat('ar-EG-u-ca-'+c,{day:'numeric',month:'long'}).format(d))bad.push(c+key(d))}return bad`), []);
 });
+t('دفتر الناس: اتنين بنفس الاسم، كل واحد ليه حسابه', async () => {
+  const r = await ev(`await goto('people');const K=()=>S.debts.filter(x=>x.who==='كريم'),old=JSON.stringify([S.debts,S.duty,S.noqta,S.ppl]),pw=v=>{const i=[...$('#shF').elements.pw].find(i=>i.value===v);i.click()},name=n=>{const e=$('#shF').elements.who;e.value=n;e.dispatchEvent(new Event('input',{bubbles:true}))},card=t=>[...$('#ppS').querySelectorAll('[data-w]')].find(b=>b.querySelector('b').textContent===t),err=()=>$('#shE').textContent;
+    $('#dA').click();const h0=$('.whq').hidden;name('كريم');const h1=$('.whq').hidden,def=$('#shF').elements.pw.value;pw('+');fill({a:'700'});ok();const e1=err();$('#shF').elements.ptg.value='الشغل';ok();await w(50);
+    const nw=K()[1],lbl=pN(nw),sums=ppSame('كريم').map(ppM);
+    $('#dA').click();name('كريم');fill({a:'50'});ok();const e2=err();$('#shX').click();
+    card('كريم (الشغل)').click();$('#ppT').value='شاي';$('#ppT').dispatchEvent(new Event('input',{bubbles:true}));$('#ppD [data-a=call]').click();const callK=S.duty.filter(x=>x.who==='كريم'&&x.k==='call').map(pk);$('#ppD [data-a=x]').click();
+    card('كريم').click();const nt=$('#ppT').value;$('#ppG').value='الشغل';$('#ppG').dispatchEvent(new Event('change',{bubbles:true}));const dupTag=$('#ppG').value;$('#ppD [data-a=x]').click();
+    return{h0,h1,def,e1,e2,lbl,sums,callK,key:nw.pid,nt,dupTag,msg:debtMsg(nw)[0][1].includes('الشغل')}`);
+  assert.deepEqual([r.h0, r.h1, r.def, r.lbl, r.sums], [true, false, 'كريم', 'كريم (الشغل)', [300, 700]]); assert.match(r.e1, /وصف/); assert.match(r.e2, /أكتر من كريم/);
+  assert.deepEqual([r.callK, r.nt, r.dupTag, r.msg], [[r.key], '', '', false]);
+  await p.go(U); assert.deepEqual(await ev(`return ppSame('كريم').map(p=>[pLb(p.n,p.k),ppM(p),S.ppl?.[p.k]?.nt||''])`), [['كريم', 300, ''], ['كريم (الشغل)', 700, 'شاي']]);
+});
+t('دفتر الناس: نقل القديم لصاحبه، والرجوع، والقديم مابيتغيرش لوحده', async () => {
+  const r = await ev(`await goto('people');const J=()=>JSON.stringify([S.debts,S.duty,S.noqta,S.ppl]),a=J(),none=[...S.debts,...S.duty,...S.noqta].some(x=>x.pid),card=t=>[...$('#ppS').querySelectorAll('[data-w]')].find(b=>b.querySelector('b').textContent===t),mv=()=>{card('كريم').click();$('#ppD [data-a=mv]').click()};
+    mv();fill({tg:'الجيم'});ok();const e=$('#shE').textContent;$('#shB [type=checkbox]').click();ok();await w(50);const one=ppSame('كريم').map(p=>[pLb(p.n,p.k),p.de.length,p.du.length]),n=S.debts.length;undo();await w(50);const back=J()===a;
+    mv();fill({tg:'الجيم'});$('#shB [type=checkbox]').click();ok();await w(50);mv();const to=$('#shF').elements.to.value!=='+',hid=$('#shF').elements.tg.closest('label').hidden;$('#shB [type=checkbox]').click();ok();await w(50);const all=ppSame('كريم').map(p=>[pLb(p.n,p.k),p.de.length,p.du.length]);
+    debtSheet(S.debts.find(x=>x.who==='كريم'));const pre=$('#shF').elements.pw?.value===ppSame('كريم')[0].k;fill({a:'999'});ok();const keep=ppSame('كريم').length;return{none,e,one,n,back,to,hid,all,pre,keep}`);
+  assert.equal(r.none, false); assert.match(r.e, /علّم/); assert.deepEqual(r.one.map(String).sort(), ['كريم (الجيم),1,0', 'كريم,0,1'].sort()); assert.equal(r.back, true); assert.deepEqual([r.to, r.hid], [true, true]);
+  assert.deepEqual(r.all, [['كريم (الجيم)', 1, 1]]); assert.deepEqual([r.pre, r.keep], [true, 1]);
+});
+t('دفتر الناس: فضفض والبحث بيعرفوا الشخص، والدمج مابيخلطش', async () => {
+  const r = await ev(`const one=fRow('سلفت كريم 200','debt');const b=JSON.parse(snap()),t=JSON.parse(snap()),me=JSON.parse(snap());me.ppl={a1:{n:'كريم',tg:'الشغل'}};me.debts.push({id:'m1',who:'كريم',pid:'a1',a:10,dir:'me',paid:[]});t.ppl={b1:{n:'كريم',tg:'الجيم'}};t.debts.push({id:'t1',who:'كريم',pid:'b1',a:20,dir:'me',paid:[]});merge3(b,me,t);
+    S.ppl=me.ppl;S.debts=me.debts;const L=ppSame('كريم').map(p=>[pLb(p.n,p.k),ppM(p)]).sort();const two=fRow('سلفت كريم 200','debt');two.go();S.debts=S.debts.filter(x=>x.pid);S.duty=[];S.debts.splice(0,9,S.debts[0]);S.ppl={a1:me.ppl.a1};const solo=fRow('سلفت كريم 200','debt');solo.go();save();
+    $('#bSearch').click();$('#fq').value='الشغل';$('#fq').dispatchEvent(new Event('input'));return{one:one.sub,L,two:two.sub,solo:solo.x,pid:S.debts.at(-1).pid,fr:$('#fr').textContent.includes('كريم (الشغل)')}`);
+  assert.equal(r.one, 'في الناس والواجب'); assert.deepEqual(r.L, [['كريم', 300], ['كريم (الجيم)', 20], ['كريم (الشغل)', 10]].sort()); assert.match(r.two, /أكتر من كريم/);
+  assert.match(r.solo, /كريم \(الشغل\)/); assert.equal(r.pid, 'a1'); assert.equal(r.fr, true);
+});
 // مهام على ٤ شهور: خلصانة، و٣٥ فات معادها
 const OLD = `for(const[k,n]of[['2026-12-10',2],['2026-11-20',3],['2026-11-05',1],['2025-10-02',1]])for(let i=0;i<n;i++)items(k).push({id:k+i,title:'قديمة '+k+' '+i,scope:i%2?'work':'me',done:true,st:'done',dn:k});for(let i=0;i<35;i++)items(key(add(noon(),-40-i))).push({id:'lt'+i,title:'فايتة '+i,scope:'me'});S.later.push({id:'bb',title:'أصلّح العجلة',scope:'me'});save();`;
 t('«الكل»: فات معادها والنهاردة والجاي، وبعدهم شهور مقفولة بتترسم لما تتفتح', async () => {

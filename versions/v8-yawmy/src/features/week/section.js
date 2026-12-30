@@ -10,7 +10,7 @@ const JROW={tasks:k=>jMe(k).filter(x=>JTF==='all'||!!x.done===(JTF==='done')).ma
   habits:(k,t)=>k>t?[]:S.habits.map((h,j)=>`<li><button class="chk" data-h="${j}" data-k="${k}" aria-pressed="${!!h.days[k]}" aria-label="${esc(h.name)}"><span class="box">${CHECK}</span></button><span>${esc(h.name)}</span></li>`),
   work:k=>jWk(k).filter(x=>JTF==='all'||!!x.done===(JTF==='done')).map(x=>jTask({k,x})),
   notes:k=>[...(jNote(k)?[`<li><span class="jnt">${esc(jNote(k))}</span><button class="ed" data-q="note" data-k="${k}" aria-label="عدّل الملاحظة">عدّل</button></li>`]:[]),...jT1(jPg(k).map(p=>p.t),'ورقة')],
-  goal:k=>jT1(jGoal(k),esc(S.goal.name)),people:k=>jPpl(k).map(x=>`<li><span>${esc(x.who)}<small>${KD[x.k][0]}</small></span><b>تم</b></li>`),
+  goal:k=>jT1(jGoal(k),esc(S.goal.name)),people:k=>jPpl(k).map(x=>`<li><span>${esc(pN(x))}<small>${KD[x.k][0]}</small></span><b>تم</b></li>`),
   les:k=>jLes(k).map(([n,s,c])=>`<li><i class="swt" style="background:${SC5[c]||'#777'}"></i><span>${esc(n)}<small>${esc(s)}</small></span></li>`),
   batt:(k,t)=>k>t?[]:[`<li class="jmd">${[20,40,60,80,100].map(n=>`<button data-q="batt" data-id="${n}" data-k="${k}" aria-pressed="${S.batt[k]===n}">${ar(n)}٪</button>`).join('')}</li>`],
   meds:(k,t)=>k>t?[]:S.meds.map(m=>`<li><button class="chk" data-q="med" data-id="${m.id}" data-k="${k}" aria-pressed="${jMed(k).includes(m)}" aria-label="${esc(m.n)}"><span class="box">${CHECK}</span></button><span>${esc(m.n)}</span></li>`),

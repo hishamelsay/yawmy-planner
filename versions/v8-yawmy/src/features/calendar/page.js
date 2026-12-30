@@ -16,8 +16,8 @@ function evA(d){const k=key(d),m=ymOf(d),now=ymOf(noon()),R=[],h=holiday(d),hash
   if(!modOff('body'))for(const v of S.visits)if(v.d===k)R.push({t:`${VK[v.k][0]}: ${v.n}`,time:v.t||'',c:'ppl',done:!!v.ok,go:hash('body')});
   if(!modOff('study'))for(const x of S.subj)if(x.exam===k)R.push({t:`امتحان ${x.n}`,c:'exam',go:hash('study')});
   if(!modOff('occ'))for(const o of S.dates)if(o.d===k||(o.y&&o.d.slice(5)===k.slice(5)))R.push({t:o.n,c:'ppl',go:()=>occSheet(o)});
-  if(!modOff('people')){for(const x of S.duty){if(x.k==='bday'?x.d.slice(5)===k.slice(5):!(x.done)&&key(dutyN(x).d)===k)R.push({t:`${KD[x.k][0]}: ${x.who}`,c:'ppl',go:hash('people')})}
-    for(const x of S.debts)if(dRem(x)&&x.due===k)R.push({t:x.dir==='me'?`ليك عند ${x.who}`:`عليك لـ ${x.who}`,s:EGP(dRem(x)),a:x.dir==='me'?dRem(x):-dRem(x),c:'money',go:hash('people')})}
+  if(!modOff('people')){for(const x of S.duty){if(x.k==='bday'?x.d.slice(5)===k.slice(5):!(x.done)&&key(dutyN(x).d)===k)R.push({t:`${KD[x.k][0]}: ${pN(x)}`,c:'ppl',go:hash('people')})}
+    for(const x of S.debts)if(dRem(x)&&x.due===k)R.push({t:x.dir==='me'?`ليك عند ${pN(x)}`:`عليك لـ ${pN(x)}`,s:EGP(dRem(x)),a:x.dir==='me'?dRem(x):-dRem(x),c:'money',go:hash('people')})}
   if(!modOff('rama'))for(const x of S.rama.inv)if(x.d===k&&!x.iid)R.push({t:x.side==='me'?`عازم ${x.who}`:`معزوم عند ${x.who}`,c:'ppl',go:hash('ramadan')});
   return R.sort((a,b)=>(a.c==='hol'?-1:b.c==='hol'?1:0)||(a.time||'99').localeCompare(b.time||'99'))}
 const evs=d=>evA(d).filter(e=>!S.prefs.cal.includes(e.c));
