@@ -12,8 +12,10 @@ export const TMP = path.join(HERE, '.tmp'); fs.mkdirSync(TMP, { recursive: true 
 export const wait = ms => new Promise(r => setTimeout(r, ms));
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', webmanifest: 'application/manifest+json', png: 'image/png', webp: 'image/webp' };
 
-export async function serve() {
+// api: دالة بترد على أي طلب بيبدأ بـ /api/، عشان نجرّب المزامنة
+export async function serve(api) {
   const srv = http.createServer((q, r) => {
+    if (api && q.url.startsWith('/api/')) return api(q, r);
     let p = path.join(VERSIONS, decodeURIComponent(new URL(q.url, 'http://x').pathname));
     if (p.endsWith(path.sep)) p += 'index.html';
     if (!p.startsWith(VERSIONS + path.sep) || !fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404); return r.end(); }

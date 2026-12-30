@@ -1,5 +1,7 @@
 /* ═════════ v5: البيانات الجديدة ═════════ */
-function isDemo(s){return s.gams?.some(g=>g.name==='جمعية الشغل')&&Object.values(s.items).flat().some(x=>x.title==='مكالمة مع سارة');}
+/* demo علامة بتتحط مع الأمثلة. الأسماء لوحدها ماتكفيش عشان ممكن حد يكتب زيها، وبتتقري مرة واحدة للبيانات القديمة اللي من غير علامة */
+function isDemo(s){return !!s.demo&&demoN(s)}
+function demoN(s){return !!s.gams?.some(g=>g.name==='جمعية الشغل')&&Object.values(s.items).flat().some(x=>x.title==='مكالمة مع سارة')}
 /* الأمثلة بتتحط بس لو البيانات لسه هي التجريبية */
 function mig5(s){if(s.v>=5)return s;const demo=isDemo(s),t=noon(),D=n=>key(add(t,n)),I=()=>uid();s.v=5;
   Object.assign(s,{income:[],subj:[],study:{},rama:{on:'auto',adj:0,fast:{},juz:0,inv:[]},debts:[],noqta:[],duty:[],weekNote:{},wkTo:s.wkTo||''},Object.fromEntries(['income','subj','study','rama','debts','noqta','duty','weekNote'].filter(k=>s[k]).map(k=>[k,s[k]])));

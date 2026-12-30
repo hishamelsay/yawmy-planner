@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-M1BFFs/JLJ+5sksQxcrXA7VyQtbq3DPti++gQOoV65c='; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-KCkPD3mG2qe0bzRhjSVegS9ur49OixhS7HX0jrliS0I='; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1859,13 +1859,28 @@ html[data-ac] :is(.sf input,.sf textarea,.fin):focus{border-color:var(--ac)}
    u: قايمة في حالة «رجّعها» بس (t ساعتها هي الحالة القديمة): اللي هيترجّع بعد ما اتعدّل بيتحط فيها عشان يروح السلة. p: مكان الخانة */
 const isO=v=>v!==null&&typeof v==='object', cpy=v=>isO(v)?JSON.parse(JSON.stringify(v)):v;
 /* عدّادات: الزيادة عند الاتنين بتتجمع */
-const CNT=/^(water|focus)\/|(^|\/)(has|seen)$|^pot\/log\/|^rama\/(juz$|jl\/)/;
+const CNT=/^(water|focus)\/|^(study|envMv)\/[^/]+\/|(^|\/)(has|seen)$|^pot\/log\/|^pots\/#[^/]+\/log\/|^rama\/(juz$|jl\/|sb\/d\/)/, CNR=/^(water|focus|study|envMv|pots?|rama)$/;
+/* NB: مفيش أصل نرجعله (السيرفر رجع من نسخة قديمة). ساعتها مفيش حاجة بتتمسح، والعدّاد بياخد الأكبر */
+let NB=false;
+const cnt=(b,m,t,p)=>NB?Math.max(m,t):b===undefined&&m===t&&/(has|seen)$/.test(p)?m:p.startsWith('envMv')?m+t-(+b||0):Math.max(0,m+t-(+b||0));
+/* كلام اتكتب فيه عند الاتنين: سطر سطر. اللي كل واحد غيّره في مكانه بيمشي، ولو نفس المكان الكلامين يفضلوا ورا بعض */
+const TXT=/^(notes|weekNote)\/[^/]+$|^pages\/#[^/]+\/(h|x)$/;
+function txt3(b,m,t,h){if(m.includes(t))return m;if(t.includes(m))return t;
+  const cut=s=>h?s.split(/(?<=<\/(?:p|div|li|h2|h3|ul|ol|figure)>|<br>)/):s.split('\n'),B=cut(b),df=X=>{let i=0,e=0;while(i<B.length&&i<X.length&&B[i]===X[i])i++;while(e<B.length-i&&e<X.length-i&&B[B.length-1-e]===X[X.length-1-e])e++;return{i,j:B.length-e,x:X.slice(i,X.length-e)}},
+    M=df(cut(m)),T=df(cut(t)),to=l=>l.join(h?'':'\n'),[f,s]=M.i<T.i||M.i===T.i&&M.j<=T.j?[M,T]:[T,M];
+  if(f.j<=s.i)return to([...B.slice(0,f.i),...f.x,...B.slice(f.j,s.i),...s.x,...B.slice(s.j)]);
+  const lo=f.i,hi=Math.max(M.j,T.j),all=d=>[...B.slice(lo,d.i),...d.x,...B.slice(d.j,hi)],A=all(M),old=B.slice(lo,hi);
+  return to([...B.slice(0,lo),...A,...all(T).filter(x=>!A.includes(x)&&!old.includes(x)),...B.slice(hi)])}
 function eq(a,b){if(a===b)return true;if(!isO(a)||!isO(b)||Array.isArray(a)!==Array.isArray(b))return false;
   if(Array.isArray(a))return a.length===b.length&&a.every((x,i)=>eq(x,b[i]));
   for(const k in a)if(a[k]!==undefined&&!eq(a[k],b[k]))return false;for(const k in b)if(b[k]!==undefined&&a[k]===undefined)return false;return true}
 const recs=a=>a.every(x=>isO(x)&&x.id!=null)&&new Set(a.map(x=>String(x.id))).size===a.length;
-function mrg(b,m,t,u,p=[]){if(eq(b,t)||eq(m,t))return m;
-  if(!isO(m)||!isO(t)||Array.isArray(m)!==Array.isArray(t))return eq(b,m)?cpy(t):typeof m==='number'&&typeof t==='number'&&CNT.test(p.join('/'))?Math.max(0,m+t-(+b||0)):m;
+function mrg(b,m,t,u,p=[]){if(eq(b,t))return m;
+  /* الاتنين وصلوا لنفس الرقم: لو فيه عدّاد جوه لازم الزيادتين يتحسبوا */
+  if(eq(m,t)&&(u||NB||p.length&&!CNR.test(p[0])||Array.isArray(m)&&!recs(m)))return m;
+  if(!isO(m)||!isO(t)||Array.isArray(m)!==Array.isArray(t)){if(eq(b,m))return cpy(t);const q=p.join('/');
+    if(typeof m==='number'&&typeof t==='number'&&CNT.test(q))return cnt(b,m,t,q);
+    return!u&&typeof m==='string'&&typeof t==='string'&&TXT.test(q)?txt3(typeof b==='string'?b:'',m,t,q.endsWith('/h')):m}
   if(Array.isArray(m)){const B=Array.isArray(b)?b:[];
     if(recs(B)&&recs(m)&&recs(t))return mrgL(B,m,t,u,p);
     if(B.length===m.length&&m.length===t.length&&[B,m,t].every(l=>l.every(x=>isO(x)&&!Array.isArray(x)))){m.forEach((_,i)=>m[i]=mrg(B[i],m[i],t[i],u,[...p,String(i)]));return m}
@@ -1882,7 +1897,7 @@ function mrg(b,m,t,u,p=[]){if(eq(b,t)||eq(m,t))return m;
     if(isO(x??y)){const r=mrg(o,x??(Array.isArray(y)?[]:{}),y??(Array.isArray(x)?[]:{}),u,q);if(em(r))delete m[k];else m[k]=r}
     else if(typeof o==='number'&&CNT.test(q.join('/'))){const n=(x??y)-o;if(n>0)m[k]=n;else delete m[k]}
     else if(x===undefined&&!u)m[k]=y}
-  return m}
+  if(!u&&typeof m.has==='number'&&typeof m.seen==='number')m.seen=m.has;return m}
 function mrgL(b,m,t,u,p){const ix=l=>new Map(l.map(x=>[String(x.id),x])),B=ix(b),M=ix(m),T=ix(t),R=new Map;
   for(const i of new Set([...M.keys(),...T.keys()])){const o=B.get(i),x=M.get(i),y=T.get(i);
     if(x&&y)R.set(i,mrg(o,x,y,u,[...p,'#'+i]));
@@ -1897,7 +1912,7 @@ function mvs(b,m,t){for(const g of ['items','spend','move']){const at=s=>{const 
     ls=(s,k)=>k===''?s.later??=[]:(s[g]??={})[k]??=[],B=at(b),M=at(m),T=at(t);
   for(const[i,k]of M){const y=T.get(i);if(y===undefined||y===k)continue;const to=B.get(i)===k?y:k;
     for(const[s,I]of[[b,B],[m,M],[t,T]]){const f=I.get(i);if(f===undefined||f===to)continue;const l=ls(s,f);ls(s,to).push(...l.splice(l.findIndex(x=>String(x.id)===i),1))}}}}
-const merge3=(b,m,t,u)=>{mvs(b,m,t);return mrg(b,m,t,u)};
+const merge3=(b,m,t,u)=>{mvs(b,m,t);return mrg(b,m,t,u)}, merge0=(m,t)=>{NB=true;try{return merge3({},m,t)}finally{NB=false}};
 const $=s=>document.querySelector(s), esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* أداة التنسيق تجهيزها بطيء، فكل شكل بيتجهّز مرة واحدة. لو الجهاز غيّر المنطقة الزمنية بيتجهّزوا من الأول */
 const NFA=new Intl.NumberFormat('ar-EG',{useGrouping:false}), NFG=new Intl.NumberFormat('ar-EG'), DTF=new Map;let DTZ;
@@ -1914,11 +1929,13 @@ const K='yawmy.v8',K7='yawmy.v7'; let S, day=noon(), V='today';
 const uid=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>b.toString(36).padStart(2,'0')).join(''), dk=k=>new Date(k+'T12:00'), ymOf=d=>key(d).slice(0,7);
 /* ── باب التخزين ──
    الوحيد اللي بيكلّم تخزين المتصفح. أي كود محتاج يقرا أو يحفظ بيعدّي من هنا، والصور والتسجيلات من data/media.js.
-   main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور v7 لسه بتتنسخ، bell التنبيهات، timer المؤقّت.
+   main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور لسه بتتنسخ، bell التنبيهات، timer المؤقّت، sync آخر حاجة متفقين عليها مع السيرفر.
    لو التخزين مليان أو مقفول بيرمي غلطة، واللي بينده هو اللي بيقرر يعمل إيه */
-const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t'};
+const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t',sync:'.sy'};
+/* الأكونت المفتوح في التاب ده. فاضي: من غير أكونت، والأماكن زي ما كانت بالظبط. كل أكونت ليه أماكنه، فاتنين على نفس الجهاز بياناتهم ماتختلطش */
+const ACC=(()=>{try{const v=localStorage.getItem(K+'.who')||'';return /^[\w-]{1,64}$/.test(v)?v:''}catch{return''}})(), KA=ACC?K+'@'+ACC:K;
 const store={
-  key(n){if(!Object.hasOwn(STK,n))throw Error('مكان تخزين مش معروف: '+n);return K+STK[n]},
+  key(n){if(!Object.hasOwn(STK,n))throw Error('مكان تخزين مش معروف: '+n);return KA+STK[n]},
   get:n=>localStorage.getItem(store.key(n)),
   json:n=>JSON.parse(store.get(n)),
   set:(n,v)=>localStorage.setItem(store.key(n),v),
@@ -1928,14 +1945,20 @@ const store={
   /* تاب تاني كتب في المكان ده */
   watch:(n,f)=>addEventListener('storage',e=>{if(e.key===store.key(n))f(e.newValue)}),
   /* التاب ده اتفتح قفله، وبتروح لما يتقفل */
-  open:{get:()=>sessionStorage.getItem(K+'.ok'),set:()=>sessionStorage.setItem(K+'.ok','1'),drop:()=>sessionStorage.removeItem(K+'.ok')}
+  open:{get:()=>sessionStorage.getItem(KA+'.ok'),set:()=>sessionStorage.setItem(KA+'.ok','1'),drop:()=>sessionStorage.removeItem(KA+'.ok')}
 };
+/* يفتح أكونت (أو '' من غير أكونت). التابات كلها بتفتح من الأول على بيانات الأكونت الجديد */
+function whoGo(id){if(id&&!/^[\w-]{1,64}$/.test(id))throw Error('رقم أكونت مش مظبوط');id?localStorage.setItem(K+'.who',id):localStorage.removeItem(K+'.who');location.reload()}
+addEventListener('storage',e=>{if((e.key===K+'.who'||e.key===null)&&(store.old(K+'.who')||'')!==ACC)location.reload()});
+/* ياخد اللي اتكتب على الجهاز من غير أكونت لأكونت لسه فاضي. الأصل بيفضل مكانه، وبيتاخد لأكونت واحد بس. بيرجّع سبب الرفض، أو فاضي لو تمام */
+function whoTake(id){if(ACC||!/^[\w-]{1,64}$/.test(id||''))return'who';if(isDemo(S))return'demo';if(store.old(K+'.took'))return'took';const to=K+'@'+id;if(store.old(to)||store.old(to+STK.sync))return'busy';
+  const put=[];try{save();for(const n of ['main','trash']){const v=store.get(n);if(v){put.push(to+STK[n]);localStorage.setItem(to+STK[n],v)}}localStorage.setItem(to+STK.media,'2');localStorage.setItem(K+'.took',id);return''}catch{put.forEach(k=>localStorage.removeItem(k));localStorage.removeItem(to+STK.media);return'space'}}
 /* المواقيت بتتحسب من عاصمة المحافظة */
 const GOVG=[['القاهرة الكبرى',{'القاهرة':[30.0444,31.2357],'الجيزة':[30.0131,31.2089],'القليوبية':[30.466,31.1848]}],['الدلتا وبحري',{'الإسكندرية':[31.2001,29.9187],'الشرقية':[30.5877,31.502],'الدقهلية':[31.0409,31.3785],'الغربية':[30.7865,31.0004],'المنوفية':[30.5526,31.009],'البحيرة':[31.0341,30.4682],'كفر الشيخ':[31.1107,30.9388],'دمياط':[31.4165,31.8133]}],['القناة وسينا',{'بورسعيد':[31.2653,32.3019],'الإسماعيلية':[30.5965,32.2715],'السويس':[29.9668,32.5498],'شمال سيناء':[31.1313,33.7984],'جنوب سيناء':[28.2417,33.6222]}],['الصعيد',{'الفيوم':[29.3084,30.8428],'بني سويف':[29.0661,31.0994],'المنيا':[28.1099,30.7503],'أسيوط':[27.1809,31.1837],'سوهاج':[26.5591,31.6957],'قنا':[26.1551,32.716],'الأقصر':[25.6872,32.6396],'أسوان':[24.0889,32.8998]}],['الحدود والبحر',{'مطروح':[31.3543,27.2373],'البحر الأحمر':[27.2579,33.8116],'الوادي الجديد':[25.4514,30.5466]}]], GOV=Object.assign({},...GOVG.map(g=>g[1])), GOVA={'المنصورة':'الدقهلية','طنطا':'الغربية'},
   govO=v=>GOVG.map(([g,l])=>`<optgroup label="${g}">${Object.keys(l).map(n=>`<option ${n===v?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('');
 function seed(){const t=noon(),k=key(t),w=satOf(t),I=(title,o={})=>({id:uid(),title,scope:'me',...o}),
   h=(name,m,on)=>{const days={};on.forEach(i=>{const x=add(w,i);if(x<=t)days[key(x)]=1});return{id:uid(),name,m,days}},D=n=>key(add(t,n)),m0=new Date(t.getFullYear(),t.getMonth()-3,1,12);
-  return{theme:'night',zina:true,pray:true,name:'',gov:'القاهرة',budget:300,auto:true,
+  return{demo:1,theme:'night',zina:true,pray:true,name:'',gov:'القاهرة',budget:300,auto:true,
     items:{[k]:[I('مراجعة عرض العميل',{time:'09:30',scope:'work',done:true,st:'done'}),I('اجتماع الفريق',{time:'11:00',scope:'work',done:true,st:'done'}),I('مكالمة مع سارة',{time:'15:00',scope:'work'}),I('مشوار البنك',{time:'16:30'}),I('عشا عند العيلة',{time:'20:00'}),
       I('رد على إيميلات الصبح',{scope:'work',done:true,st:'done'}),I('تجميع أرقام الشهر',{scope:'work',pri:1,st:'doing',subs:[{t:'المبيعات',d:1},{t:'المصاريف',d:0}]}),I('دفع فاتورة الكهربا'),I('شراء هدية عيد ميلاد كريم')],
       [D(-1)]:[I('تجديد رخصة العربية',{pri:1}),I('غسيل السجاد',{done:true})],[D(1)]:[I('تسليم التقرير الشهري',{scope:'work',time:'12:00',pri:1}),I('تمرين',{time:'19:00',rep:'week'})],[D(2)]:[I('سهرة راس السنة مع الصحاب',{time:'21:00'})],[D(5)]:[I('ميعاد دكتور الأسنان',{time:'17:30'})]},
@@ -1947,7 +1970,7 @@ function seed(){const t=noon(),k=key(t),w=satOf(t),I=(title,o={})=>({id:uid(),ti
     bills:[{id:uid(),n:'الكهربا',a:420,d:30,paid:{}},{id:uid(),n:'النت',a:380,d:25,paid:{[ymOf(t)]:1}},{id:uid(),n:'الغاز',a:95,d:31,paid:{}},{id:uid(),n:'المية',a:120,d:20,paid:{[ymOf(t)]:1}}],
     shop:[{id:uid(),t:'عيش بلدي'},{id:uid(),t:'جبنة قديمة',d:1},{id:uid(),t:'طماطم ٢ كيلو'}],dish:0}}
 /* يكمّل أي بيانات ناقصة، ويقرا بيانات v3 زي ما هي */
-function mig(s){if(!GOV[s.gov])s.gov=GOVA[s.gov]||'القاهرة';if(s.meds.some(m=>typeof m==='string')){const ids=s.meds.map(uid);s.meds=s.meds.map((n,i)=>({id:ids[i],n,q:'',t:''}));for(const k in s.medsLog)s.medsLog[k]=s.medsLog[k].map(i=>ids[i]).filter(Boolean)}
+function mig(s){s.demo??=+demoN(s);if(!GOV[s.gov])s.gov=GOVA[s.gov]||'القاهرة';if(s.meds.some(m=>typeof m==='string')){const ids=s.meds.map(uid);s.meds=s.meds.map((n,i)=>({id:ids[i],n,q:'',t:''}));for(const k in s.medsLog)s.medsLog[k]=s.medsLog[k].map(i=>ids[i]).filter(Boolean)}
   s.sleepGoal??=8;s.foods??=[];s.plan??={};s.dates??=[];delete s.dish;return mig8(mig7(mig6(mig5(s))))}
 function mig8(s){s.move??={};s.mvP??={};s.mvGoal??=150;s.care??={steps:[],log:{},rep:[]};s.body??={w:[],bp:[],su:[]};s.visits??=[];const ok=(a,f)=>(Array.isArray(a)?a:[]).filter(x=>x&&x.id!=null&&f.every(k=>/^\d{4}-\d\d-\d\d$/.test(x[k])));s.miles=ok(s.miles,['d']);s.lets=ok(s.lets,['at','to']);return lnk(s)}
 /* الربط برقم ثابت بدل الاسم: درس المادة (tp.i) وملف الشغلانة (jid). لو الاسم ينفع لأكتر من واحد بيفضل بالاسم زي ما كان */
@@ -1995,15 +2018,21 @@ function kpBad(r,k,ga){KGt=Date.now();BAD={at:Date.now(),k,ga,r};const v=JSON.st
   try{store.drop('main');store.set('bad',v)}catch{noSv=true;try{store.set('main',r)}catch{}}}
 /* القفل والسلة بيتنقلوا مع البيانات، والصور بتتنسخ أول ما قاعدة الصور تتفتح (notes.js) */
 function cp7(o){try{store.set('main',JSON.stringify(o));for(const n of ['lock','trash']){const v=store.old(K7+STK[n]);if(v)store.set(n,v)}store.set('media','1')}catch{}}
-function ldS(){const rd=r=>{const o=JSON.parse(r);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;const b=heal(o);return[mig(o),b]},get=k=>{try{return store.old(k)}catch{return null}},raw=get(K);
+function ldS(){const rd=r=>{const o=JSON.parse(r);if(!o||typeof o!=='object'||Array.isArray(o))throw 0;const b=heal(o);return[mig(o),b]},get=k=>{try{return store.old(k)}catch{return null}},raw=get(store.key('main'));
   const g=raw?get(store.key('good')):null,i=g?g.indexOf('\n'):-1;
   /* خانة ناقصة أو بايظة بتتاخد من النسخة السليمة لو فيها */
   if(raw)try{let[o,b]=rd(raw);if(b){if(i>0)try{const D=JSON.parse(raw),G=JSON.parse(g.slice(i+1)),ty=v=>Array.isArray(v)?'a':v&&typeof v==='object'?'o':'';for(const k in G)if(ty(G[k])&&ty(D[k])!==ty(G[k]))D[k]=G[k];o=rd(JSON.stringify(D))[0]}catch{}kpBad(raw,'p')}return o}catch{}
   if(i>0)try{const[o]=rd(g.slice(i+1));kpBad(raw,'g',+g.slice(0,i));return o}catch{}
+  /* أكونت بيتفتح أول مرة على الجهاز: فاضي ومستني أول تنزيل. من غير أمثلة، ومن غير بيانات حد تاني */
+  if(ACC){if(raw)kpBad(raw,'n');syOff(1);return blankS()}
   /* أول مرة: بياخد نسخة من v7 من غير ما يلمسها. gd: آخر نسخة سليمة عندها لو الأساسية تالفة */
   for(const k of [K7,K7+'.gd','yawmy.v6','yawmy.v5','yawmy.v4','yawmy.v3']){let r=get(k);if(r&&k===K7+'.gd')r=r.slice(r.indexOf('\n')+1);if(r)try{const[o]=rd(r);if(raw)kpBad(raw,'o');else if(k.startsWith(K7))cp7(o);return o}catch{}}
   const o=mig(seed());if(raw){kpBad(raw,'n');o.prefs.done=1}return o}
-S=ldS();
+/* مزامنة وقفت بين حفظ البيانات وتسجيلها: بنكمّلها قبل أي قراية */
+try{const r=store.get('sync');if(r?.includes('"next":"')){const y=JSON.parse(r),j=y.next;delete y.next;if(j){store.set('main',j);store.set('sync',JSON.stringify(y))}}}catch{}
+/* البيانات اللي على الجهاز تلفت أو ناقصة: الأصل بتاع المزامنة مابقاش ينفع، وإلا الناقص هيتمسح من السيرفر. nw: مفيش حاجة هنا، خد اللي هناك كله */
+function syOff(nw){let dev;try{dev=store.json('sync')?.dev}catch{}try{store.set('sync',JSON.stringify({dev,...(nw&&{new:1})}))}catch{store.drop('sync')}}
+S=ldS();if(ACC&&BAD&&BAD.k!=='n')syOff();
 const kpGood=j=>{if(j.length>15e5)return;KGt=Date.now();try{store.set('good',KGt+'\n'+j)}catch{}};
 /* ── أكتر من تاب ──
    BASE: آخر حاجة التاب ده قراها أو كتبها. لو المحفوظ غيرها يبقى تاب تاني كتب، فبندمج الاتنين قبل ما نحفظ. BJ: نفسها بعد التجهيز، وهي الأصل في الدمج */
@@ -2013,7 +2042,7 @@ function pull(r){try{const t=JSON.parse(r);if(heal(t))return false;const j=JSON.
 const catchUp=()=>{const r=store.get('main');if(r&&r!==BASE)pull(r)};
 /* النافذة المفتوحة مابتتلمسش: الرسم بيستنى لما تتقفل */
 function pullUI(){if(!PND||document.querySelector('dialog[open]'))return;PND=0;catchUp();render()}
-const save=()=>{jStamp(S);const cur=store.get('main');if(cur&&cur!==BASE&&pull(cur)){PND=1;setTimeout(pullUI)}const j=snap(),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{store.set('main',j)}catch{try{store.drop('good');store.set('main',j)}catch{return no()}}BASE=BJ=j;if(Date.now()-KGt>36e5)kpGood(j)};
+const save=()=>{jStamp(S);const cur=store.get('main');if(cur&&cur!==BASE&&pull(cur)){PND=1;setTimeout(pullUI)}const j=snap(),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{store.set('main',j)}catch{try{store.drop('good');store.set('main',j)}catch{return no()}}BASE=BJ=j;if(Date.now()-KGt>36e5)kpGood(j);cloudPing()};
 /* «رجّعها»: بتعكس الفرق بين was و now بس. اللي اتعدّل بعد ما اتضاف بيروح السلة */
 function undo(now,was){const X=[];merge3(JSON.parse(now),S,JSON.parse(was),X);if(X.length)trIn(X);save()}
 if(BAD&&!noSv)try{store.set('main',snap())}catch{}
@@ -2126,7 +2155,9 @@ function render(){const t=noon(),w=satOf(day),T=V==='today',TH=T||V==='home',TS=
   if(T){metro();tasks();goal();wkChart();occ()}if(TS){habits();water();mood();batt();sleep();meds()}if(TH){money();gam();pot();bills();shop();cook()}if(T||V==='notes')note();tea();bell();me();dbar();arrange();DRAW.forEach(f=>f());VIEWS[V]?.()}
 $('#wPrev').onclick=()=>setDay(add(day,-7));$('#wNext').onclick=()=>setDay(add(day,7));
 /* ── المتابعات ── */
-function note(){const k=key(day);if(document.activeElement!==$('#note'))$('#note').value=S.notes[k]||'';$('#h8').textContent='كشكول '+(isToday()?'النهاردة':fmt(day,{weekday:'long',day:'numeric',month:'long'}));noteSum();if(V==='notes')$('#arc').innerHTML=Object.keys(S.notes).filter(x=>x!==k&&S.notes[x].trim()).sort().reverse().map(x=>`<button data-k="${x}"><b>${fmt(dk(x),{weekday:'long',day:'numeric',month:'long'})}</b>${esc(S.notes[x].split('\n')[0])}</button>`).join('')||'<p class="empty">الصفحات اللي هتكتبها هتتجمع هنا.</p>'}
+/* الكلام بيتحدّث حتى لو بتكتب فيه، والمؤشر يفضل مكانه */
+function keepV(e,v){if(e.value===v)return;const c=e.selectionStart;e.value=v;if(document.activeElement===e)e.setSelectionRange(c,c)}
+function note(){const k=key(day);keepV($('#note'),S.notes[k]||'');$('#h8').textContent='كشكول '+(isToday()?'النهاردة':fmt(day,{weekday:'long',day:'numeric',month:'long'}));noteSum();if(V==='notes')$('#arc').innerHTML=Object.keys(S.notes).filter(x=>x!==k&&S.notes[x].trim()).sort().reverse().map(x=>`<button data-k="${x}"><b>${fmt(dk(x),{weekday:'long',day:'numeric',month:'long'})}</b>${esc(S.notes[x].split('\n')[0])}</button>`).join('')||'<p class="empty">الصفحات اللي هتكتبها هتتجمع هنا.</p>'}
 const noteSum=()=>{const n=$('#note').value.split('\n').filter(x=>x.trim()).length;$('#noteSum').textContent=n?n===1?'سطر واحد':n===2?'سطرين':`${ar(n)} ${n<=10?'سطور':'سطر'}`:''};
 $('#note').oninput=e=>{S.notes[key(day)]=e.target.value;save();noteSum()};$('#arc').onclick=e=>{const b=e.target.closest('button');if(b)setDay(dk(b.dataset.k)),scrollTo(0,0)};
 /* ── البيت ── */
@@ -2560,7 +2591,9 @@ function bkSafe(d){const ok=/^[\w-]{1,64}$/,R=new Map,cl=v=>v.replace(/[<>"'&`]/
     if(bd&&NUM.includes(k)&&typeof v!=='number'){if(v&&isFinite(v))o[k]=+v;else delete o[k]}else if(v&&typeof v==='object')go(v,bd||(k==='it'&&Array.isArray(v)));
     if(R.has(k)){o[R.get(k)]=o[k];delete o[k]}}};go(d);return d}
 $('#bkF').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d,M;try{d=JSON.parse(await f.text());if(d.yawmy==='enc'){d=await bkOpen(d);if(!d)return}M=d._media;delete d._media;if(!d.items||!Array.isArray(d.habits)||!Array.isArray(d.meds))throw 0;bkSafe(d);heal(d);d=mig(d)}catch{return toast('الملف ده مش نسخة من يومي')}ask('ترجّع النسخة دي؟','بياناتك اللي هنا دلوقتي هتتبدل باللي في الملف.','رجّعها',async()=>{await ksIn(M).catch(()=>toast('الصور مارجعتش، مساحة المتصفح مش مكفية'));const s=snap();ksId=lwId='';gi=0;gs=null;$('#ring').innerHTML='';try{own();S=d;render()}catch{S=JSON.parse(s);render();return toast('الملف ده فيه حاجة بايظة، وبياناتك زي ما هي')}put(s,'النسخة رجعت',0,1)})};
-function freshS(){const e=seed();S=mig({...e,lbX:0,hlX:0,books:[],prefs:S.prefs,waterGoal:S.waterGoal,layout:S.layout,sleepGoal:S.sleepGoal,budget:S.budget,theme:S.theme,zina:S.zina,name:S.name,gov:S.gov,pray:S.pray,items:{},habits:[],spend:{},water:{},mood:{},batt:{},sleep:{},meds:[],medsLog:{},focus:{},notes:{},gams:[],pot:{name:'هدفي',goal:1000,has:0},goal:{name:'هدفي الجديد',steps:[]},bills:[],shop:[],foods:[],plan:{},dates:[]});day=noon();sel='';gi=0;gs=null;$('#ring').innerHTML=''}
+/* صفحة فاضية. o: اللي إعداداته تفضل */
+function blankS(o){return mig({...seed(),demo:0,lbX:0,hlX:0,books:[],...(o&&{prefs:o.prefs,waterGoal:o.waterGoal,layout:o.layout,sleepGoal:o.sleepGoal,budget:o.budget,theme:o.theme,zina:o.zina,name:o.name,gov:o.gov,pray:o.pray}),items:{},habits:[],spend:{},water:{},mood:{},batt:{},sleep:{},meds:[],medsLog:{},focus:{},notes:{},gams:[],pot:{name:'هدفي',goal:1000,has:0},goal:{name:'هدفي الجديد',steps:[]},bills:[],shop:[],foods:[],plan:{},dates:[]})}
+function freshS(){S=blankS(S);day=noon();sel='';gi=0;gs=null;$('#ring').innerHTML=''}
 $('#fresh').onclick=()=>ask('تبدأ على نضافة؟','كل البيانات اللي هنا هتتمسح، وتبدأ بصفحة فاضية ليك. لو كتبت حاجة تهمك، نزّل نسخة احتياطية الأول.','امسح وابدأ',()=>{const s=snap();own();freshS();['trash','good','bad'].forEach(n=>store.drop(n));KGt=0;put(s,'صفحة جديدة، بسم الله',0,1)});
 $('#reset').onclick=()=>ask('ترجّع البيانات التجريبية؟','بياناتك اللي هنا دلوقتي هتتمسح وترجع الأمثلة الأولى.','رجّع الأمثلة',()=>{const s=snap();own();S=mig({...seed(),prefs:S.prefs,layout:S.layout});day=noon();sel='';gi=0;gs=null;$('#ring').innerHTML='';put(s,'رجعت البيانات التجريبية',0,1)});
 /* لو الصفحة مفتوحة في تابين، الاتنين يفضلوا على نفس البيانات */
@@ -2602,7 +2635,9 @@ $('#layL').onclick=e=>{const d=+e.target.dataset.d;if(!d)return;const k=e.target
   const end=e=>{if(!d||e.pointerId!==d.id)return;const {li}=d,m=new DOMMatrix(getComputedStyle(li).transform).f;d=null;li.style.transform='';li.classList.remove('up');slide(li,m);laySet([...L.children].map(x=>x.dataset.k),layHide());setTimeout(()=>{if(d)return;const t=L.scrollTop;layList();L.scrollTop=t},190)};
   L.addEventListener('pointerup',end);L.addEventListener('pointercancel',end)}
 /* ═════════ v5: البيانات الجديدة ═════════ */
-function isDemo(s){return s.gams?.some(g=>g.name==='جمعية الشغل')&&Object.values(s.items).flat().some(x=>x.title==='مكالمة مع سارة');}
+/* demo علامة بتتحط مع الأمثلة. الأسماء لوحدها ماتكفيش عشان ممكن حد يكتب زيها، وبتتقري مرة واحدة للبيانات القديمة اللي من غير علامة */
+function isDemo(s){return !!s.demo&&demoN(s)}
+function demoN(s){return !!s.gams?.some(g=>g.name==='جمعية الشغل')&&Object.values(s.items).flat().some(x=>x.title==='مكالمة مع سارة')}
 /* الأمثلة بتتحط بس لو البيانات لسه هي التجريبية */
 function mig5(s){if(s.v>=5)return s;const demo=isDemo(s),t=noon(),D=n=>key(add(t,n)),I=()=>uid();s.v=5;
   Object.assign(s,{income:[],subj:[],study:{},rama:{on:'auto',adj:0,fast:{},juz:0,inv:[]},debts:[],noqta:[],duty:[],weekNote:{},wkTo:s.wkTo||''},Object.fromEntries(['income','subj','study','rama','debts','noqta','duty','weekNote'].filter(k=>s[k]).map(k=>[k,s[k]])));
@@ -2792,9 +2827,11 @@ function addFrom(inp,o,base){if(!inp.value.trim()||!quickAdd(inp.value,{base,...
 /* الميعاد الجاي: بعد اليوم اللي خلص، وعمره ما ينزل في يوم فات */
 function repNext(k,x){const t=key(noon()),dom=x.dom||+k.slice(8);let d=dk(k),i=0;const ok=()=>x.rep==='work'?d.getDay()<5:x.rep==='days'&&x.rd?.length?x.rd.includes(d.getDay()):true;
   do{if(x.rep==='month'){const f=new Date(d.getFullYear(),d.getMonth()+1,1,12);d=new Date(f.getFullYear(),f.getMonth(),Math.min(dom,new Date(f.getFullYear(),f.getMonth()+1,0).getDate()),12)}else d=add(d,x.rep==='week'?7:1)}while((!ok()||key(d)<t)&&++i<4000);return key(d)}
+/* رقم الجاية طالع من رقم الأصل، فلو اتعلّمت على جهازين بتنزل مرة واحدة */
+function repId(i){const m=/^(.*)-r(\d+)$/.exec(i),b=m?m[1]:String(i);let n=m?+m[2]+1:2;const id=()=>`${b}-r${n}`;while(loc(id())||S.later.some(x=>x.id===id()))n++;return id()}
 function mark(x,k=key(day)){x.done=!x.done;x.st=x.done?'done':'todo';if(x.done)x.dn=key(noon());else delete x.dn;
   if(x.tp){const q=subjOf(x.tp.s)?.topics.find(t=>tpIs(x,x.tp.s,t));if(q&&!!q.d!==!!x.done)tpSet(q,x.done)}
-  if(x.done&&x.rep&&!x.nx){if(x.rep==='month')x.dom??=+k.slice(8);const c={...x,id:uid(),done:false,st:'todo',subs:(x.subs||[]).map(s=>({...s,d:0}))};delete c.nx;delete c.mv;delete c.dn;items(repNext(k,x)).push(c);x.nx=c.id}
+  if(x.done&&x.rep&&!x.nx){if(x.rep==='month')x.dom??=+k.slice(8);const c={...x,id:repId(x.id),done:false,st:'todo',subs:(x.subs||[]).map(s=>({...s,d:0}))};delete c.nx;delete c.mv;delete c.dn;items(repNext(k,x)).push(c);x.nx=c.id}
   /* رجعت فيها: النسخة الجاية بتتشال معاها */
   else if(!x.done&&x.nx){const o=loc(x.nx);if(o&&!o.x.done)S.items[o.k]=S.items[o.k].filter(i=>i!==o.x);delete x.nx}}
 /* ═════════ المؤقّت: محفوظ، وكل دقيقة بتتحسب ═════════ */
@@ -3573,10 +3610,10 @@ const KST=[['','فاضية',''],['list','قايمة','<ul class="kch"><li><br></
 let ksId='',ksK='',nq='',ksDr=0,ksPen={m:'pen',c:KSC[0][1],w:4},ksU=[],ksR=[],ksL='',ksAt=0,ksRg=null,ksRec=null,ksTmr=0,ksSr=null;
 const ksPg=()=>S.pages.find(p=>p.id===ksId), ksE=()=>$('#ksX'), ksKn=p=>S.kash.find(k=>k.id===p.k)||S.kash[0], ksSt=p=>JSON.stringify([p.h??null,p.ink||[],p.ht||0]);
 /* ── باب الصور والتسجيلات ── في IndexedDB لأنها كبيرة */
-const ksDb=()=>ksDb.p??=new Promise((ok,no)=>{const r=indexedDB.open('ywm8.media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).then(ksV7).catch(e=>{ksDb.p=null;throw e});
-/* صور v7 بتتنسخ مرة واحدة. لو قاعدة v7 مش موجودة مابنعملهاش، ولو النسخ وقف في النص بيكمّل المرة الجاية */
+const ksDb=()=>ksDb.p??=new Promise((ok,no)=>{const r=indexedDB.open(ACC?'ywm8.media@'+ACC:'ywm8.media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).then(ksV7).catch(e=>{ksDb.p=null;throw e});
+/* صور v7 (أو ٢: صور الجهاز من غير أكونت) بتتنسخ مرة واحدة. لو القاعدة القديمة مش موجودة مابنعملهاش، ولو النسخ وقف في النص بيكمّل المرة الجاية */
 async function ksV7(d){if(!store.get('media'))return d;const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});let o;
-  try{o=await new Promise((ok,no)=>{const r=indexedDB.open('yawmy.media');let nw=0;r.onupgradeneeded=()=>{nw=1;r.transaction.abort()};r.onsuccess=()=>ok(r.result);r.onerror=e=>{e.preventDefault();nw?ok(null):no(r.error)}});
+  try{o=await new Promise((ok,no)=>{const r=indexedDB.open(store.get('media')==='2'?'ywm8.media':'yawmy.media');let nw=0;r.onupgradeneeded=()=>{nw=1;r.transaction.abort()};r.onsuccess=()=>ok(r.result);r.onerror=e=>{e.preventDefault();nw?ok(null):no(r.error)}});
     if(o?.objectStoreNames.contains('m')){const st=(b,w)=>b.transaction('m',w?'readwrite':'readonly').objectStore('m'),hv=new Set(await rq(st(d).getAllKeys()));for(const id of await rq(st(o).getAllKeys()))if(!hv.has(id)){const v=await rq(st(o).get(id));await rq(st(d,1).put(v,id))}}
     store.drop('media')}catch{}finally{o?.close()}return d}
 const ksTx=async(w,f)=>{const d=await ksDb();return new Promise((ok,no)=>{const t=d.transaction('m',w?'readwrite':'readonly'),r=f(t.objectStore('m'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
@@ -4842,7 +4879,7 @@ function jMain(D){const v=verd(D),pd=D.past.map(k=>[k,dayPct(k)]).sort((a,b)=>b[
   JTP=jTips(D);$('#jTi').innerHTML=JTP.map(([h,p,b],i)=>`<li><span>${esc(h)}<small>${esc(p)}</small></span><button class="btn quiet" data-i="${i}">${b}</button></li>`).join('')||`<li class="empty">${D.fut?'الاقتراحات بتطلع من أرقام الأسبوع لما يبدأ.':'مفيش ملاحظات، ماشي مظبوط. كمّل كده.'}</li>`;
   $('#jO').innerHTML=D.open.map(({k,x})=>`<li><button class="chk" data-t="${x.id}" aria-pressed="false" aria-label="خلصت ${esc(x.title)}"><span class="box">${CHECK}</span></button><span>${esc(x.title)}<small>${when(k)}</small></span></li>`).join('')||'<li class="empty">مفيش حاجة متعلقة من الأسبوع ده.</li>';$('#jM').hidden=!D.open.length;$('#jM').textContent=D.now?'انقلهم للأسبوع الجاي':'هاتهم للنهاردة';$('#jM0').hidden=!D.open.length||!D.now;
   const W=[...Array(6)].map((_,i)=>add(satOf(noon()),(i-5)*7)),ws=W.map(w=>[w,jD(w).score]),any=ws.slice(0,5).some(x=>x[1]>0);$('#jW6').innerHTML=any?ws.map(([w,p])=>`<button data-w="${key(w)}" aria-pressed="${key(w)===D.ks[0]}"><small>${p?ar(Math.round(p*100))+'٪':''}</small><i><u style="transform:scaleY(${p})"></u></i><span>${fmt(w,{day:'numeric',month:'numeric'})}</span></button>`).join(''):'<p class="empty">ده أول أسبوع ليك هنا. كل أسبوع جديد هيترص جنبه، وتشوف إنت طالع ولا نازل.</p>';
-  const o=S.weekNote[key(add(satOf(day),-7))];$('#jOld').hidden=!o;$('#jOld').textContent=o?`كنت كاتب لنفسك: ${o}`:'';if(document.activeElement!==$('#jN'))$('#jN').value=S.weekNote[D.ks[0]]||''}
+  const o=S.weekNote[key(add(satOf(day),-7))];$('#jOld').hidden=!o;$('#jOld').textContent=o?`كنت كاتب لنفسك: ${o}`:'';keepV($('#jN'),S.weekNote[D.ks[0]]||'')}
 /* ── تفاصيل قسم ── */
 const jTask=({k,x},d)=>`<li><button class="chk" data-t="${x.id}" aria-pressed="${!!x.done}" aria-label="${esc(x.title)}"><span class="box">${CHECK}</span></button><span class="${x.done?'jdn':''}">${esc(x.title)}<small>${[x.time?clock(x.time):'',x.scope==='work'?'شغل':'',d?when(k):'',x.mv?`اتأجلت ${ar(x.mv)} ${x.mv>2&&x.mv<11?'مرات':'مرة'}`:''].filter(Boolean).join('، ')}</small></span><button class="ed" data-e="${x.id}" aria-label="عدّل ${esc(x.title)}">عدّل</button></li>`;
 const JROW={tasks:k=>jMe(k).filter(x=>JTF==='all'||!!x.done===(JTF==='done')).map(x=>jTask({k,x})),
@@ -5160,6 +5197,76 @@ const trIn=R=>{const N=new Set(R.map(r=>String(r.x.id)));trS([...R,...trL().filt
 function trBack(id){const L=trL(),r=L.find(x=>String(x.x.id)===id);if(!r)return;const s=snap();let o=S;r.p.forEach((k,i)=>{if(o==null)return;o=k[0]==='#'?Array.isArray(o)?o.find(x=>String(x.id)===k.slice(1)):null:(o[k]??=i===r.p.length-1||r.p[i+1][0]==='#'?[]:{})});if(!Array.isArray(o))return toast('المكان اللي كانت فيه اتمسح هو كمان، رجّعه الأول');o.push(r.x);trS(L.filter(x=>x!==r));put(s,'رجعت مكانها')}
 $('#pfT').onclick=e=>{const b=e.target.closest('button');if(b)trBack(b.dataset.id)};
 $('#pfTx').onclick=()=>ask('تفضّي السلة؟','اللي فيها هيتمسح نهائي، ومش هيرجع.','فضّيها',()=>{store.drop('trash');pfDraw();toast('السلة فضيت')});
+/* ═════════ المزامنة مع السيرفر ═════════
+   نايمة لحد ما حد ينده cloudOn، وده هيحصل مع شاشة الدخول. من غير أكونت مابتشتغلش.
+   البيانات بتتقسم قطع (شهر، أو سجل، أو نوع كامل)، واللي اتغير بس هو اللي بيتبعت. الدمج كله هنا على الجهاز.
+   sync المحفوظة: dev رقم الجهاز، epoch عمر السيرفر، ver آخر نسخة، C القطع زي ما السيرفر شايفها وهي الأصل في الدمج، pend دفعة لسه مانعرفش وصلت ولا لأ،
+   new أكونت لسه ماخدش أول تنزيل، next حفظ وقف في نصه (بيكمل في load.js) */
+const SYV=8, SYK={month:'items spend water mood batt sleep medsLog focus notes move study plan'.split(' '),id:'pages boards books habits'.split(' '),
+  one:'later bills income debts noqta gams pot pots env envMv meds care body visits mvP subj kash jobs duty hand shop foods ppl dates rama goal miles lets weekNote tlog'.split(' ')};
+const SYO=new Set(['order','settings',...SYK.one]);
+/* حروف مكسورة قاعدة البيانات بترفضها */
+const syTx=v=>{const s=JSON.stringify(v);return/\\u(d[89a-f]|0000)/i.test(s)?JSON.stringify(v,(k,x)=>typeof x==='string'?x.replace(/[\ud800-\udfff]/gu,'\ufffd').replace(/\0/g,''):x):s};
+/* البيانات كلها لقطع: {'items/2026-12': نص}. odd: حاجة رقمها مش مظبوط فمابتترفعش */
+function sySplit(s,odd=[]){const C={},set={};for(const k in s){const v=s[k];if(v==null)continue;
+    if(SYK.month.includes(k)){const M={};for(const d in v)if(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d))(M[d.slice(0,7)]??={})[d]=v[d];else odd.push(k+'/'+d);for(const m in M)C[`${k}/${m}`]=syTx(M[m])}
+    else if(SYK.id.includes(k)){const O=[];for(const x of v){const i=String(x.id);if(!/^[\w-]{1,64}$/.test(i)||C[`${k}/${i}`]){odd.push(k+'/'+i);continue}C[`${k}/${i}`]=syTx(x);O.push(x.id)}C['order/'+k]=syTx(O)}
+    else if(SYO.has(k))C[k+'/']=syTx(v);else set[k]=v}
+  C['settings/']=syTx(set);return C}
+function syJoin(C){const s=JSON.parse(C['settings/']),by={};for(const k of SYK.month)s[k]={};for(const k of SYK.id){s[k]=[];by[k]=new Map}
+  for(const q in C){const i=q.indexOf('/'),k=q.slice(0,i),v=JSON.parse(C[q]);if(SYK.month.includes(k))Object.assign(s[k],v);else if(by[k])by[k].set(q.slice(i+1),v);else if(SYK.one.includes(k))s[k]=v}
+  /* سجل مش في الترتيب بينزل في الآخر، مابيضيعش */
+  for(const k of SYK.id){for(const i of JSON.parse(C['order/'+k]||'[]')){const x=by[k].get(String(i));if(x){s[k].push(x);by[k].delete(String(i))}}s[k].push(...by[k].values())}
+  return s}
+/* القطع اللي السيرفر محتاجها. ترتيب الخانات لوحده مش تعديل */
+function syDiff(C,now){const has=k=>Object.hasOwn(C,k),L=Object.keys(now).filter(k=>!has(k)||C[k]!==now[k]&&!eq(JSON.parse(C[k]),JSON.parse(now[k])));for(const k in C)if(!Object.hasOwn(now,k))L.push(k);
+  return L.sort((a,b)=>a.startsWith('order/')-b.startsWith('order/'))}
+const syHash=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+function syLoad(){let s;try{s=store.json('sync')}catch{}return{...(s?.C?s:{dev:s?.dev||crypto.randomUUID(),epoch:'',ver:0,C:{},pend:null}),...(s?.new&&{new:1})}}
+const syPut=s=>{try{store.set('sync',JSON.stringify(s))}catch{throw Error('space')}};
+/* يدخّل اللي نزل في بيانات الجهاز. mode: 'new' أول تنزيل، 'nb' مفيش أصل نرجعله، '' العادي.
+   الحفظ بيتسجل في sync الأول، فلو المتصفح اتقفل في النص بيكمل من غير ما حاجة تتحسب مرتين. لو رمى غلطة يبقى مفيش حاجة اتغيرت */
+function syTake(y,R,ver,mode){if(noSv)throw Error('space');catchUp();
+  const C=mode?{}:{...y.C};for(const x of R)if(x.d===null)delete C[`${x.k}/${x.p}`];else C[`${x.k}/${x.p}`]=x.d;
+  const z={...y,C,ver};delete z.new;if(!R.length){syPut(z);return Object.assign(y,z),delete y.new}
+  if(!C['settings/'])throw Error('data');
+  const rd=c=>{const s=syJoin(c);heal(s);return mig(s)},was=snap(),M=JSON.parse(was),t=rd(C);
+  mode==='nb'?merge0(M,t):merge3(mode?blankS():rd(y.C),M,t);lnk(M);jStamp(M);const j=JSON.stringify(M);
+  syPut({...z,next:j});try{store.set('main',j)}catch{syPut(y);throw Error('space')}
+  Object.assign(y,z);delete y.new;try{syPut(y)}catch{}
+  merge3(JSON.parse(was),S,M);BASE=BJ=j;PND=1;setTimeout(pullUI)}
+/* مزامنة كاملة: هات الجديد، ادمج، ابعت اللي ناقص. بترجّع 'ok' أو سبب الوقوف */
+async function syRun(call){const y=syLoad(),bad=new Set,odd=[];let hi=null,all=false;
+  for(let n=0;n<40;n++){
+    if(!hi){hi=await call('hello',[y.dev,/Mobi|Android/i.test(navigator.userAgent)?'موبايل':'كمبيوتر']);if(!hi.ok)return hi.code;if(hi.deleteAt)return'deleting';if(!hi.agreed)return'terms';
+      if(y.epoch!==hi.epoch){all=!!y.epoch;y.epoch=hi.epoch;y.pend=null}}
+    if(y.pend){const p=y.pend,r=await call('push',[y.dev,p.id,y.epoch,p.base,SYV,p.items]);
+      if(r.ok){for(const x of p.items)if(x.d===null)delete y.C[`${x.k}/${x.p}`];else y.C[`${x.k}/${x.p}`]=x.d;y.ver=r.ver}
+      y.pend=null;syPut(y);
+      if(!r.ok){if(r.code==='chunk')bad.add(`${r.info.k}/${r.info.p||''}`);else if(r.code==='ahead')all=true;else if(r.code==='epoch'){hi=null;continue}else if(r.code!=='behind')return r.code}}
+    const mode=y.new?'new':all||!y.ver?'nb':'',R=[];let r,next=null,since=mode?0:y.ver;
+    do{r=await call('pull',[y.dev,y.epoch,since,next]);if(!r.ok)break;if(r.schema>SYV)return'old_app';
+      for(const x of r.items){if(x.d!==null&&await syHash(x.d)!==x.h)throw Error('hash');R.push(x)}next=r.next}while(r.more);
+    if(!r.ok){if(r.code==='ahead'){all=true;continue}if(r.code==='epoch'){hi=null;continue}return r.code}
+    if(isDemo(S))return'demo';
+    syTake(y,R,r.ver,mode);all=false;
+    /* من هنا لحد تسجيل الدفعة مفيش انتظار غير البصمة، والمحتوى متاخد قبلها */
+    const now=sySplit(S,odd),L=syDiff(y.C,now).filter(k=>!bad.has(k));if(!L.length)return bad.size||odd.length?'part':'ok';
+    const I=[];let z=0;for(const q of L){const d=now[q]??null,i=q.indexOf('/');if(I.length>=900||I.length&&z+(d?.length||0)>3e6)break;z+=d?.length||0;I.push(d===null?{k:q.slice(0,i),p:q.slice(i+1),d}:{k:q.slice(0,i),p:q.slice(i+1),d,h:await syHash(d)})}
+    y.pend={id:crypto.randomUUID(),base:y.ver,items:I};try{syPut(y)}catch(e){y.pend=null;throw e}}
+  return'busy'}
+/* st: off مقفولة، run شغالة، ok تمام، part في حاجة ماترفعتش، wait مفيش نت وهيجرّب تاني، غير كده سبب وقوفها */
+const cloud={call:null,st:'off',tm:0,fail:0,again:false};
+const cloudNet=async(f,a)=>{const r=await fetch('/api/'+f,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(a),signal:AbortSignal.timeout(30000)});if(!r.ok)throw Error('net '+r.status);return r.json()};
+async function cloudGo(){if(!cloud.call||!ACC)return cloud.st;if(cloud.st==='run'){cloud.again=true;return'run'}clearTimeout(cloud.tm);const old=cloud.st;cloud.st='run';cloud.again=false;let st,later=0;
+  /* تاب واحد بس اللي بيزامن. التاني بيسلّم اللي عنده عن طريق التخزين */
+  try{st=await navigator.locks.request(KA+'.sync',{ifAvailable:true},l=>l?syRun(cloud.call):'tab');cloud.fail=0;if(st==='tab'||st==='busy'||cloud.again)later=3000}
+  catch(e){st=['space','hash','data'].includes(e.message)?e.message:'wait';later=Math.min(3e5,5000*2**cloud.fail++)*(.75+Math.random()/2)}
+  cloud.st=st==='tab'?old:st;if(later)cloud.tm=setTimeout(cloudGo,later);return st}
+function cloudPing(){if(!cloud.call||cloud.st==='run')return void(cloud.again=true);if(cloud.fail)return;clearTimeout(cloud.tm);cloud.tm=setTimeout(cloudGo,2500)}
+function cloudOn(call=cloudNet){if(!ACC||!crypto.subtle||!navigator.locks)return false;const first=!cloud.call;cloud.call=call;
+  if(first){addEventListener('online',()=>{cloud.fail=0;cloudGo()});document.addEventListener('visibilitychange',()=>{if(!document.hidden){cloud.fail=0;cloudGo()}});setInterval(()=>{if(!document.hidden&&!cloud.fail)cloudGo()},60000)}
+  cloudGo();return true}
 /* ═════════ حاجتي المفضلة: S.prefs.fav = [{k نوع, t اسم}] ═════════ */
 const FVT={
   team:['فريقي','#3FA66B','منتخب مصر','<circle cx="12" cy="12" r="9"/><path d="M12 7.500l4.300 3.100-1.600 5H9.300l-1.600-5ZM12 3v4.500M20.500 9.500l-4.200 1.100M17.500 19l-2.800-3.400M6.500 19l2.800-3.400M3.500 9.500l4.200 1.100"/>'],
@@ -5422,7 +5529,7 @@ const PRG=[['eat','الأكل'],['home','البيت'],['pray','العبادة'],
 const PRX={eat:['قمر الدين وتمر هندي','سمبوسك وكفتة للفريزر','سكر وزيت وسمنة','كنافة وقطايف'],home:['نضافة البيت قبل الشهر','ترتيب الفريزر','مفرش وأطباق السفرة','نور البلكونة'],pray:['مصلية ومصحف للورد','أسأل على تراويح قريبة','أحضّر دعواتي','أخلّص أيام القضا'],ppl:['أصالح حد زعلان مني','أتفق على أول عزومة','أكلّم قرايبي قبل الشهر','هدية رمضان لأهلي'],eid:['هدوم العيد','كحك وبسكوت','فكة العيدية','خروجة أول يوم']};
 const prG=x=>x.g||({'تمر وياميش':'eat','تخزين الفراخ واللحمة':'eat','شنطة رمضان لحد محتاج':'ppl'}[x.n]||'home');
 let prF='';
-function vPr(){const P=S.rama.prep??=RPX.map(n=>({id:uid(),n}));for(const x of P){const o=x.iid&&loc(x.iid);if(o&&!!o.x.done!==!!x.ok)prSet(x,!!o.x.done,1)}
+function vPr(){const P=S.rama.prep??=RPX.map((n,i)=>({id:'ramaprep'+i,n}));for(const x of P){const o=x.iid&&loc(x.iid);if(o&&!!o.x.done!==!!x.ok)prSet(x,!!o.x.done,1)}
   const L=P.filter(x=>!prF||prG(x)===prF).sort((a,b)=>!!a.ok-!!b.ok),dn=P.filter(x=>x.ok).length,T=P.reduce((a,x)=>a+(x.c||0),0),sp=P.reduce((a,x)=>a+(x.ok?x.c||0:0),0),has=new Set(P.map(x=>x.n)),sg=(prF?PRX[prF].map(n=>[prF,n]):PRG.flatMap(([g])=>PRX[g].slice(0,2).map(n=>[g,n]))).filter(x=>!has.has(x[1])).slice(0,3),R=ramaInfo(),fr=P.filter(x=>!x.ok&&!x.d);
   $('#rpS').innerHTML=`<div class="head"><h2>تجهيزات رمضان</h2><p>${ar(dn)} من ${ar(P.length)}</p><button class="plus" data-add="1"><svg aria-hidden="true"><use href="#i-plus"/></svg>ضيف</button></div><div class="bar"><i style="transform:scaleX(${P.length?dn/P.length:0})"></i></div>
   <div class="prf" role="group" aria-label="القسم">${[['','الكل'],...PRG].map(([k,n])=>`<button data-g="${k}" aria-pressed="${k===prF}">${n}</button>`).join('')}</div>${T?`<div class="prm"><span>هتتكلف <b>${EGP(T)}</b></span><span>اتصرف <b>${EGP(sp)}</b></span></div>`:''}

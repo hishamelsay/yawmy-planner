@@ -1,10 +1,12 @@
 /* ── باب التخزين ──
    الوحيد اللي بيكلّم تخزين المتصفح. أي كود محتاج يقرا أو يحفظ بيعدّي من هنا، والصور والتسجيلات من data/media.js.
-   main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور v7 لسه بتتنسخ، bell التنبيهات، timer المؤقّت.
+   main البيانات، good آخر نسخة سليمة، bad التالف، trash السلة، lock القفل، locked اتقفل من تاب تاني، media صور لسه بتتنسخ، bell التنبيهات، timer المؤقّت، sync آخر حاجة متفقين عليها مع السيرفر.
    لو التخزين مليان أو مقفول بيرمي غلطة، واللي بينده هو اللي بيقرر يعمل إيه */
-const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t'};
+const STK={main:'',good:'.gd',bad:'.bad',trash:'.tr',lock:'.lk',locked:'.lx',media:'.mc',bell:'.n',timer:'.t',sync:'.sy'};
+/* الأكونت المفتوح في التاب ده. فاضي: من غير أكونت، والأماكن زي ما كانت بالظبط. كل أكونت ليه أماكنه، فاتنين على نفس الجهاز بياناتهم ماتختلطش */
+const ACC=(()=>{try{const v=localStorage.getItem(K+'.who')||'';return /^[\w-]{1,64}$/.test(v)?v:''}catch{return''}})(), KA=ACC?K+'@'+ACC:K;
 const store={
-  key(n){if(!Object.hasOwn(STK,n))throw Error('مكان تخزين مش معروف: '+n);return K+STK[n]},
+  key(n){if(!Object.hasOwn(STK,n))throw Error('مكان تخزين مش معروف: '+n);return KA+STK[n]},
   get:n=>localStorage.getItem(store.key(n)),
   json:n=>JSON.parse(store.get(n)),
   set:(n,v)=>localStorage.setItem(store.key(n),v),
@@ -14,5 +16,11 @@ const store={
   /* تاب تاني كتب في المكان ده */
   watch:(n,f)=>addEventListener('storage',e=>{if(e.key===store.key(n))f(e.newValue)}),
   /* التاب ده اتفتح قفله، وبتروح لما يتقفل */
-  open:{get:()=>sessionStorage.getItem(K+'.ok'),set:()=>sessionStorage.setItem(K+'.ok','1'),drop:()=>sessionStorage.removeItem(K+'.ok')}
+  open:{get:()=>sessionStorage.getItem(KA+'.ok'),set:()=>sessionStorage.setItem(KA+'.ok','1'),drop:()=>sessionStorage.removeItem(KA+'.ok')}
 };
+/* يفتح أكونت (أو '' من غير أكونت). التابات كلها بتفتح من الأول على بيانات الأكونت الجديد */
+function whoGo(id){if(id&&!/^[\w-]{1,64}$/.test(id))throw Error('رقم أكونت مش مظبوط');id?localStorage.setItem(K+'.who',id):localStorage.removeItem(K+'.who');location.reload()}
+addEventListener('storage',e=>{if((e.key===K+'.who'||e.key===null)&&(store.old(K+'.who')||'')!==ACC)location.reload()});
+/* ياخد اللي اتكتب على الجهاز من غير أكونت لأكونت لسه فاضي. الأصل بيفضل مكانه، وبيتاخد لأكونت واحد بس. بيرجّع سبب الرفض، أو فاضي لو تمام */
+function whoTake(id){if(ACC||!/^[\w-]{1,64}$/.test(id||''))return'who';if(isDemo(S))return'demo';if(store.old(K+'.took'))return'took';const to=K+'@'+id;if(store.old(to)||store.old(to+STK.sync))return'busy';
+  const put=[];try{save();for(const n of ['main','trash']){const v=store.get(n);if(v){put.push(to+STK[n]);localStorage.setItem(to+STK[n],v)}}localStorage.setItem(to+STK.media,'2');localStorage.setItem(K+'.took',id);return''}catch{put.forEach(k=>localStorage.removeItem(k));localStorage.removeItem(to+STK.media);return'space'}}

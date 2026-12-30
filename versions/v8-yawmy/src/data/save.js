@@ -6,7 +6,7 @@ function pull(r){try{const t=JSON.parse(r);if(heal(t))return false;const j=JSON.
 const catchUp=()=>{const r=store.get('main');if(r&&r!==BASE)pull(r)};
 /* النافذة المفتوحة مابتتلمسش: الرسم بيستنى لما تتقفل */
 function pullUI(){if(!PND||document.querySelector('dialog[open]'))return;PND=0;catchUp();render()}
-const save=()=>{jStamp(S);const cur=store.get('main');if(cur&&cur!==BASE&&pull(cur)){PND=1;setTimeout(pullUI)}const j=snap(),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{store.set('main',j)}catch{try{store.drop('good');store.set('main',j)}catch{return no()}}BASE=BJ=j;if(Date.now()-KGt>36e5)kpGood(j)};
+const save=()=>{jStamp(S);const cur=store.get('main');if(cur&&cur!==BASE&&pull(cur)){PND=1;setTimeout(pullUI)}const j=snap(),no=()=>toast('المتصفح مش سامح بالحفظ، نزّل نسخة احتياطية من تحت');if(noSv)return no();try{store.set('main',j)}catch{try{store.drop('good');store.set('main',j)}catch{return no()}}BASE=BJ=j;if(Date.now()-KGt>36e5)kpGood(j);cloudPing()};
 /* «رجّعها»: بتعكس الفرق بين was و now بس. اللي اتعدّل بعد ما اتضاف بيروح السلة */
 function undo(now,was){const X=[];merge3(JSON.parse(now),S,JSON.parse(was),X);if(X.length)trIn(X);save()}
 if(BAD&&!noSv)try{store.set('main',snap())}catch{}

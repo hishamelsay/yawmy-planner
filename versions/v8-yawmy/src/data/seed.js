@@ -1,6 +1,6 @@
 function seed(){const t=noon(),k=key(t),w=satOf(t),I=(title,o={})=>({id:uid(),title,scope:'me',...o}),
   h=(name,m,on)=>{const days={};on.forEach(i=>{const x=add(w,i);if(x<=t)days[key(x)]=1});return{id:uid(),name,m,days}},D=n=>key(add(t,n)),m0=new Date(t.getFullYear(),t.getMonth()-3,1,12);
-  return{theme:'night',zina:true,pray:true,name:'',gov:'القاهرة',budget:300,auto:true,
+  return{demo:1,theme:'night',zina:true,pray:true,name:'',gov:'القاهرة',budget:300,auto:true,
     items:{[k]:[I('مراجعة عرض العميل',{time:'09:30',scope:'work',done:true,st:'done'}),I('اجتماع الفريق',{time:'11:00',scope:'work',done:true,st:'done'}),I('مكالمة مع سارة',{time:'15:00',scope:'work'}),I('مشوار البنك',{time:'16:30'}),I('عشا عند العيلة',{time:'20:00'}),
       I('رد على إيميلات الصبح',{scope:'work',done:true,st:'done'}),I('تجميع أرقام الشهر',{scope:'work',pri:1,st:'doing',subs:[{t:'المبيعات',d:1},{t:'المصاريف',d:0}]}),I('دفع فاتورة الكهربا'),I('شراء هدية عيد ميلاد كريم')],
       [D(-1)]:[I('تجديد رخصة العربية',{pri:1}),I('غسيل السجاد',{done:true})],[D(1)]:[I('تسليم التقرير الشهري',{scope:'work',time:'12:00',pri:1}),I('تمرين',{time:'19:00',rep:'week'})],[D(2)]:[I('سهرة راس السنة مع الصحاب',{time:'21:00'})],[D(5)]:[I('ميعاد دكتور الأسنان',{time:'17:30'})]},

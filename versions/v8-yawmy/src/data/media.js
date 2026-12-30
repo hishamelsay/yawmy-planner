@@ -1,8 +1,8 @@
 /* ── باب الصور والتسجيلات ── في IndexedDB لأنها كبيرة */
-const ksDb=()=>ksDb.p??=new Promise((ok,no)=>{const r=indexedDB.open('ywm8.media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).then(ksV7).catch(e=>{ksDb.p=null;throw e});
-/* صور v7 بتتنسخ مرة واحدة. لو قاعدة v7 مش موجودة مابنعملهاش، ولو النسخ وقف في النص بيكمّل المرة الجاية */
+const ksDb=()=>ksDb.p??=new Promise((ok,no)=>{const r=indexedDB.open(ACC?'ywm8.media@'+ACC:'ywm8.media',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}).then(ksV7).catch(e=>{ksDb.p=null;throw e});
+/* صور v7 (أو ٢: صور الجهاز من غير أكونت) بتتنسخ مرة واحدة. لو القاعدة القديمة مش موجودة مابنعملهاش، ولو النسخ وقف في النص بيكمّل المرة الجاية */
 async function ksV7(d){if(!store.get('media'))return d;const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});let o;
-  try{o=await new Promise((ok,no)=>{const r=indexedDB.open('yawmy.media');let nw=0;r.onupgradeneeded=()=>{nw=1;r.transaction.abort()};r.onsuccess=()=>ok(r.result);r.onerror=e=>{e.preventDefault();nw?ok(null):no(r.error)}});
+  try{o=await new Promise((ok,no)=>{const r=indexedDB.open(store.get('media')==='2'?'ywm8.media':'yawmy.media');let nw=0;r.onupgradeneeded=()=>{nw=1;r.transaction.abort()};r.onsuccess=()=>ok(r.result);r.onerror=e=>{e.preventDefault();nw?ok(null):no(r.error)}});
     if(o?.objectStoreNames.contains('m')){const st=(b,w)=>b.transaction('m',w?'readwrite':'readonly').objectStore('m'),hv=new Set(await rq(st(d).getAllKeys()));for(const id of await rq(st(o).getAllKeys()))if(!hv.has(id)){const v=await rq(st(o).get(id));await rq(st(d,1).put(v,id))}}
     store.drop('media')}catch{}finally{o?.close()}return d}
 const ksTx=async(w,f)=>{const d=await ksDb();return new Promise((ok,no)=>{const t=d.transaction('m',w?'readwrite':'readonly'),r=f(t.objectStore('m'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};

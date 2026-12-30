@@ -6,7 +6,7 @@ import { HERE, TMP } from './lib.mjs';
 // بواقي أي تشغيل اتقفل في نصه
 for (const d of fs.readdirSync(TMP)) try { fs.rmSync(path.join(TMP, d), { recursive: true, force: true }); } catch { }
 const only = process.argv[2] || '', quick = only === 'quick', jobs = []; // quick من غير الصور، و visual الصور بس
-for (const [f, n] of [['build', 1], ['merge', 1], ['flows', 3], ['data', 4], ['parity', 1], ['coexist', 1], ['offline', 1]]) for (let i = 0; i < n; i++) jobs.push([f, [], n > 1 ? `${i}/${n}` : '']);
+for (const [f, n] of [['build', 1], ['merge', 1], ['flows', 3], ['data', 4], ['parity', 1], ['coexist', 1], ['accounts', 2], ['offline', 1]]) for (let i = 0; i < n; i++) jobs.push([f, [], n > 1 ? `${i}/${n}` : '']);
 if (only === 'visual') jobs.length = 0;
 if (!quick) for (const s of ['desktop', 'tablet', 'phone']) for (const t of ['night', 'day']) for (const i of [0, 1]) jobs.push(['visual', [s, t], i + '/2']);
 const t0 = Date.now(), bad = [], sum = [];
