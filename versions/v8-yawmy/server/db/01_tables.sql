@@ -8,6 +8,8 @@ revoke all on schema app, api from public;
 
 -- الدور اللي الأبواب بتشتغل بيه. مايقدرش يدخل لوحده، ومايقدرش يعدّي شرط «صاحب الصف»
 create role yawmy_api nologin noinherit;
+-- على Supabase المستخدم اللي بيشغّل الملف مش superuser: لازم يبقى عضو في الدور علشان ينقل ملكية الأبواب ليه
+grant yawmy_api to current_user;
 
 -- مين اللي داخل. الرقم جاي من جلسة الدخول، مش من اللي المتصفح باعته
 create function app.me() returns uuid language sql stable set search_path = '' as
