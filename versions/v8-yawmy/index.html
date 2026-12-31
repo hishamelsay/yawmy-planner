@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-k9LL2pSGMCCIoyg8JOIGqDIxNn9qJyvC/QIdtpv4hXI='; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-p8/ktbf4S1yTS6mERXVcSOTkmPnWYFrTmPWy9mLmiuU='; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -395,7 +395,7 @@ footer{margin-top:40px}
   .hd{padding:46px 16px 4px;flex-wrap:nowrap}.logo svg{width:128px;height:46px}.icon{margin:0}
   .nav{position:fixed;z-index:12;bottom:0;inset-inline:0;border-radius:0;padding:4px 8px calc(4px + env(safe-area-inset-bottom));justify-content:space-around;border-top:1px solid var(--line)}
   .nav a{flex-direction:column;gap:0;font-size:.76rem;padding:4px 8px;flex:1;min-height:54px;justify-content:center}.nav i{display:none}
-  .mplus{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--mango);color:#17233F;margin-top:-22px;flex:none}.mplus svg{width:28px;height:28px}
+  .mplus{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--mango);color:#17233F;position:absolute;bottom:calc(100% + 12px);inset-inline-end:14px;box-shadow:0 6px 18px rgb(0 0 0/.3)}.mplus svg{width:28px;height:28px}
   .dock{display:none;bottom:92px}.dock.open{display:block}.toast{bottom:96px}
   .sub{padding:4px 16px 12px;justify-content:space-between;gap:8px}.sub p{display:none}
   .g{gap:20px}.g>[class]{grid-column:1/-1}.hero{grid-template-columns:minmax(0,1fr)}
@@ -1592,7 +1592,7 @@ body.slkp main>:not(#siteLock){display:none!important}
 <header class="hd">
   <a class="logo" href="#today" aria-label="يومي، الصفحة الرئيسية"><h1><svg viewBox="0 0 158 52" role="img" aria-label="يومي"><use href="#logo"/></svg></h1></a>
   <nav class="nav" id="nav" aria-label="الأقسام">
-    <a href="#today" data-sec="today"><svg><use href="#i-sun"/></svg>اليوم</a><a href="#health" data-sec="health"><svg><use href="#i-heart"/></svg>الصحة</a>
+    <a href="#today" data-sec="today"><svg><use href="#i-sun"/></svg>اليوم</a><a href="#study" data-sec="study"><svg><use href="#i-book"/></svg>مذاكرتي</a><a href="#health" data-sec="health"><svg><use href="#i-heart"/></svg>الصحة</a>
     <button class="mplus" id="mplus" aria-label="ضيف حاجة"><svg><use href="#i-plus"/></svg></button>
     <a href="#home" data-sec="home"><svg><use href="#i-home"/></svg><span>البيت<i> والفلوس</i></span></a><a href="#notes" data-sec="notes"><svg><use href="#i-note"/></svg>ملاحظات</a>
   </nav>
@@ -5035,9 +5035,9 @@ const siteSay=d=>SITE.daily?.text&&key(d)===key(noon())?esc(SITE.daily.text):'';
 const MODL=MODS.flatMap(g=>g[1]).map(([k,n,i,d,c,p,lock])=>({k,n,i,d,c,p,lock})), modOff=k=>S.prefs.off.includes(k)||siteLock(k)?.mode==='hidden', modOfPage=p=>MODL.find(m=>m.p.includes(p)), pageOn=p=>{const m=modOfPage(p);return!m||!modOff(m.k)}, cardOn=c=>{const m=MODL.find(m=>m.c.includes(c));return!m||!modOff(m.k)};
 
 /* القوايم: كل تبويب ممكن يضم أكتر من صفحة */
-const TABS={health:[['صحتك النهاردة',['health']],['العادات',['habits']],['الدوا والفيتامين',['meds']],['الحركة',['move']],['القياسات والكشوفات',['body']],['العناية',['care']]],today:[['النهاردة',['today']],['المهام',['tasks']],['التقويم',['calendar']],['الشغل',['work']],['المؤقّت',['timer']],['مذاكرتي',['study','library','courses']],['جرد الأسبوع',['week']],['السنة في بلاطة',['year']],['رمضان',['ramadan']]],home:[['البيت',['home']],['دفتر الشهر',['month']],['منيو الأسبوع',['menu']],['الناس والواجب',['people']]],notes:[['الملاحظات',['notes']],['لوحة الأحلام',['board']]]};
+const TABS={health:[['صحتك النهاردة',['health']],['العادات',['habits']],['الدوا والفيتامين',['meds']],['الحركة',['move']],['القياسات والكشوفات',['body']],['العناية',['care']]],today:[['النهاردة',['today']],['المهام',['tasks']],['التقويم',['calendar']],['الشغل',['work']],['المؤقّت',['timer']],['جرد الأسبوع',['week']],['السنة في بلاطة',['year']],['رمضان',['ramadan']]],study:[['مذاكرتي',['study']],['مكتبتي',['library']],['كورساتي',['courses']]],home:[['البيت',['home']],['دفتر الشهر',['month']],['منيو الأسبوع',['menu']],['الناس والواجب',['people']]],notes:[['الملاحظات',['notes']],['لوحة الأحلام',['board']]]};
 const PNAME={today:'النهاردة',tasks:'قايمة المهام',work:'لوحة الشغل',calendar:'التقويم',timer:'المؤقّت',study:'مذاكرتي',library:'مكتبتي',courses:'كورساتي',week:'جرد الأسبوع',year:'السنة في بلاطة',ramadan:'رمضان',health:'الصحة',habits:'العادات',meds:'الدوا والفيتامين',move:'الحركة',body:'القياسات والكشوفات',care:'العناية',home:'البيت والفلوس',month:'دفتر الشهر',menu:'منيو الأسبوع',people:'الناس والواجب',notes:'الملاحظات',board:'لوحة الأحلام'};
-const secOn=s=>s==='today'||(s==='home'?TABS.home.slice(1).some(t=>pageOn(t[1][0])):s==='notes'&&pageOn('notes'))||CARD.some(([k])=>cardOn(k)&&CEL[k].dataset.in.split(' ').includes(s)&&k!=='note');
+const secOn=s=>s==='today'||(s==='study'?pageOn('study'):s==='home'?TABS.home.slice(1).some(t=>pageOn(t[1][0])):s==='notes'&&pageOn('notes'))||CARD.some(([k])=>cardOn(k)&&CEL[k].dataset.in.split(' ').includes(s)&&k!=='note');
 function nav(){const sec=Object.keys(TABS).find(s=>TABS[s].some(t=>t[1].includes(V)))||V;
   document.querySelectorAll('#nav a').forEach(a=>{a.hidden=!secOn(a.dataset.sec)&&a.dataset.sec!==sec;a.dataset.sec===sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
   const L=(TABS[sec]||[]).map(([n,p])=>[n,p.filter(x=>pageOn(x)||x===V)]).filter(([n,p])=>p.length),cur=L.find(t=>t[1].includes(V));
