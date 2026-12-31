@@ -33,6 +33,28 @@
 #v-week .panel .btn{padding-inline:10px;font-size:.88rem}
 #jL a{padding:12px}#v-week #jL b{margin-top:2px}#v-week #jL .jmb{margin:6px 0 4px;height:38px}
 .jhelp li,#wkHow li{line-height:1.6}
-/* مذاكرتي */
-.s7q button{padding:8px 10px}
+/* مذاكرتي: التلات زراير سطر واحد. تفاصيلهم موجودة في السكاشن اللي تحتهم */
+.s7q{gap:6px;margin-bottom:12px}.s7q button{min-height:44px;padding:6px 8px;text-align:center;align-content:center;justify-items:center}.s7q small{display:none}.s7q b{font-size:.8rem;line-height:1.35}
+.kash header{padding:12px 30px 10px 16px}.kash h3{font-size:1.05rem;padding:2px 14px}.kash header p{margin-top:6px}
+.kash:not(.open) :is(h4,h4~ul,.s7i,.s7r),.kash:not(.open) .dbtn .btn.quiet:not(.foldk){display:none}
+/* القوايم المطوية */
+.folded{display:none!important}.foldb{display:block;width:100%;min-height:44px;margin-top:8px}
+/* القهوة والجمعية: نفس الكارت بمقاس أصغر */
+.ahwa{zoom:.8}#cGam{zoom:.86}
+.g>.card:not(.hero,.ahwa){padding:14px}.g>.card>.head{margin-bottom:10px}
+/* جرد الأسبوع: الشرح كارت صغير وبيظهر لما تطلبه */
+.jhelp{padding:14px}.jhelp h3{font-size:.95rem;margin:0 0 6px}.jhelp li{font-size:.84rem;line-height:1.5}.jhelp li b{display:inline;margin-inline-end:6px}
+/* رمضان */
+#v-ramadan .fanl button{min-height:56px;padding-top:4px}#v-ramadan .fanl svg{height:32px}
+#v-ramadan .kmw{width:min(100%,184px);margin-bottom:8px}
+.msw0>svg{max-height:128px;object-fit:cover}
+.rdw{gap:2px}.rdw li{min-width:0;font-size:.7rem}.rdw b{width:32px;height:32px}.rdw i{width:24px;height:24px}
+/* بلاط العادات: مربعات أقصر */
+.hzw .tile{min-height:32px}
+/* المكتبة: نفس الرفوف بمقاس أصغر */
+#lbB{zoom:.8}
 }
+
+
+/* أصغر الشاشات: أسماء الأيام تفضل كاملة */
+@media(max-width:350px){.week button{font-size:.7rem;padding-inline:0}.hd{padding-inline:10px;gap:4px}.logo svg{width:92px;height:34px}.hd .icon{width:36px;height:36px}.hd{flex-wrap:wrap}.sub{min-width:0;flex-wrap:wrap}.sub>*{min-width:0;max-width:100%}}

@@ -77,7 +77,7 @@ function vWeek(){const A=location.hash.split('/')[1]||'',s=jBy(A),dy=/^\d{4}-\d\
   const D=jD(),r=k=>fmt(dk(k),{day:'numeric',month:'long'}),B=[...document.querySelectorAll('#v-week button,#v-week a')].indexOf(document.activeElement);if(JDK&&!D.ks.includes(JDK))JDK='';
   $('#jT').textContent=dy?jDn(A,{day:'numeric',month:'long'}):`من ${r(D.ks[0])} لـ ${r(D.ks[6])}`;$('#jH').textContent=s?`${s.n} في الأسبوع`:dy?`جرد يوم ${jDn(A)}`:'جرد الأسبوع';$('#jB').hidden=!s&&!dy;$('#jNow').hidden=dy?A===D.t:D.now;$('#jNow').textContent=dy?'النهاردة':'الأسبوع ده';
   $('#jP').setAttribute('aria-label',dy?'اليوم اللي قبله':'الأسبوع اللي فات');$('#jX').setAttribute('aria-label',dy?'اليوم اللي بعده':'الأسبوع الجاي');
-  $('#jMain').hidden=!!s||dy;$('#jSub').hidden=!s&&!dy;$('#jQ').hidden=!!s||dy;$('#jHelp').hidden=!!s||dy||!!S.prefs.wkx;press($('#jQ'),!$('#jHelp').hidden);
+  $('#jMain').hidden=!!s||dy;$('#jSub').hidden=!s&&!dy;$('#jQ').hidden=!!s||dy;$('#jHelp').hidden=!!s||dy||(jhPhone()?!jhOpen:!!S.prefs.wkx);press($('#jQ'),!$('#jHelp').hidden);
   if(s)jSec(s,D);else if(dy)jDay(A,D);else jMain(D);if(B>=0&&document.activeElement===document.body)[...document.querySelectorAll('#v-week button,#v-week a')][B]?.focus({preventScroll:true})}
 function jMain(D){const v=verd(D),pd=D.past.map(k=>[k,dayPct(k)]).sort((a,b)=>b[1]-a[1])[0],pc=ar(Math.round(D.score*100))+'٪';
   $('#jV').innerHTML=D.fut?'<b>لسه ماجاش</b><p>البرطمانات فاضية ومستنياك. رتّب مهامه من دلوقتي.</p>':`<small>${D.now?'الجرد شغال لحد دلوقتي':'الجرد اتقفل'}</small><b>${v[1]}</b><p>خلّصت ${pc} من مهامك وعاداتك. ${v[2]}.</p>`;

@@ -58,7 +58,9 @@ let jSig='';setInterval(()=>{if(V!=='week'||document.querySelector('dialog[open]
 VIEWS.week=vWeek;
 const jMove=n=>{const A=location.hash.split('/')[1]||'',dy=/^\d{4}/.test(A);JDK='';if(dy)location.hash='week/'+key(add(dk(A),n));else{setDay(add(day,7*n));slideX($(jBy(A)?'#jSub':'#jMain'),n)}};
 $('#jP').onclick=()=>jMove(-1);$('#jX').onclick=()=>jMove(1);$('#jNow').onclick=()=>{JDK='';const A=location.hash.split('/')[1]||'';if(/^\d{4}/.test(A))location.hash='week/'+key(noon());else setDay(noon())};
-$('#jB').onclick=()=>location.hash='week';$('#jQ').onclick=()=>{S.prefs.wkx=S.prefs.wkx?0:1;save();vWeek()};$('#jHx').onclick=()=>{S.prefs.wkx=1;save();vWeek()};
+$('#jB').onclick=()=>location.hash='week';$('#jQ').onclick=()=>{if(jhPhone())jhOpen=!jhOpen;else{S.prefs.wkx=S.prefs.wkx?0:1;save()}vWeek()};$('#jHx').onclick=()=>{jhOpen=false;S.prefs.wkx=1;save();vWeek()};
+/* على الموبايل الشرح مقفول لحد ما تسأل «يعني إيه جرد؟» */
+var jhOpen=false;function jhPhone(){return matchMedia('(max-width:620px)').matches}
 $('#jN').oninput=e=>{S.weekNote[key(satOf(day))]=e.target.value;save()};$('#jW6').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setDay(w===key(satOf(noon()))?noon():dk(w))};
 $('#jTi').onclick=e=>{const i=e.target.dataset.i;if(i!=null)JTP[i][3]()};
 const jSend=to=>{const D=jD(),s=snap();D.open.forEach(o=>{S.items[o.k]=S.items[o.k].filter(i=>i!==o.x);o.x.mv=(o.x.mv||0)+1;items(to).push(o.x)});put(s,`اتنقلوا ليوم ${when(to)}`)};

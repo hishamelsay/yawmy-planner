@@ -22,7 +22,7 @@ JS = [
     "features/today/close-day.js", "ui/toast.js", "ui/helpers.js", "app/router.js", "features/notes/day-note.js", "features/home/shop-card.js",
     "features/timer/engine.js", "features/tasks/state.js", "app/search.js", "ui/theme.js", "features/today/cat.js", "ui/motion.js",
     "features/health/mood.js", "features/timer/coffee-scene.js", "features/today/boat.js", "features/health/water.js", "features/health/battery.js",
-    "features/money/gam.js", "features/money/pot-card.js", "features/money/goal.js", "features/week/chart-card.js", "ui/pause-offscreen.js",
+    "features/money/gam.js", "features/money/pot-card.js", "features/money/goal.js", "features/week/chart-card.js", "ui/pause-offscreen.js", "ui/fold.js",
     "features/food/dishes.js", "ui/sheet.js", "features/tasks/item-sheet.js", "features/health/sleep.js", "features/health/vitamins.js",
     "features/health/habit-sheet.js", "features/money/spend-sheet.js", "features/money/bills.js", "features/calendar/occasions.js",
     "features/food/cook-card.js", "data/backup.js", "data/tabs.js", "app/arrange.js", "data/migrate-v5.js", "features/money/month.js",

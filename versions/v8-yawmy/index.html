@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-g6nxrgGxCZUABgbR0MG2CvqVHBxbOcUTDK8l8pYBwxY='; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-g3IdocMtmXA3qrLo1jyF02vnxtCsf9OHITsTAnLq9IY='; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1600,9 +1600,31 @@ body.slkp main>:not(#siteLock){display:none!important}
 #v-week .panel .btn{padding-inline:10px;font-size:.88rem}
 #jL a{padding:12px}#v-week #jL b{margin-top:2px}#v-week #jL .jmb{margin:6px 0 4px;height:38px}
 .jhelp li,#wkHow li{line-height:1.6}
-/* مذاكرتي */
-.s7q button{padding:8px 10px}
+/* مذاكرتي: التلات زراير سطر واحد. تفاصيلهم موجودة في السكاشن اللي تحتهم */
+.s7q{gap:6px;margin-bottom:12px}.s7q button{min-height:44px;padding:6px 8px;text-align:center;align-content:center;justify-items:center}.s7q small{display:none}.s7q b{font-size:.8rem;line-height:1.35}
+.kash header{padding:12px 30px 10px 16px}.kash h3{font-size:1.05rem;padding:2px 14px}.kash header p{margin-top:6px}
+.kash:not(.open) :is(h4,h4~ul,.s7i,.s7r),.kash:not(.open) .dbtn .btn.quiet:not(.foldk){display:none}
+/* القوايم المطوية */
+.folded{display:none!important}.foldb{display:block;width:100%;min-height:44px;margin-top:8px}
+/* القهوة والجمعية: نفس الكارت بمقاس أصغر */
+.ahwa{zoom:.8}#cGam{zoom:.86}
+.g>.card:not(.hero,.ahwa){padding:14px}.g>.card>.head{margin-bottom:10px}
+/* جرد الأسبوع: الشرح كارت صغير وبيظهر لما تطلبه */
+.jhelp{padding:14px}.jhelp h3{font-size:.95rem;margin:0 0 6px}.jhelp li{font-size:.84rem;line-height:1.5}.jhelp li b{display:inline;margin-inline-end:6px}
+/* رمضان */
+#v-ramadan .fanl button{min-height:56px;padding-top:4px}#v-ramadan .fanl svg{height:32px}
+#v-ramadan .kmw{width:min(100%,184px);margin-bottom:8px}
+.msw0>svg{max-height:128px;object-fit:cover}
+.rdw{gap:2px}.rdw li{min-width:0;font-size:.7rem}.rdw b{width:32px;height:32px}.rdw i{width:24px;height:24px}
+/* بلاط العادات: مربعات أقصر */
+.hzw .tile{min-height:32px}
+/* المكتبة: نفس الرفوف بمقاس أصغر */
+#lbB{zoom:.8}
 }
+
+
+/* أصغر الشاشات: أسماء الأيام تفضل كاملة */
+@media(max-width:350px){.week button{font-size:.7rem;padding-inline:0}.hd{padding-inline:10px;gap:4px}.logo svg{width:92px;height:34px}.hd .icon{width:36px;height:36px}.hd{flex-wrap:wrap}.sub{min-width:0;flex-wrap:wrap}.sub>*{min-width:0;max-width:100%}}
 @keyframes ww{to{transform:translateX(-60px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
 </style>
@@ -2481,6 +2503,50 @@ function wkChart(){const w=satOf(day),t=key(noon()),v=[...Array(7)].map((_,i)=>{
 $('#wChart').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)setDay(dk(k))};
 /* الأنيميشن بيقف لما الكارت يخرج من الشاشة */
 {const io=new IntersectionObserver(l=>l.forEach(e=>e.target.classList.toggle('off',!e.isIntersecting)));document.querySelectorAll('.card,.scene').forEach(c=>io.observe(c))}
+/* ── على الموبايل: القوايم الطويلة بتتطوي عشان الكارت ما يطولش. مفيش حاجة بتتمسح، كله ورا زرار ── */
+const FOLD_MQ=matchMedia('(max-width:620px)');
+// [القايمة، كام يبان، اللي يتخبى الأول]. منيو الأسبوع: الأيام اللي فاتت كلها
+const FOLDS=[['#tasks',5,'.done'],['#shop',5,'.done'],['#bills',5,'.paid'],['#mL',6],['#ppS ul',4],['#csL',4],['#cpL',4],['#dL',4],['#wL',4],['#qL',4],['#lcL',4],['#rpS ul.lst',4],['#nL',0,'.past']];
+const foldSt=new Map;
+function foldList(ul,sel,keep,first){
+  const li=[...ul.children];if(!li.length)return; // لسه ماترسمتش
+  const st=foldSt.get(sel)||{n:li.length,open:false};
+  if(li.length===st.n+1)st.open=true; // لسه ضايف حاجة: لازم يشوفها
+  st.n=li.length;foldSt.set(sel,st);
+  const done=first?li.filter(x=>x.matches(first)):[];
+  const over=keep?(li.length>keep+1?li.length-keep:0):done.length;
+  const gone=new Set([...done,...li.filter(x=>!done.includes(x)).reverse()].slice(0,over));
+  li.forEach(x=>x.classList.toggle('folded',!st.open&&gone.has(x)));
+  let b=ul.nextElementSibling;if(!b?.classList.contains('foldb'))b=null;
+  if(!over){b?.remove();return}
+  if(!b){b=document.createElement('button');b.type='button';b.className='btn quiet foldb';ul.after(b)}
+  b.onclick=()=>{st.open=!st.open;foldList(ul,sel,keep,first)};
+  const t=st.open?'اطوي تاني':keep?`وكمان ${ar(over)}`:`أيام فاتت: ${ar(over)}`;
+  if(b.textContent!==t)b.textContent=t;
+  b.setAttribute('aria-expanded',st.open);
+}
+/* كشكول المادة: الدروس تبان، والأسئلة والدرجات وباقي الزراير ورا «التفاصيل» */
+const foldOpen=new Set;
+function foldKash(a){
+  const row=a.querySelector('.dbtn');if(!row)return;
+  const id=a.dataset.id,on=foldOpen.has(id);a.classList.toggle('open',on);
+  let b=row.querySelector('.foldk');
+  if(!b){b=document.createElement('button');b.type='button';b.className='btn quiet foldk';row.append(b)}
+  b.onclick=e=>{e.stopPropagation();foldOpen.has(id)?foldOpen.delete(id):foldOpen.add(id);foldKash(a)};
+  const t=on?'اطوي':'الأسئلة والدرجات';if(b.textContent!==t)b.textContent=t;
+  b.setAttribute('aria-expanded',on);
+}
+let foldDue=false;
+function foldAll(){
+  foldDue=false;
+  if(!FOLD_MQ.matches)return;
+  for(const [sel,keep,first] of FOLDS){const ul=document.querySelector(sel);if(ul)foldList(ul,sel,keep,first)}
+  document.querySelectorAll('#stL .kash').forEach(foldKash);
+}
+const foldSoon=()=>{if(!foldDue){foldDue=true;queueMicrotask(foldAll)}};
+new MutationObserver(foldSoon).observe(document.querySelector('main'),{childList:true,subtree:true});
+FOLD_MQ.addEventListener('change',foldSoon);
+foldSoon();
 /* ═════════ الأكل المصري: الاسم | الطلبات | الوجبات (f فطار، g غدا، a عشا) + s صيامي ═════════ */
 const FOOD=`فول بالزيت الحار|فول مدمس،زيت حار،لمون،كمون|fas
 فول بالطحينة|فول مدمس،طحينة،لمون،كمون|fas
@@ -5040,7 +5106,7 @@ function vWeek(){const A=location.hash.split('/')[1]||'',s=jBy(A),dy=/^\d{4}-\d\
   const D=jD(),r=k=>fmt(dk(k),{day:'numeric',month:'long'}),B=[...document.querySelectorAll('#v-week button,#v-week a')].indexOf(document.activeElement);if(JDK&&!D.ks.includes(JDK))JDK='';
   $('#jT').textContent=dy?jDn(A,{day:'numeric',month:'long'}):`من ${r(D.ks[0])} لـ ${r(D.ks[6])}`;$('#jH').textContent=s?`${s.n} في الأسبوع`:dy?`جرد يوم ${jDn(A)}`:'جرد الأسبوع';$('#jB').hidden=!s&&!dy;$('#jNow').hidden=dy?A===D.t:D.now;$('#jNow').textContent=dy?'النهاردة':'الأسبوع ده';
   $('#jP').setAttribute('aria-label',dy?'اليوم اللي قبله':'الأسبوع اللي فات');$('#jX').setAttribute('aria-label',dy?'اليوم اللي بعده':'الأسبوع الجاي');
-  $('#jMain').hidden=!!s||dy;$('#jSub').hidden=!s&&!dy;$('#jQ').hidden=!!s||dy;$('#jHelp').hidden=!!s||dy||!!S.prefs.wkx;press($('#jQ'),!$('#jHelp').hidden);
+  $('#jMain').hidden=!!s||dy;$('#jSub').hidden=!s&&!dy;$('#jQ').hidden=!!s||dy;$('#jHelp').hidden=!!s||dy||(jhPhone()?!jhOpen:!!S.prefs.wkx);press($('#jQ'),!$('#jHelp').hidden);
   if(s)jSec(s,D);else if(dy)jDay(A,D);else jMain(D);if(B>=0&&document.activeElement===document.body)[...document.querySelectorAll('#v-week button,#v-week a')][B]?.focus({preventScroll:true})}
 function jMain(D){const v=verd(D),pd=D.past.map(k=>[k,dayPct(k)]).sort((a,b)=>b[1]-a[1])[0],pc=ar(Math.round(D.score*100))+'٪';
   $('#jV').innerHTML=D.fut?'<b>لسه ماجاش</b><p>البرطمانات فاضية ومستنياك. رتّب مهامه من دلوقتي.</p>':`<small>${D.now?'الجرد شغال لحد دلوقتي':'الجرد اتقفل'}</small><b>${v[1]}</b><p>خلّصت ${pc} من مهامك وعاداتك. ${v[2]}.</p>`;
@@ -5140,7 +5206,9 @@ let jSig='';setInterval(()=>{if(V!=='week'||document.querySelector('dialog[open]
 VIEWS.week=vWeek;
 const jMove=n=>{const A=location.hash.split('/')[1]||'',dy=/^\d{4}/.test(A);JDK='';if(dy)location.hash='week/'+key(add(dk(A),n));else{setDay(add(day,7*n));slideX($(jBy(A)?'#jSub':'#jMain'),n)}};
 $('#jP').onclick=()=>jMove(-1);$('#jX').onclick=()=>jMove(1);$('#jNow').onclick=()=>{JDK='';const A=location.hash.split('/')[1]||'';if(/^\d{4}/.test(A))location.hash='week/'+key(noon());else setDay(noon())};
-$('#jB').onclick=()=>location.hash='week';$('#jQ').onclick=()=>{S.prefs.wkx=S.prefs.wkx?0:1;save();vWeek()};$('#jHx').onclick=()=>{S.prefs.wkx=1;save();vWeek()};
+$('#jB').onclick=()=>location.hash='week';$('#jQ').onclick=()=>{if(jhPhone())jhOpen=!jhOpen;else{S.prefs.wkx=S.prefs.wkx?0:1;save()}vWeek()};$('#jHx').onclick=()=>{jhOpen=false;S.prefs.wkx=1;save();vWeek()};
+/* على الموبايل الشرح مقفول لحد ما تسأل «يعني إيه جرد؟» */
+var jhOpen=false;function jhPhone(){return matchMedia('(max-width:620px)').matches}
 $('#jN').oninput=e=>{S.weekNote[key(satOf(day))]=e.target.value;save()};$('#jW6').onclick=e=>{const w=e.target.closest('button')?.dataset.w;if(w)setDay(w===key(satOf(noon()))?noon():dk(w))};
 $('#jTi').onclick=e=>{const i=e.target.dataset.i;if(i!=null)JTP[i][3]()};
 const jSend=to=>{const D=jD(),s=snap();D.open.forEach(o=>{S.items[o.k]=S.items[o.k].filter(i=>i!==o.x);o.x.mv=(o.x.mv||0)+1;items(to).push(o.x)});put(s,`اتنقلوا ليوم ${when(to)}`)};
