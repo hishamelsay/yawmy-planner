@@ -31,6 +31,13 @@
 .quickt{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:-6px}.quickt button{flex:1 0 auto;min-height:44px;border-radius:12px;background:var(--sunk);padding:0 10px;font-size:.8rem;font-weight:700;line-height:1.3}.quickt b{display:block;color:var(--muted);font-weight:600;font-size:.76rem}
 #sh .dbtn{margin-top:14px}#sh .go{flex:1;min-height:50px}#sh .btn[hidden]{display:none}
 
+/* العين جوه خانة الباسورد */
+.pw{display:block;position:relative}.sf .pw input{padding-inline-end:56px}
+.eye{position:absolute;inset-inline-end:4px;bottom:3px;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}.eye[aria-pressed=true]{color:var(--teal)}
+.eye svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* النافذة من غير شريط سكرول، والصفحة اللي وراها واقفة */
+#sh{scrollbar-width:none}html:has(#sh[open]){overflow:hidden}
+
 /* النوم والفيتامينات */
 .slw{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;height:92px;margin-top:16px}.slw button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.7rem;font-weight:700;color:var(--muted);min-width:0}.slw span{flex:1;width:100%;max-width:26px;border-radius:8px;background:var(--sunk);position:relative;overflow:hidden}.slw i{position:absolute;inset:0;background:color-mix(in srgb,var(--a) 55%,var(--surface));transform-origin:50% 100%;transition:transform .5s var(--ease-out);border-radius:8px}.slw .cur{color:var(--ink)}.slw .cur i{background:var(--a)}
 .vit{display:block}.vith{display:flex;align-items:center;gap:8px}.vith p{margin-inline-start:auto}

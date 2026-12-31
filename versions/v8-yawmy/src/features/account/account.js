@@ -12,18 +12,16 @@ const acErr=r=>AC_ERR[r.code]||AC_ERR.server;
 const acSheet=o=>sheet({i:'i-user',...o});
 const acPass=(k,l,ac)=>({k,l,t:'password',max:72,ac,req:'اكتب الباسورد'});
 const acMail=v=>({k:'email',l:'الإيميل',t:'email',max:120,v,ac:'username',req:'اكتب الإيميل'});
-const acShow={k:'show',l:'اظهر الباسورد',t:'check'};
-const acEye=()=>{const F=$('#shF'),c=F.elements.show;if(c)c.onchange=()=>F.querySelectorAll('[autocomplete$="password"]').forEach(i=>i.type=c.checked?'text':'password')};
 
-function acSignup(v={}){acSheet({h:'اعمل حساب',btn:'اعمل الحساب',on:acEye,f:[{k:'name',l:'الاسم',v:v.name??S.name,max:60,ac:'name',req:'اكتب اسمك'},acMail(v.email),
-  {...acPass('password','الباسورد','new-password'),p:'جملة من ١٥ حرف أو أكتر'},acShow,{k:'terms',l:'موافق إن بياناتي تتحفظ على السيرفر',t:'check',req:'لازم توافق عشان تعمل حساب'},{k:'sense',l:'ومنها بيانات الصحة والفلوس',t:'check',req:'لازم توافق عشان تعمل حساب'}],
+function acSignup(v={}){acSheet({h:'اعمل حساب',btn:'اعمل الحساب',f:[{k:'name',l:'الاسم',v:v.name??S.name,max:60,ac:'name',req:'اكتب اسمك'},acMail(v.email),
+  {...acPass('password','الباسورد','new-password'),p:'جملة من ١٥ حرف أو أكتر'}],
   async ok(v){const r=await acApi('signup',{name:v.name,email:v.email,password:v.password});if(!r.ok)return acErr(r);agreed.set();acConfirm(v.email)}})}
 function acConfirm(email){acSheet({h:'اكتب الكود',note:`بعتنا كود على ${email}`,btn:'أكّد',f:[{k:'code',l:'الكود',max:12,ac:'one-time-code',req:'اكتب الكود'}],del:async()=>{const r=await acApi('resend',{email});toast(r.ok?'بعتنا كود جديد':acErr(r));acConfirm(email)},delTxt:'ابعت كود تاني',
   async ok(v){const r=await acApi('confirm',{email,code:v.code});if(!r.ok)return acErr(r);acEnter(r.user)}})}
-function acLogin(email=acMe?.email||''){acSheet({h:'دخول',btn:'ادخل',on:acEye,f:[acMail(email),acPass('password','الباسورد','current-password'),acShow],del:()=>acForgot($('#shF').elements.email.value.trim()),delTxt:'نسيت الباسورد؟',
+function acLogin(email=acMe?.email||''){acSheet({h:'دخول',btn:'ادخل',f:[acMail(email),acPass('password','الباسورد','current-password')],del:()=>acForgot($('#shF').elements.email.value.trim()),delTxt:'نسيت الباسورد؟',
   async ok(v){const r=await acApi('login',{email:v.email,password:v.password});if(r.code==='unconfirmed'){await acApi('resend',{email:v.email});return void acConfirm(v.email)}if(!r.ok)return acErr(r);acEnter(r.user)}})}
 function acForgot(email){acSheet({h:'نسيت الباسورد',btn:'ابعت الكود',f:[acMail(email)],async ok(v){const r=await acApi('forgot',{email:v.email});if(!r.ok)return acErr(r);acReset(v.email)}})}
-function acReset(email){acSheet({h:'باسورد جديد',note:`لو ليك حساب، وصلك كود على ${email}`,btn:'غيّره وادخل',on:acEye,f:[{k:'code',l:'الكود',max:12,ac:'one-time-code',req:'اكتب الكود'},{...acPass('password','الباسورد الجديد','new-password'),p:'جملة من ١٥ حرف أو أكتر'},acShow],
+function acReset(email){acSheet({h:'باسورد جديد',note:`لو ليك حساب، وصلك كود على ${email}`,btn:'غيّره وادخل',f:[{k:'code',l:'الكود',max:12,ac:'one-time-code',req:'اكتب الكود'},{...acPass('password','الباسورد الجديد','new-password'),p:'جملة من ١٥ حرف أو أكتر'}],
   async ok(v){const r=await acApi('reset',{email,code:v.code,password:v.password});if(!r.ok)return acErr(r);acEnter(r.user)}})}
 
 /* دخل: نفتح أماكن الأكونت ده على الجهاز. ولو على الجهاز كلام من غير أكونت، نسأل ينقله */
@@ -35,9 +33,9 @@ function acEnter(u){
 
 /* خارج ولا داخل: الأكونت ده هو المفتوح، والبيانات بتفضل على الجهاز */
 function acOut(all){acSheet({h:all?'خروج من كل الأجهزة':'خروج',note:'بياناتك بتفضل محفوظة على الجهاز لحد ما تدخل تاني.',btn:'اخرج',f:[],async ok(){const r=await acApi(all?'logout_all':'logout');if(!r.ok&&r.code!=='auth')return acErr(r);whoGo('')}})}
-function acPassword(){acSheet({h:'غيّر الباسورد',btn:'غيّره',on:acEye,f:[acPass('password','الباسورد الحالي','current-password'),{...acPass('next','الجديد','new-password'),p:'جملة من ١٥ حرف أو أكتر'},acShow],
+function acPassword(){acSheet({h:'غيّر الباسورد',btn:'غيّره',f:[acPass('password','الباسورد الحالي','current-password'),{...acPass('next','الجديد','new-password'),p:'جملة من ١٥ حرف أو أكتر'}],
   async ok(v){const r=await acApi('password',{password:v.password,next:v.next});if(!r.ok)return acErr(r);toast('الباسورد اتغير، والأجهزة التانية خرجت')}})}
-function acDelete(){acSheet({h:'امسح الحساب',note:`بيتمسح بعد ${ar(7)} أيام هو وكل اللي على السيرفر، وتقدر ترجع قبلها. نزّل نسخة احتياطية الأول.`,btn:'امسح حسابي',on:acEye,f:[acPass('password','الباسورد','current-password'),acShow],
+function acDelete(){acSheet({h:'امسح الحساب',note:`بيتمسح بعد ${ar(7)} أيام هو وكل اللي على السيرفر، وتقدر ترجع قبلها. نزّل نسخة احتياطية الأول.`,btn:'امسح حسابي',f:[acPass('password','الباسورد','current-password')],
   async ok(v){const r=await acApi('ask_delete',{password:v.password});if(!r.ok)return acErr(r);toast('الحساب هيتمسح بعد ٧ أيام');cloudGo()}})}
 const acKeep=async()=>{const r=await acApi('cancel_delete');toast(r.ok?'رجّعنا الحساب':acErr(r));cloudGo()};
 async function acDevices(){const r=await acApi('devices');if(!r.ok)return toast(acErr(r));const mine=syLoad().dev,L=r.items.filter(x=>!x.revoked);

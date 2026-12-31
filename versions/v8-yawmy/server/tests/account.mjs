@@ -29,8 +29,8 @@ try {
   await t('اعمل حساب: رسايل واضحة للغلط، وبعدها كود، وبعدها نسأل عن اللي على الجهاز', async () => {
     await a.ev(`freshS();S.prefs.done=1;S.notes['${day}']='كلام من قبل الحساب';S.water['${day}']=4;save();return 1`); await wait(700); await a.ev(`$('#wz').open&&$('#wz').close();return 1`);
     await acc(a); await shot(a, 'account-out'); await tap(a, 'up'); await title(a, 'اعمل حساب');
-    await fill(a, { name: 'سارة', email: 'sara@example.com', password: 'قصير', terms: true, sense: true }); await ok(a); await until(a, `return $('#shE').textContent.includes('حرف على الأقل')`, 'رسالة القصير');
-    await fill(a, { password: PASS, show: true }); assert.equal(await a.ev(`return $('#shF').elements.password.type`), 'text'); await shot(a, 'account-signup'); await ok(a); await title(a, 'اكتب الكود');
+    await fill(a, { name: 'سارة', email: 'sara@example.com', password: 'قصير' }); await ok(a); await until(a, `return $('#shE').textContent.includes('حرف على الأقل')`, 'رسالة القصير');
+    await fill(a, { password: PASS }); await a.ev(`document.querySelector('#shB .eye').click();return 1`); assert.equal(await a.ev(`return $('#shF').elements.password.type`), 'text'); await shot(a, 'account-signup'); await ok(a); await title(a, 'اكتب الكود');
     await fill(a, { code: '111111' }); await ok(a); await until(a, `return $('#shE').textContent.includes('الكود غلط')`, 'رسالة الكود');
     await fill(a, { code: mail() }); await ok(a); await title(a, 'تنقل اللي على الجهاز لحسابك؟'); await shot(a, 'account-move'); await ok(a);
     await until(a, `return typeof cloud!=='undefined'&&!!ACC&&cloud.st==='ok'`, 'المزامنة'); assert.equal(await a.ev(`return S.notes['${day}']`), 'كلام من قبل الحساب');
@@ -81,7 +81,7 @@ try {
   });
   await t('أسئلة أول مرة: لحساب جديد فاضي بس، وبعد ما المزامنة تخلص', async () => {
     assert.equal(await b.ev(`return $('#wz').open`), false);
-    const c = await dev(); await c.ev(`S.prefs.done=1;save();return 1`); await acc(c); await tap(c, 'up'); await title(c, 'اعمل حساب'); await fill(c, { name: 'نور', email: 'nour@example.com', password: PASS, terms: true, sense: true }); await ok(c); await title(c, 'اكتب الكود'); await fill(c, { code: mail() }); await ok(c);
+    const c = await dev(); await c.ev(`S.prefs.done=1;save();return 1`); await acc(c); await tap(c, 'up'); await title(c, 'اعمل حساب'); await fill(c, { name: 'نور', email: 'nour@example.com', password: PASS }); await ok(c); await title(c, 'اكتب الكود'); await fill(c, { code: mail() }); await ok(c);
     await until(c, `return !!ACC&&cloud.st==='ok'&&$('#wz').open`, 'الأسئلة'); assert.equal(await c.ev(`return Object.values(S.items).flat().length+Object.keys(S.notes).length`), 0); await c.close();
   });
   assert.equal((await pg.query('select * from app.check_all()')).rows.length, 0);
