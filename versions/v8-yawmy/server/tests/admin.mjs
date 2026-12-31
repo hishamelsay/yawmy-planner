@@ -19,7 +19,7 @@ const uid = async e => (await one('select id from auth.users where email = $1', 
 const owner = await account('owner@x.com'), user = await account('user@x.com');
 await pg.query(`insert into app.admins (user_id, role) values ($1, 'owner')`, [await uid('owner@x.com')]);
 const WRITES = [['adm_user_block', { p_id: id(), p_on: true }], ['adm_save', { p_config: {}, p_seen: new Date().toISOString() }], ['adm_limits', { p_data: 5, p_media: 5, p_devices: 5 }], ['adm_poll_new', { p_question: 'سؤال؟', p_options: ['أ', 'ب'] }], ['adm_poll_close', { p_id: 1 }], ['adm_feedback_set', { p_id: 1, p_done: true }]];
-const READS = ['adm_me', 'adm_stats', 'adm_users', 'adm_admins', 'adm_settings', 'adm_log', 'adm_feedback', 'adm_polls'];
+const READS = ['adm_me', 'adm_stats', 'adm_users', 'adm_admins', 'adm_settings', 'adm_log', 'adm_feedback', 'adm_polls', 'adm_health'];
 
 await t('المستخدم العادي ومن غير دخول: ولا باب في غرفة التحكم بيفتح', async () => {
   for (const [f, a] of [...READS.map(f => [f, {}]), ...WRITES, ['adm_exported', { p_what: 'x' }]]) { assert.equal((await user(f, a)).code, 'admin', f); assert.equal((await browser()(f, a)).code, 'auth', f); }
@@ -107,5 +107,15 @@ await t('الحدود بيكتبها صاحب الموقع، وسجل الأدم
   assert.equal((await owner('adm_limits', { p_data: 2e6, p_media: 3e6, p_devices: 4 })).ok, true); assert.deepEqual((await owner('adm_settings')).limits, { data: 2e6, media: 3e6, devices: 4, history: 30 });
   const l = (await owner('adm_log')).items; assert.equal(l[0].action, 'limits'); assert.equal(l[0].who, 'owner@x.com');
   for (const a of ['admin_add', 'admin_remove', 'block', 'unblock', 'delete', 'undelete', 'settings', 'feedback', 'poll_new', 'poll_close']) assert.ok(l.some(x => x.action === a), a);
+});
+await t('صحة الموقع: كل طلب بيتعد، وغلطة المتصفح بتتنضّف من أي كلام للشخص قبل ما تتخزن', async () => {
+  const B = browser(); await B('site', {});
+  assert.equal((await B('error', { msg: 'SyntaxError: Unexpected token "سر خاص" at user@x.com 123456', at: 'index.html:10:2', m: true })).ok, true);
+  await B('error', { msg: 'SyntaxError: Unexpected token "كلام تاني" at other@x.com 987654', at: 'index.html:10:2', m: true });
+  const h = await owner('adm_health', { p_hours: 24 });
+  assert.equal(h.series.length, 24); assert.ok(h.total.n >= 3 && h.p95 > 0); assert.ok(h.ops.some(o => o.op === 'site'));
+  assert.equal(h.client.length, 1); assert.equal(h.client[0].n, 2); assert.equal(h.clientTotal, 2);
+  assert.ok(!/سر|user@|123456/.test(h.client[0].msg), h.client[0].msg);
+  assert.equal((await owner('adm_health', { p_hours: 168 })).series.length, 28);
 });
 await pg.close(); end();

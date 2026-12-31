@@ -10,7 +10,7 @@ const RPC = {
 const ADM = {
   me: ['p_visitor'], stats: [], users: ['p_q', 'p_offset', 'p_limit'], user_block: ['p_id', 'p_on'], admins: [], settings: [],
   save: ['p_config', 'p_seen', 'p_note'], limits: ['p_data', 'p_media', 'p_devices'], log: [], feedback: [], feedback_set: ['p_id', 'p_reply', 'p_done'],
-  polls: [], poll_new: ['p_question', 'p_options'], poll_close: ['p_id'], exported: ['p_what']
+  polls: [], health: ['p_hours'], poll_new: ['p_question', 'p_options'], poll_close: ['p_id'], exported: ['p_what']
 };
 /* دي محتاجة باسورد صاحب الموقع من تاني */
 const ADM_SURE = { remove_admin: ['p_id'], user_delete: ['p_id', 'p_on'] };
@@ -71,7 +71,22 @@ async function maintain(req, env, net) {
   } catch { return no('server', 502); }
 }
 
-export async function handle(req, env, net = fetch) {
+/* ───────── صحة الموقع: كل طلب بيتعد (اسم الباب وزمن الرد ونجح ولا لأ)، من غير أي حاجة عن صاحبه ───────── */
+const OPS = new Set([...Object.keys(RPC), 'site', 'feedback', 'vote', 'signup', 'confirm', 'resend', 'forgot', 'login', 'reset', 'logout', 'logout_all', 'me', 'password', 'ask_delete', 'media_up', 'media_get', 'maintain']);
+const BINS = [50, 100, 200, 300, 500, 800, 1200, 2000, 3000, 5000, 10000, 30000];
+/* رسالة الغلط ممكن يبقى فيها كلام من بيانات الشخص: أي حاجة بين علامات، وأي حروف مش إنجليزي، والأرقام الطويلة، بتتشال قبل التخزين */
+export const scrub = m => String(m ?? '').slice(0, 600).replace(/(["'`«])(?:(?!\1|»).)*(\1|»|$)/g, '…').replace(/\S+@\S+/g, '…').replace(/https?:\/\/\S+/g, '…').replace(/[^\x20-\x7E…]+/g, '…').replace(/\d{3,}/g, '#').replace(/(…\s*)+/g, '… ').trim().slice(0, 160);
+
+export async function handle(req, env, net = fetch, later) {
+  const t0 = Date.now(), res = await route(req, env, net), op = new URL(req.url).pathname.replace(/^\/api\//, '');
+  if (env.SUPABASE_SECRET && env.SUPABASE_URL && OPS.has(op)) {
+    const ms = Date.now() - t0, save = net(env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/metric', { method: 'POST', headers: { apikey: env.SUPABASE_SECRET, authorization: 'Bearer ' + env.SUPABASE_SECRET, 'content-type': 'application/json', 'content-profile': 'gate' }, body: JSON.stringify({ p_op: op, p_ms: BINS.find(b => ms <= b) || 60000, p_error: res.status >= 500 }) }).catch(() => { });
+    if (later) later(save); else await save; // على Cloudflare بتتسجل بعد ما الرد يمشي
+  }
+  return res;
+}
+
+async function route(req, env, net) {
   const url = new URL(req.url), fn = url.pathname.replace(/^\/api\//, '');
   if (req.method !== 'POST') return no('method', 405);
   if (fn === 'maintain') return maintain(req, env, net); // مهمة مجدولة، مش متصفح: بمفتاحها هي
@@ -180,6 +195,11 @@ export async function handle(req, env, net = fetch) {
         const z = await db('media_ready', { p_id: mid }); if (z.res) return z.res;
       }
       return json({ ok: true }, 200, fresh);
+    }
+    if (fn === 'error') { // غلطة حصلت في متصفح حد
+      if (!env.SUPABASE_SECRET) return no('none', 404);
+      const msg = scrub(body.msg), place = String(body.at || '').replace(/[^a-z0-9_.:#-]/gi, '').slice(0, 80);
+      return json(msg ? await gate('client_error', { p_msg: msg, p_place: place, p_mobile: body.m === true }) : { ok: false, code: 'text' });
     }
     if (fn === 'site' || fn === 'feedback' || fn === 'vote') {
       if (!env.SUPABASE_SECRET) return no('none', 404);

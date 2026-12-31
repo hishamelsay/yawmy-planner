@@ -3,7 +3,7 @@
    البيانات بتتقسم قطع (شهر، أو سجل، أو نوع كامل)، واللي اتغير بس هو اللي بيتبعت. الدمج كله هنا على الجهاز.
    sync المحفوظة: dev رقم الجهاز، epoch عمر السيرفر، ver آخر نسخة، C القطع زي ما السيرفر شايفها وهي الأصل في الدمج، pend دفعة لسه مانعرفش وصلت ولا لأ،
    new أكونت لسه ماخدش أول تنزيل، next حفظ وقف في نصه (بيكمل في load.js) */
-const SYV=8, SYK={month:'items spend water mood batt sleep medsLog focus notes move study plan'.split(' '),id:'pages boards books habits'.split(' '),
+const SYV=8, SYK={month:'items spend water mood batt sleep medsLog focus notes move study plan words'.split(' '),id:'pages boards books habits'.split(' '),
   one:'later bills income debts noqta gams pot pots env envMv meds care body visits mvP subj kash jobs duty hand shop foods ppl dates rama goal miles lets weekNote tlog'.split(' ')};
 const SYO=new Set(['order','settings',...SYK.one]);
 /* حروف مكسورة قاعدة البيانات بترفضها */
@@ -16,6 +16,7 @@ function sySplit(s,odd=[]){const C={},set={};for(const k in s){const v=s[k];if(v
   C['settings/']=syTx(set);return C}
 function syJoin(C){const s=JSON.parse(C['settings/']),by={};for(const k of SYK.month)s[k]={};for(const k of SYK.id){s[k]=[];by[k]=new Map}
   for(const q in C){const i=q.indexOf('/'),k=q.slice(0,i),v=JSON.parse(C[q]);if(SYK.month.includes(k))Object.assign(s[k],v);else if(by[k])by[k].set(q.slice(i+1),v);else if(SYK.one.includes(k))s[k]=v}
+  if(!Object.keys(s.words).length)delete s.words;
   /* سجل مش في الترتيب بينزل في الآخر، مابيضيعش */
   for(const k of SYK.id){for(const i of JSON.parse(C['order/'+k]||'[]')){const x=by[k].get(String(i));if(x){s[k].push(x);by[k].delete(String(i))}}s[k].push(...by[k].values())}
   return s}

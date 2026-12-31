@@ -50,11 +50,17 @@ function siteWatch(v){const pull=()=>{if(document.hidden||document.querySelector
       if(!r?.ok)return;siteExtra={poll:r.poll,replies:r.replies};const was=JSON.stringify(SITE);siteBox.set(r.config);if(JSON.stringify(r.config)!==was)siteApply(r.config);else siteBar()}).catch(()=>{})};
   setInterval(pull,60000);document.addEventListener('visibilitychange',pull)}
 
+/* أخطاء المتصفح بتروح لصفحة صحة الموقع: نص الغلط ومكانه في الكود بس، بحد ٥ في المرة */
+function siteErrors(){const seen=new Set();const send=(msg,at)=>{msg=String(msg||'').slice(0,300);if(!msg||seen.has(msg)||seen.size>=5)return;seen.add(msg);
+    fetch('/api/error',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({msg,at,m:/Mobi|Android/i.test(navigator.userAgent)})}).catch(()=>{})};
+  addEventListener('error',e=>send(e.message,e.filename?`${e.filename.split('/').pop().split('?')[0]||'index'}:${e.lineno}:${e.colno}`:''));
+  addEventListener('unhandledrejection',e=>send(e.reason?.message||e.reason,'promise'))}
+
 function siteBoot(){
   if(SITE_PREVIEW){addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.yawmyPreview){siteApply(e.data.yawmyPreview);if(e.data.go)siteShow(e.data.go)}});siteBar();parent.postMessage({yawmyReady:1},location.origin);return}
   if(!/^https?:/.test(location.protocol))return;
   siteBar();const v=siteBox.vid();
   fetch('/api/site',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({v,count:!siteBox.own(),m:/Mobi|Android/i.test(navigator.userAgent)})}).then(r=>r.ok?r.json():null).then(async r=>{
-    if(!r?.ok)return;siteLive=true;siteBox.keep(v);const was=JSON.stringify(SITE);siteExtra={poll:r.poll,replies:r.replies};siteBox.set(r.config);
+    if(!r?.ok)return;siteLive=true;siteErrors();siteBox.keep(v);const was=JSON.stringify(SITE);siteExtra={poll:r.poll,replies:r.replies};siteBox.set(r.config);
     if(JSON.stringify(r.config)!==was)siteApply(r.config);else siteBar();siteBugs();siteWatch(v);
     if(!ACC)return;const a=await acApi('adm_me',{p_visitor:v});if(a.ok){siteAdmin=a.role;siteBox.mine();if(V==='me')acDraw()}}).catch(()=>{})}

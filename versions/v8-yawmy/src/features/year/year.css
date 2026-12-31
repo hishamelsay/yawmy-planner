@@ -1,3 +1,27 @@
 /* ═════════ v7 ═════════ */
 /* السنة كلها بعرض الصفحة */
 .yall.page.two{grid-template-columns:minmax(0,1fr)}.yall #yD{display:none}.yall .yst{grid-template-columns:repeat(3,1fr)}
+/* v8: كلمة اليوم والعلامات وشخصية الشهر */
+#yW{background:var(--sunk);border-radius:14px;padding:12px 14px;margin-bottom:16px;display:grid;gap:6px}#yW label{font-weight:800}
+#yWt{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:0 14px;font:inherit;font-weight:700}#yWt:focus{outline:0;border-color:var(--teal)}
+#yW p{font-size:.88rem;font-weight:600;color:var(--muted)}#yW p:empty{display:none}#yW #yWs{color:var(--ink)}
+.yg button.ywr{box-shadow:inset 0 -3px 0 #fff,inset 0 -4px 0 #0B1B26}
+.yg button.yev::after{content:"";position:absolute;width:24%;aspect-ratio:1;border-radius:50%;top:5%;right:5%;background:#E5484D;box-shadow:0 0 0 1px #fff;z-index:2}
+.yg button.ystk:not(.cur){outline:2px solid #F5B01C;outline-offset:0}
+.ymt{display:block;margin-top:8px;font-weight:800;font-size:.86rem;text-align:center}
+@media print{#yW,#yWp{display:none}}
+/* v8: حصاد السنة كارت واحد ملموم (ملخص «سنتك بالأرقام» بقى جواه) */
+#v-year .side section:has(#yS){display:none}
+.yhs h2{margin-bottom:14px}.yhs svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.yhs .ytop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.yhs .ytop li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--mango) 14%,var(--sunk));grid-column:auto}
+.yhs .ytop svg{width:30px;height:30px;color:var(--mango)}.yhs .ytop div{display:grid;min-width:0}
+.yhs .ytop b{font:900 1.5rem/1.4 var(--display);color:var(--ink)}.yhs .ytop span{font-weight:800}.yhs .ytop small{color:var(--muted);font-size:.8rem}
+.yhs .ygrp{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;align-items:start}
+.yhs .ygrp section{background:var(--sunk);border-radius:16px;padding:14px 16px 6px}
+.yhs .ygrp h3{display:flex;align-items:center;gap:8px;font-weight:900;margin-bottom:4px}.yhs .ygrp h3 svg{width:22px;height:22px;color:var(--c)}
+.yhs .ygrp ul{display:block}
+.yhs .ygrp li{display:flex;align-items:center;gap:10px;padding:10px 0;min-height:52px;background:none;border-radius:0;border-top:1px solid var(--line)}
+.yhs .ygrp li svg{width:20px;height:20px;color:var(--c)}.yhs .ygrp li span{flex:1;font-weight:700;display:grid}.yhs .ygrp li small{color:var(--muted);font-size:.78rem;font-weight:600}
+.yhs .ygrp li b{font-size:1.1rem;font-weight:900;font-family:inherit;white-space:nowrap}
+@media(max-width:820px){.yhs .ytop{grid-template-columns:minmax(0,1fr)}.yhs .ygrp{grid-template-columns:minmax(0,1fr)}}@media(max-width:820px){.yp .calh h2{width:100%}.yp .calh #yWp{flex:1}.yp #yM button{flex:1;padding-inline:4px}}

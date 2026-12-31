@@ -53,9 +53,9 @@ $('#view').addEventListener('click',e=>{const d=e.target.closest('.door');if(d&&
 $('#view').addEventListener('input',onEdit);$('#view').addEventListener('change',onEdit);
 
 /* ───────── الصفحات ───────── */
-const PAGES={home:'النهاردة',users:'المستخدمين',locks:'الأقسام',look:'الشكل والإعلانات',inbox:'الرسايل والتصويت',admins:'الأدمنز',server:'السيرفر والحدود',log:'سجل الأدمنز'};
+const PAGES={home:'النهاردة',users:'المستخدمين',locks:'الأقسام',look:'الشكل والإعلانات',inbox:'الرسايل والتصويت',admins:'الأدمنز',health:'صحة الموقع',server:'السيرفر والحدود',log:'سجل الأدمنز'};
 /* نفس تقسيمة الموقع: أقسام فوق، وصفحات كل قسم تحتها */
-const SECS=[['النهاردة','i-sun',['home']],['الناس','i-user',['users','admins']],['الموقع','i-home',['locks','look']],['الكلام','i-note',['inbox']],['السيرفر','i-gear',['server','log']]];
+const SECS=[['النهاردة','i-sun',['home']],['الناس','i-user',['users','admins']],['الموقع','i-home',['locks','look']],['الكلام','i-note',['inbox']],['السيرفر','i-gear',['health','server','log']]];
 const icon=i=>`<svg aria-hidden="true"><use href="#${i}"/></svg>`;
 const banner=(k,say,extra='')=>`<div class="a-ttl"><div><h1>${PAGES[k]}</h1><p>${say}</p></div><div class="row">${extra}</div></div>`;
 const card=(cls,color,ic,h,p,body,extra='')=>`<section class="card ${cls}" style="--a:var(--${color})"><div class="head">${icon(ic)}<div><h2>${h}</h2>${p?`<p>${p}</p>`:''}</div>${extra?`<div class="side">${extra}</div>`:''}</div>${body}</section>`;
@@ -131,13 +131,47 @@ async admins(){const r=await api('adm_admins');if(!r.ok)return r;
 
 async server(){const r=await api('adm_stats');if(!r.ok)return r;const h=r.health,mb=b=>b==null?'':+(b/1048576).toFixed(2),ro=can(3)?'':'disabled';
   return banner('server','الكرار: كل حاجة متخزنة فين وقد إيه',`<button class="btn quiet" data-a="csvDays">نزّل الأرقام Excel</button>`)+
-  card('','sky','i-pbox','صحة السيرفر','',nums([['بيانات الناس',size(h.data)],['صور وتسجيلات',size(h.media)],['حجم قاعدة البيانات',size(h.database)],['ملفات مستنية تتمسح',ar(h.filesWaiting)],['حسابات مستنية المسح',ar(h.deleting)],['موقوفين',ar(r.users.blocked)],['آخر صيانة',h.maintained?when(h.maintained,{day:'numeric',month:'long',hour:'numeric'}):'ماشتغلتش']]))+
+  card('','sky','i-pbox','المساحة والصيانة','',nums([['بيانات الناس',size(h.data)],['صور وتسجيلات',size(h.media)],['حجم قاعدة البيانات',size(h.database)],['ملفات مستنية تتمسح',ar(h.filesWaiting)],['حسابات مستنية المسح',ar(h.deleting)],['موقوفين',ar(r.users.blocked)],['آخر صيانة',h.maintained?when(h.maintained,{day:'numeric',month:'long',hour:'numeric'}):'ماشتغلتش']]))+
   card('','teal','i-user','باب التسجيل','اللي عنده حساب بيدخل عادي في الحالتين',check('signups','أي حد يقدر يعمل حساب جديد',true))+
   card('','mango','i-gear','حدود كل حساب','الأرقام دي إنت اللي بتحطها',`<form data-f="limits" class="inner"><div class="frm"><label>البيانات (ميجا)<input name="data" type="number" step="any" min="0.01" required value="${mb(limits.data)}" ${ro}></label><label>الصور والتسجيلات (ميجا)<input name="media" type="number" step="any" min="0.01" value="${mb(limits.media)}" placeholder="فاضي: الرفع مقفول" ${ro}></label><label>عدد الأجهزة<input name="devices" type="number" min="1" max="1000" required value="${limits.devices}" ${ro}></label></div>${can(3)?'<button class="btn go">احفظ الحدود</button>':''}</form>`)},
+
+async health(){const r=await api('adm_health',{p_hours:hl.hours});if(!r.ok)return r;hl.data=r;
+  return banner('health','نبض يومي: بيتحدّث لوحده كل ٢٠ ثانية. أرقام بس، من غير أي حاجة عن الناس',`<span class="live"><i></i>مباشر</span><div class="seg">${[[24,'آخر يوم'],[168,'آخر أسبوع']].map(([v,n])=>`<button class="btn" data-a="hlHours" data-v="${v}" aria-pressed="${hl.hours===v}">${n}</button>`).join('')}</div>`)+
+  `<p class="hl-state" id="hlState" role="status"></p>
+  <div class="hl-tiles">${HL.map(([k,n,c])=>`<button class="hl-tile" data-a="hlPick" data-v="${k}" style="--c:var(--${c})" aria-pressed="${hl.pick===k}"><span>${n}</span><b data-num="${k}">٠</b><small data-sub="${k}"></small><svg viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path data-spark="${k}"/></svg></button>`).join('')}</div>`+
+  card('hl-big','sky','i-pbox','<span id="hlTitle"></span>','دوس على أي عمود',`<div class="hl-bars" id="hlBars">${r.series.map((x,i)=>`<button data-a="hlSlot" data-v="${i}"><i></i><em></em></button>`).join('')}</div><p class="pick" id="hlPickT" aria-live="polite"></p>`)+
+  card('','teal','i-gear','أبطأ العمليات','الوقت اللي ٩٥٪ من الطلبات خلصت قبله','<ul class="hl-ops" id="hlOps"></ul>')+
+  card('','coral','i-bug','أخطاء حصلت عند الناس','رسالة الغلط ومكانه في الكود. الكلام العربي والإيميلات بتتشال قبل ما تتخزن','<ul class="hl-errs" id="hlErrs"></ul>')},
 
 async log(){const r=await api('adm_log');if(!r.ok)return r;const A={block:'وقّف حساب',unblock:'شغّل حساب',delete:'طلب مسح حساب',undelete:'لغى المسح',admin_add:'ضاف أدمن',admin_remove:'شال أدمن',settings:'نشر الإعدادات',limits:'غيّر الحدود',feedback:'رد على بلاغ',poll_new:'سأل سؤال',poll_close:'قفل سؤال',export:'نزّل ملف'};
   return banner('log','مين عمل إيه وإمتى. ولا حاجة بتستخبى')+card('','violet','i-note','الدفتر','',`<div class="scroll"><table><thead><tr><th>إمتى</th><th>مين</th><th>عمل إيه</th><th>تفاصيل</th></tr></thead><tbody>${r.items.map(x=>`<tr><td>${when(x.at,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</td><td dir="ltr">${esc(x.who)}</td><td><span class="tag">${A[x.action]||esc(x.action)}</span></td><td>${esc(x.detail)}</td></tr>`).join('')||'<tr><td colspan="4">الدفتر لسه أبيض.</td></tr>'}</tbody></table></div>`)}
 };
+
+/* ───────── صحة الموقع ───────── */
+const hl={hours:24,pick:'n',slot:-1,data:null,shown:{}};
+const HL=[['n','الطلبات','sky'],['errors','أخطاء السيرفر','red'],['p95','سرعة الرد','teal'],['client','أخطاء المتصفحات','coral']];
+const OPN={site:'فتح الموقع',pull:'تنزيل البيانات',push:'حفظ البيانات',hello:'تعريف الجهاز',login:'دخول',signup:'حساب جديد',confirm:'تأكيد الإيميل',me:'بيانات الحساب',logout:'خروج',logout_all:'خروج من الكل',devices:'الأجهزة',password:'تغيير الباسورد',reset:'باسورد جديد',forgot:'نسيت الباسورد',resend:'إعادة الكود',feedback:'بلاغ',vote:'تصويت',media_up:'رفع صورة',media_get:'تنزيل صورة',media_used:'تنضيف الصور',agree:'الموافقة',restore_day:'استرجاع يوم',revoke_device:'إخراج جهاز',ask_delete:'طلب مسح',cancel_delete:'إلغاء المسح',maintain:'الصيانة'};
+const dur=ms=>!ms?'—':ms>30000?'أكتر من ٣٠ ثانية':ms>=1000?`${ar(ms/1000)} ثانية`:`${ar(ms)} م.ث`;
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function count(el,to,fmt){const from=+el.dataset.at||0,t0=performance.now();el.dataset.at=to;if(calm()||from===to)return el.textContent=fmt(to);
+  const step=t=>{const k=Math.min(1,(t-t0)/600);el.textContent=fmt(Math.round(from+(to-from)*(1-(1-k)**3)));if(k<1&&+el.dataset.at===to)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function hlPaint(){const r=hl.data;if(!r||!$('#hlBars'))return;const s=r.series,rate=r.total.n?r.total.errors/r.total.n:0;
+  const delta=(a,b)=>!b?'مفيش فترة قبلها نقارن بيها':a===b?'زي الفترة اللي قبلها':`${a>b?'زاد':'قلّ'} ${ar(Math.round(Math.abs(a-b)/b*100))}٪ عن اللي قبلها`;
+  const val={n:r.total.n,errors:r.total.errors,p95:r.p95,client:r.clientTotal},sub={n:delta(r.total.n,r.before.n),errors:r.total.n?`${ar(+(rate*100).toFixed(1))}٪ من الطلبات`:'مفيش طلبات',p95:'٩٥٪ من الطلبات أسرع',client:r.client.length?`${ar(r.client.length)} نوع`:'مفيش ولا غلطة'};
+  for(const[k]of HL){count($(`[data-num=${k}]`),val[k],k==='p95'?dur:ar);$(`[data-sub=${k}]`).textContent=sub[k];
+    const pts=k==='client'?[]:s.map(x=>x[k]),max=Math.max(1,...pts);$(`[data-spark=${k}]`).setAttribute('d',pts.map((v,i)=>`${i?'L':'M'}${(100-i/(pts.length-1)*100).toFixed(1)} ${(26-v/max*24).toFixed(1)}`).join(''))}
+  const bad=rate>.05||r.p95>3000, meh=rate>.01||r.p95>1200||r.client.length;
+  const st=$('#hlState');st.dataset.s=bad?'bad':meh?'meh':r.total.n?'ok':'none';st.textContent=bad?'فيه مشكلة: السيرفر بيقع أو بطيء':meh?'شغال، بس فيه حاجات تتبص عليها':r.total.n?'كله تمام، الموقع شغال زي الفل':'لسه مفيش طلبات في الفترة دي';
+  const k=hl.pick==='client'?'n':hl.pick,max=Math.max(1,...s.map(x=>x[k])),i=hl.slot<0||hl.slot>=s.length?s.length-1:hl.slot;
+  $('#hlTitle').textContent={n:'الطلبات',errors:'أخطاء السيرفر',p95:'سرعة الرد'}[k]+(hl.hours===24?' كل ساعة':' كل ٦ ساعات');
+  const name=x=>new Date(x.t).toLocaleString('ar-EG',{weekday:'long',hour:'numeric'}),show=x=>k==='p95'?dur(x[k]):ar(x[k]);
+  const bars=$('#hlBars');bars.style.setProperty('--c',`var(--${HL.find(h=>h[0]===k)[2]})`);
+  [...bars.children].forEach((b,j)=>{b.style.setProperty('--v',s[j][k]/max);b.style.setProperty('--e',k==='n'&&s[j].n?s[j].errors/s[j].n:0);b.setAttribute('aria-pressed',j===i);b.setAttribute('aria-label',`${name(s[j])}: ${show(s[j])}`)});
+  $('#hlPickT').innerHTML=`<span>${name(s[i])}</span><span>طلبات<b>${ar(s[i].n)}</b></span><span>أخطاء<b>${ar(s[i].errors)}</b></span><span>سرعة<b>${dur(s[i].p95)}</b></span>`;
+  const slow=Math.max(1,...r.ops.map(o=>o.p95));
+  $('#hlOps').innerHTML=r.ops.map(o=>`<li><span>${esc(OPN[o.op]||o.op)}<small>${ar(o.n)} طلب${o.errors?`، ${ar(o.errors)} فشلوا`:''}</small></span><span class="bar"><i style="--v:${o.p95/slow}"></i></span><b>${dur(o.p95)}</b></li>`).join('')||`<li class="empty">لسه مفيش طلبات.</li>`;
+  $('#hlErrs').innerHTML=r.client.map(e=>`<li><code dir="ltr">${esc(e.msg)}</code><small>${e.mobile?'موبايل':'كمبيوتر'}${e.place?` · <span dir="ltr">${esc(e.place)}</span>`:''} · آخر مرة ${new Date(e.last).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'})}</small><b>${ar(e.n)}×</b></li>`).join('')||`<li class="empty">محدش وقع عنده حاجة. الله ينوّر.</li>`}
+setInterval(async()=>{if(!ME||document.hidden||location.hash!=='#health'||!$('#hlBars'))return;const h=hl.hours,r=await api('adm_health',{p_hours:h});if(r.code==='auth')return showGate();if(r.ok&&h===hl.hours&&r.series.length===$('#hlBars')?.children.length){hl.data=r;hlPaint()}},20000);
 
 /* ───────── الرسم ───────── */
 let turn=0;
@@ -149,7 +183,7 @@ async function draw(){if(!ME)return;const p=location.hash.slice(1),page=V[p]?p:'
   const y=scrollY,html=await V[page]();if(n!==turn)return;
   if(typeof html!=='string'){if(html.code==='auth'||html.code==='admin')return showGate();$('#view').innerHTML=`<p class="err">${errT(html)}</p>`;return}
   const a=document.activeElement,keep=a?.dataset?.p&&`[data-p="${a.dataset.p}"]`+(a.type==='radio'?`[value="${a.value}"]`:'');
-  $('#view').innerHTML=html;if(page==='home')sail(Math.min(1,days.at(-1).visits/Math.max(1,...days.map(d=>d.visits))));
+  $('#view').innerHTML=html;if(page==='health')hlPaint();if(page==='home')sail(Math.min(1,days.at(-1).visits/Math.max(1,...days.map(d=>d.visits))));
   if(keep)$(keep)?.focus({preventScroll:true});scrollTo(0,y);nav(page)}
 addEventListener('hashchange',()=>{scrollTo(0,0);draw()});
 /* ملف CSV يفتح في Excel. أي خانة بتبدأ بعلامة معادلة بتتحول لنص */
@@ -158,6 +192,9 @@ function csv(name,rows){const cell=v=>{let s=String(v??'');if(/^[=+\-@\t\r]/.tes
 
 const PRESET={rama:{look:{accent:'vio'},banner:{on:true,tone:'party',text:'رمضان كريم'}},eid:{look:{accent:'hib',winter:'lit'},banner:{on:true,tone:'party',text:'كل سنة وإنتم طيبين'}},exam:{look:{accent:'nil'},banner:{on:true,tone:'info',text:'ربنا يوفقكم في الامتحانات'}},none:{look:{},banner:{}}};
 const DO={
+  hlHours:b=>{hl.hours=+b.dataset.v;hl.slot=-1;draw()},
+  hlPick:b=>{hl.pick=b.dataset.v;document.querySelectorAll('[data-a=hlPick]').forEach(x=>x.setAttribute('aria-pressed',x===b));if(hl.pick==='client')$('#hlErrs').scrollIntoView({behavior:calm()?'auto':'smooth',block:'center'});hlPaint()},
+  hlSlot:b=>{hl.slot=+b.dataset.v;hlPaint()},
   metric:b=>{metric=b.dataset.v;document.querySelectorAll('[data-a=metric]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#shelf').innerHTML=shelf()},
   day:b=>{dayPick=+b.dataset.v;$('#shelf').innerHTML=shelf()},
   cat:()=>{$('#quip').textContent=JOKES[jk++%JOKES.length];if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('.cat .body').animate([{transform:'none'},{transform:'translateY(-13px)'},{transform:'none'}],{duration:600})},

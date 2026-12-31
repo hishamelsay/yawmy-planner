@@ -50,6 +50,7 @@ insert into app.chunk_kinds (kind, part, shape, max_bytes, sensitive, label) val
   ('move',     'month', 'object',  65536, true,  'الحركة'),
   ('study',    'month', 'object',  65536, false, 'المذاكرة'),
   ('plan',     'month', 'object',  65536, false, 'منيو الأكل'),
+  ('words',    'month', 'object',  32768, true,  'كلمة اليوم'),
   ('pages',    'id',    'object', 1048576, true, 'الملاحظات'),
   ('boards',   'id',    'object', 1048576, true, 'اللوحات'),
   ('books',    'id',    'object', 262144, false, 'المكتبة'),

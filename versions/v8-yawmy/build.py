@@ -39,7 +39,7 @@ JS = [
     "features/library/page.js", "features/library/open-book.js", "features/library/book-sheet.js", "features/library/courses.js",
     "features/library/gallery.js", "features/timer/page.js", "features/timer/coffee-menu.js", "features/health/core.js", "features/health/habits.js",
     "features/health/meds.js", "features/health/move.js", "features/health/body.js", "features/health/care.js", "features/health/cocktail.js",
-    "features/food/fridge.js", "features/people/person.js", "features/ramadan/owed-days.js", "features/year/harvest.js", "features/home/building.js",
+    "features/food/fridge.js", "features/people/person.js", "features/ramadan/owed-days.js", "features/year/harvest.js", "features/year/extras.js", "features/home/building.js",
     "features/money/pots.js", "features/home/shopping.js", "features/home/refresh.js", "features/week/page.js", "features/week/section.js",
     "features/week/day.js", "app/sections.js", "app/first-run.js", "ui/winter.js", "features/profile/covers.js", "features/profile/profile.js",
     "features/profile/settings.js", "data/trash.js", "data/cloud.js", "data/cloud-media.js", "features/account/account.js", "features/site/site.js", "features/profile/favorites.js", "features/profile/stations.js", "features/profile/letters.js",

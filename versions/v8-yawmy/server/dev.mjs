@@ -54,6 +54,11 @@ async function seed(pg, add) {
     await pg.query('insert into app.visit_days (day, visitor) values (app.today() - $1::int, $2) on conflict do nothing', [day, v]);
     if (back !== day) await pg.query('insert into app.visit_days (day, visitor) values (app.today() - $1::int, $2) on conflict do nothing', [back, v]);
   }
+  for (let h = 167; h >= 0; h--) for (const [op, base, ms] of [['site', 14, 100], ['pull', 9, 200], ['push', 6, 300], ['login', 2, 500], ['media_up', 1, 1200]]) {
+    const n = base + rnd(base * 2 + 1);
+    await pg.query(`insert into app.metrics (hour, op, ms, n, errors) values (date_trunc('hour', now()) - $1 * interval '1 hour', $2, $3, $4, $5)`, [h, op, ms, n, rnd(40) === 0 ? 1 : 0]);
+  }
+  await pg.query(`insert into app.client_errors (day, msg, place, mobile, n) values (app.today(), 'TypeError: Cannot read properties of undefined (reading …)', 'index.html:2140:18', true, 3), (app.today(), 'QuotaExceededError: The quota has been exceeded.', 'promise', true, 1)`);
   for (const t of ['زرار الإضافة على الموبايل محتاج يكبر شوية', 'عايز أضيف أكتر من حصّالة'])
     await pg.query(`insert into app.feedback (visitor, net, body) values ($1, 'seed', $2)`, [randomUUID(), t]);
   await pg.query(`insert into app.polls (question, options) values ('نضيف إيه الأول؟', '["تنبيهات على الموبايل","مشاركة مع العيلة","رياضة"]')`);

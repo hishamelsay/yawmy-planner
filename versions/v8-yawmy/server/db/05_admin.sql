@@ -86,10 +86,30 @@ create table app.poll_votes (
   primary key (poll_id, visitor)
 );
 
+-- صحة الموقع: أرقام بالساعة بس، من غير أي حاجة عن صاحب الطلب. ms: خانة زمن الرد
+create table app.metrics (
+  hour   timestamptz not null,
+  op     text not null check (char_length(op) <= 24),
+  ms     int not null,
+  n      int not null default 0,
+  errors int not null default 0,
+  primary key (hour, op, ms)
+);
+-- أخطاء المتصفحات: النص متنضّف في البوابة، ومتجمّع
+create table app.client_errors (
+  day    date not null,
+  msg    text not null check (char_length(msg) between 1 and 160),
+  place  text not null default '' check (char_length(place) <= 80),
+  mobile boolean not null,
+  n      int not null default 1,
+  last   timestamptz not null default now(),
+  primary key (day, msg, place, mobile)
+);
+
 do $$
 declare t text;
 begin
-  foreach t in array array['site', 'admins', 'blocked', 'admin_log', 'visitors', 'visit_days', 'feedback', 'polls', 'poll_votes'] loop
+  foreach t in array array['site', 'admins', 'blocked', 'admin_log', 'visitors', 'visit_days', 'feedback', 'polls', 'poll_votes', 'metrics', 'client_errors'] loop
     execute format('alter table app.%I enable row level security', t);
   end loop;
 end $$;
@@ -338,7 +358,57 @@ begin
   return json_build_object('ok', true);
 end $$;
 
+-- p_hours: ٢٤ (بالساعة) أو ١٦٨ (كل ٦ ساعات). p95 = حد الخانة اللي تحتها ٩٥٪ من الطلبات
+create function adm.health(p_hours int default 24) returns json language plpgsql stable security definer set search_path = '' as $$
+declare h int := case when p_hours = 168 then 168 else 24 end; step interval; till timestamptz; since timestamptz; r json;
+begin
+  if not app.can(1) then return app.no('admin'); end if;
+  step := case when h = 24 then interval '1 hour' else interval '6 hours' end;
+  till := date_trunc('hour', now()) + interval '1 hour';
+  since := till - h * interval '1 hour';
+  with cur as (select * from app.metrics where hour >= since),
+  slot as (select since + i * step as t from generate_series(0, h / (extract(epoch from step)::int / 3600) - 1) i),
+  p95 as (
+    select slot.t, (select ms from (select ms, sum(n) over (order by ms) as run, sum(n) over () as total from cur where cur.hour >= slot.t and cur.hour < slot.t + step) x
+      where run >= total * 0.95 order by ms limit 1) as ms from slot)
+  select json_build_object('ok', true, 'hours', h,
+    'series', (select json_agg(json_build_object('t', s.t,
+        'n', (select coalesce(sum(n), 0) from cur where cur.hour >= s.t and cur.hour < s.t + step),
+        'errors', (select coalesce(sum(errors), 0) from cur where cur.hour >= s.t and cur.hour < s.t + step),
+        'p95', coalesce(s.ms, 0)) order by s.t) from p95 s),
+    'total', (select json_build_object('n', coalesce(sum(n), 0), 'errors', coalesce(sum(errors), 0)) from cur),
+    'before', (select json_build_object('n', coalesce(sum(n), 0), 'errors', coalesce(sum(errors), 0)) from app.metrics where hour >= since - h * interval '1 hour' and hour < since),
+    'p95', coalesce((select ms from (select ms, sum(n) over (order by ms) as run, sum(n) over () as total from cur) x where run >= total * 0.95 order by ms limit 1), 0),
+    'ops', (select coalesce(json_agg(o order by o.p95 desc, o.n desc), '[]') from (
+        select op, sum(n) as n, sum(errors) as errors,
+          (select ms from (select ms, sum(n) over (order by ms) as run, sum(n) over () as total from cur c2 where c2.op = c.op) x where run >= total * 0.95 order by ms limit 1) as p95
+        from cur c group by op) o),
+    'clientTotal', (select coalesce(sum(n), 0) from app.client_errors where last >= since),
+    'client', (select coalesce(json_agg(e), '[]') from (select msg, place, mobile, sum(n) as n, max(last) as last from app.client_errors where last >= since
+        group by msg, place, mobile order by sum(n) desc, max(last) desc limit 30) e)) into r;
+  return r;
+end $$;
+
 -- ───────── للبوابة بس ─────────
+create function gate.metric(p_op text, p_ms int, p_error boolean) returns json language plpgsql security definer set search_path = '' as $$
+begin
+  insert into app.metrics as m (hour, op, ms, n, errors) values (date_trunc('hour', now()), left(p_op, 24), p_ms, 1, case when p_error then 1 else 0 end)
+    on conflict (hour, op, ms) do update set n = m.n + 1, errors = m.errors + excluded.errors;
+  return json_build_object('ok', true);
+end $$;
+
+-- حد ٣٠٠ نوع غلطة في اليوم، عشان محدش يملا الداتابيز. اللي متسجل قبل كده بيتعد عادي
+create function gate.client_error(p_msg text, p_place text, p_mobile boolean) returns json language plpgsql security definer set search_path = '' as $$
+declare t date := app.today();
+begin
+  if p_msg is null or char_length(p_msg) not between 1 and 160 then return app.no('text'); end if;
+  update app.client_errors set n = least(n + 1, 1000000), last = now() where day = t and msg = p_msg and place = left(coalesce(p_place, ''), 80) and mobile = coalesce(p_mobile, false);
+  if not found and (select count(*) from app.client_errors where day = t) < 300 then
+    insert into app.client_errors (day, msg, place, mobile) values (t, p_msg, left(coalesce(p_place, ''), 80), coalesce(p_mobile, false)) on conflict do nothing;
+  end if;
+  return json_build_object('ok', true);
+end $$;
+
 -- إعدادات الموقع، ولو معاه رقم زائر بنسجّل الزيارة
 create function gate.site(p_visitor uuid, p_net text, p_mobile boolean, p_member boolean, p_count boolean) returns json language plpgsql security definer set search_path = '' as $$
 declare t date := app.today(); p app.polls; mine json;
@@ -383,6 +453,8 @@ create or replace function maint.due() returns json language plpgsql security de
 declare c json := app.clean();
 begin
   delete from app.visit_days where day < app.today() - 400;
+  delete from app.metrics where hour < now() - interval '30 days';
+  delete from app.client_errors where day < app.today() - 30;
   delete from app.admin_log where at < now() - interval '365 days';
   delete from app.feedback where done and at < now() - interval '180 days';
   update app.site set last_maintain = now();
