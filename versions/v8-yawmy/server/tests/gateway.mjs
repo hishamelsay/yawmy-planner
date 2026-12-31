@@ -96,7 +96,8 @@ await t('تغيير الباسورد ومسح الحساب محتاجين الب
 });
 await t('المفتاح السري (لو موجود) للدخول بس ومعاه IP المستخدم، ومابيوصلش للبيانات أبدًا', async () => {
   sb.log.length = 0; const B = await account('ip@example.com', { ...ENV, SUPABASE_SECRET: 'secret-key' }); await ready(B); await B('me'); await B('logout');
-  const auth = sb.log.filter(x => /signup|verify/.test(x.path)), rest = sb.log.filter(x => /rest|user|logout/.test(x.path));
+  const auth = sb.log.filter(x => /signup|verify/.test(x.path)), open = sb.log.filter(x => x.headers['content-profile'] === 'gate'), rest = sb.log.filter(x => /rest|user|logout/.test(x.path) && !open.includes(x));
+    assert.deepEqual([...new Set(open.map(x => x.path))], ['/rest/v1/rpc/site']); // المفتاح السري في الداتابيز لإعدادات الموقع العامة بس
   assert.ok(auth.length >= 2 && rest.length >= 4);
   for (const x of auth) { assert.equal(x.headers.apikey, 'secret-key'); assert.equal(x.headers['sb-forwarded-for'], '203.0.113.9'); }
   for (const x of rest) { assert.equal(x.headers.apikey, 'public-key'); assert.equal(x.headers['sb-forwarded-for'], undefined); }

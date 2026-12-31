@@ -13,7 +13,7 @@ CSS = [
     "features/library/library.css", "features/health/health.css", "ui/extras.css", "features/health/cocktail.css", "features/home/building.css",
     "features/home/finish.css", "ui/winter.css", "features/profile/card.css", "features/profile/profile.css", "platform/lock.css", "ui/accent.css",
     "features/profile/favorites.css", "features/profile/stations.css", "features/profile/letters.css", "features/ramadan/ramadan.css", "ui/day-sky.css",
-    "ui/phone.css", "ui/reduced-motion.css",
+    "features/site/site.css", "ui/phone.css", "ui/reduced-motion.css",
 ]
 JS = [
     "data/sync.js", "ui/format.js", "data/state.js", "data/store.js", "data/governorates.js", "data/seed.js", "data/migrate.js", "data/load.js", "data/save.js",
@@ -42,13 +42,13 @@ JS = [
     "features/food/fridge.js", "features/people/person.js", "features/ramadan/owed-days.js", "features/year/harvest.js", "features/home/building.js",
     "features/money/pots.js", "features/home/shopping.js", "features/home/refresh.js", "features/week/page.js", "features/week/section.js",
     "features/week/day.js", "app/sections.js", "app/first-run.js", "ui/winter.js", "features/profile/covers.js", "features/profile/profile.js",
-    "features/profile/settings.js", "data/trash.js", "data/cloud.js", "data/cloud-media.js", "features/account/account.js", "features/profile/favorites.js", "features/profile/stations.js", "features/profile/letters.js",
+    "features/profile/settings.js", "data/trash.js", "data/cloud.js", "data/cloud-media.js", "features/account/account.js", "features/site/site.js", "features/profile/favorites.js", "features/profile/stations.js", "features/profile/letters.js",
     "features/bell/bell.js", "features/ramadan/core.js", "features/ramadan/lanterns.js", "features/ramadan/day.js", "features/ramadan/khatma.js",
     "features/ramadan/imsakiya.js", "features/ramadan/mesaharati.js", "features/ramadan/sebha.js", "features/ramadan/zakat.js",
     "features/ramadan/harvest.js", "features/ramadan/prep.js", "features/ramadan/phone-calendar.js", "features/ramadan/bell.js", "platform/lock.js",
     "data/backup-lock.js", "app/boot.js", "app/start.js",
 ]
-ROOT = ["platform/sw.js", "platform/manifest.webmanifest", "platform/icon-192.png", "platform/icon-512.png"]
+ROOT = ["platform/sw.js", "platform/manifest.webmanifest", "platform/icon-192.png", "platform/icon-512.png", "platform/_headers"]
 used, lost = set(ROOT), []
 
 
@@ -68,6 +68,16 @@ def page(n):
 
 html = page("app/index.html") + "\n"
 css, js = "\n".join(map(f, CSS)), "\n".join(map(f, JS))
+# غرفة التحكم: صفحة لوحدها (admin.html). قايمة الأقسام جاية من الموقع نفسه عشان ماتختلفش
+mods = re.search(r"^const MODS=\[.*?\];\r?$", (SRC / "app/sections.js").read_text(encoding="utf-8"), re.S | re.M)
+if not mods:
+    sys.exit("مالقيتش قايمة MODS في app/sections.js")
+# الشكل والرسومات من ملفات الموقع نفسه، عشان الغرفة تبقى حتة منه
+shared = lambda n: re.sub(r"\{\{([\w/.-]+)\}\}", lambda m: shared(m[1]), (SRC / n).read_text(encoding="utf-8").strip())
+ADMIN_SITE_CSS = ["ui/base.css", "app/shell.css", "features/today/leaf.css", "app/layout.css", "ui/cards.css", "features/today/frame.css", "ui/shared-v5.css",
+                  "ui/shared-v6.css", "ui/accent.css", "ui/day-sky.css", "ui/reduced-motion.css"]
+admin = re.sub(r"\{\{site:([\w/.-]+)\}\}", lambda m: shared(m[1]), f("admin/admin.html")) + "\n"
+admin_css, admin_js = "\n".join([*map(shared, ADMIN_SITE_CSS), f("admin/admin.css")]), mods[0] + "\n" + f("admin/store.js") + "\n" + f("admin/admin.js")
 # ملف في src مش داخل في التجميع، أو غلاف كتاب ناقص، بيوقف البناء
 lost += [n for n in ROOT if not (SRC / n).is_file()]
 lost += [n for p in SRC.rglob("*") if p.is_file() and p.suffix != ".md" and (n := p.relative_to(SRC).as_posix()) not in used]
@@ -75,17 +85,23 @@ covers = {p.stem for p in (R / "covers").glob("*.webp")}
 lost += [f"covers/{i}.webp" for i in re.findall(r"^(?:const BKS=\[)?\[(\d+),", js, re.M) if i not in covers]
 if lost:
     sys.exit("ملفات مش داخلة في التجميع أو ناقصة، index.html ما اتغيرش: " + "، ".join(lost))
-html = html.replace("@@CSS@@", css, 1).replace("@@JS@@", js, 1)
-# السكريبتات اللي في الملف ده بس هي اللي تشتغل: أي كود مدسوس في البيانات المتصفح بيرفضه
-scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
-H = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode() + "'" for x in scripts)
-html = html.replace("@@CSP@@", f'<meta http-equiv="Content-Security-Policy" content="script-src {H}; worker-src \'self\'; object-src \'none\'; base-uri \'none\'">', 1)
-# السكريبت المجمّع يتفحص الأول: لو فيه غلطة، الصفحة القديمة تفضل شغالة
-if shutil.which("node"):
-    c = subprocess.run(["node", "--check", "-"], input=max(scripts, key=len), capture_output=True, text=True, encoding="utf-8")
-    if c.returncode:
-        sys.exit("غلطة في الجافاسكريبت، index.html ما اتغيرش:\n" + c.stderr[:600])
+def seal(html, css, js, extra=""):
+    """يحط الشكل والكود، ويقفل الصفحة على سكريبتاتها بس"""
+    html = html.replace("@@CSS@@", css, 1).replace("@@JS@@", js, 1)
+    scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+    H = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(x.encode("utf-8")).digest()).decode() + "'" for x in scripts)
+    html = html.replace("@@CSP@@", f'<meta http-equiv="Content-Security-Policy" content="script-src {H}; worker-src \'self\'; object-src \'none\'; base-uri \'none\'{extra}">', 1)
+    # السكريبت المجمّع يتفحص الأول: لو فيه غلطة، الصفحة القديمة تفضل شغالة
+    if shutil.which("node"):
+        c = subprocess.run(["node", "--check", "-"], input=max(scripts, key=len), capture_output=True, text=True, encoding="utf-8")
+        if c.returncode:
+            sys.exit("غلطة في الجافاسكريبت، الصفحات ما اتغيرتش:\n" + c.stderr[:600])
+    return html
+
+
+html, admin = seal(html, css, js), seal(admin, admin_css, admin_js, "; connect-src 'self'; form-action 'self'")
 (R / "index.html").write_text(html, encoding="utf-8")
+(R / "admin.html").write_text(admin, encoding="utf-8")
 for n in ROOT:
     shutil.copyfile(SRC / n, R / pathlib.PurePosixPath(n).name)
-print("ok", len(html))
+print("ok", len(html), len(admin))

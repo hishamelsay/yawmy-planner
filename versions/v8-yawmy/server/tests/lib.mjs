@@ -4,7 +4,7 @@ const HOME = process.env.YAWMY_PGLITE || 'D:/Yawm-Tools/pglite', DB = path.join(
 export const sha = t => createHash('sha256').update(t, 'utf8').digest('hex'), id = randomUUID;
 
 // بديل صغير لجدول المستخدمين والأدوار اللي Supabase بيعملهم
-const STUB = `create role anon nologin; create role authenticated nologin; create role service_role nologin; create schema auth; create table auth.users (id uuid primary key, email text);`;
+const STUB = `create role anon nologin; create role authenticated nologin; create role service_role nologin; create schema auth; create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb not null default '{}', email_confirmed_at timestamptz default now(), created_at timestamptz not null default now(), last_sign_in_at timestamptz);`;
 export async function database() {
   const { PGlite } = await import(pathToFileURL(path.join(HOME, 'node_modules/@electric-sql/pglite/dist/index.js')).href);
   const pg = await PGlite.create(); await pg.exec(STUB);

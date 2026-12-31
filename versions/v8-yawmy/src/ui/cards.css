@@ -25,8 +25,6 @@ input,select,textarea{font-weight:600}
 .off *{animation-play-state:paused!important}
 
 /* الهيدر */
-.zina i,.zina circle{transform-box:fill-box}
-.zina circle{animation:blink 2.600s ease-in-out infinite}.zina circle:nth-child(2n){animation-delay:.9s}.zina circle:nth-child(3n){animation-delay:1.700s}
 @keyframes blink{50%{opacity:.35}}
 .nav,.wk .week,.wk .btn{border:1px solid var(--line)}
 .logo svg{width:146px;height:48px}

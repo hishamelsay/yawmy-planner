@@ -1,2 +1,2 @@
-function paint(){look();if(S.prefs.auto)S.theme=thMq.matches?'night':'day';document.documentElement.dataset.theme=S.theme;document.querySelector('meta[name=theme-color]').content=S.theme==='night'?'#08111A':'#A9D3EC';document.body.classList.toggle('nozina',!zinaOn());document.body.classList.toggle('noPray',!S.pray);}
-$('#theme').onclick=()=>{S.prefs.auto=false;S.theme=S.theme==='night'?'day':'night';paint();save();V==='me'&&pfDraw()};
+function paint(){look();const th=!S.prefs.themed&&SITE.look?.theme;if(th==='day'||th==='night')S.theme=th;if(th==='auto'||!th&&S.prefs.auto)S.theme=thMq.matches?'night':'day';document.documentElement.dataset.theme=S.theme;document.querySelector('meta[name=theme-color]').content=S.theme==='night'?'#08111A':'#A9D3EC';document.body.classList.toggle('noPray',!S.pray);}
+$('#theme').onclick=()=>{S.prefs.auto=false;S.prefs.themed=true;S.theme=S.theme==='night'?'day':'night';paint();save();V==='me'&&pfDraw()};

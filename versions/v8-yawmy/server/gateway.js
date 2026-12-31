@@ -6,6 +6,16 @@ const RPC = {
   push: ['p_device', 'p_push', 'p_epoch', 'p_base', 'p_schema', 'p_items'], restore_day: ['p_device', 'p_day'],
   devices: [], revoke_device: ['p_device'], media_used: ['p_ids'], cancel_delete: []
 };
+/* أبواب غرفة التحكم اللي بتعدّي زي ما هي. الصلاحية بتتفحص في الداتابيز */
+const ADM = {
+  me: ['p_visitor'], stats: [], users: ['p_q', 'p_offset', 'p_limit'], user_block: ['p_id', 'p_on'], admins: [], settings: [],
+  save: ['p_config', 'p_seen', 'p_note'], limits: ['p_data', 'p_media', 'p_devices'], log: [], feedback: [], feedback_set: ['p_id', 'p_reply', 'p_done'],
+  polls: [], poll_new: ['p_question', 'p_options'], poll_close: ['p_id'], exported: ['p_what']
+};
+/* دي محتاجة باسورد صاحب الموقع من تاني */
+const ADM_SURE = { remove_admin: ['p_id'], user_delete: ['p_id', 'p_on'] };
+const UUID = /^[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+const hex = async t => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map(b => b.toString(16).padStart(2, '0')).join('');
 export const PASS_MIN = 15, PASS_MAX = 72; // الحد الأقصى بالبايت: bcrypt بيهمل اللي بعده
 export const MEDIA_MAX = 26214400; // ٢٥ ميجا للملف، زي جدول الصور
 const MID = /^[A-Za-z0-9_-]{1,64}$/;
@@ -69,7 +79,7 @@ export async function handle(req, env, net = fetch) {
   const up = fn === 'media_up'; // الملف نفسه هو جسم الطلب، ورقمه في خانة خاصة موقع تاني مايقدرش يبعتها
   if (req.headers.get('origin') !== url.origin || !(up ? req.headers.get('x-media-id') : /^application\/json\b/.test(req.headers.get('content-type') || ''))) return no('origin', 403);
   if (!env.SUPABASE_URL || !env.SUPABASE_KEY) return no('setup', 500);
-  const max = up ? MEDIA_MAX : fn === 'push' ? 8e6 : fn === 'media_used' ? 2e5 : 4096;
+  const max = up ? MEDIA_MAX : fn === 'push' ? 8e6 : fn === 'media_used' ? 2e5 : fn === 'adm_save' ? 6e4 : 4096;
   if (+req.headers.get('content-length') > max) return no('big', 413);
   let body = {}; if (!up) try { const t = await req.text(); if (t.length > max) return no('big', 413); body = JSON.parse(t || '{}'); } catch { return no('bad', 400); }
   if (!body || typeof body !== 'object') return no('bad', 400);
@@ -106,9 +116,9 @@ export async function handle(req, env, net = fetch) {
     throw Error('refresh');
   };
   /* نداء للداتابيز باسم المستخدم. بيرجّع {data}، أو {res} لو الطلب لازم يقف */
-  const db = async (name, args) => {
+  const db = async (name, args, profile = 'api') => {
     let token = await session(); if (!token) return { res: no('auth', 200, clear) };
-    const go = () => sb('/rest/v1/rpc/' + name, { token, data: args, headers: { 'content-profile': 'api' } });
+    const go = () => sb('/rest/v1/rpc/' + name, { token, data: args, headers: { 'content-profile': profile } });
     let r = await go();
     if (r.status === 401) { token = await session(true); if (!token) return { res: no('auth', 200, clear) }; r = await go(); }
     if (r.status !== 200) return { res: json({ ok: false, code: 'server' }, 502, fresh) };
@@ -119,6 +129,29 @@ export async function handle(req, env, net = fetch) {
   const store = (path, o) => net(env.SUPABASE_URL.replace(/\/$/, '') + '/storage/v1/object/' + path, { ...o, headers: { apikey: env.SUPABASE_SECRET, authorization: 'Bearer ' + env.SUPABASE_SECRET, ...o.headers } });
   const passLogin = (e, p) => sb('/auth/v1/token?grant_type=password', { data: { email: e, password: p, ...captcha }, auth: true });
   const who = u => ({ ok: true, user: { id: u.id, email: u.email, name: String(u.user_metadata?.name || '').slice(0, 60) } });
+  /* بالمفتاح السري: الأبواب العامة اللي مفيهاش حساب */
+  const gate = async (name, data) => {
+    const r = await net(env.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/rpc/' + name, { method: 'POST', headers: { apikey: env.SUPABASE_SECRET, authorization: 'Bearer ' + env.SUPABASE_SECRET, 'content-type': 'application/json', 'content-profile': 'gate' }, body: JSON.stringify(data) });
+    if (r.status !== 200) throw Error(name);
+    return r.json();
+  };
+  const netId = async () => (await hex((env.VISIT_SALT || env.SUPABASE_SECRET) + '|' + (ip || ''))).slice(0, 32);
+  /* دخل بنجاح. الحساب الموقوف مايدخلش */
+  const enter = async s => {
+    const r = await sb('/rest/v1/rpc/whoami', { token: s.access_token, data: {}, headers: { 'content-profile': 'api' } });
+    if (r.data?.code === 'auth') { await sb('/auth/v1/logout?scope=local', { token: s.access_token }).catch(() => { }); return no('blocked', 200, clear); }
+    return json(who(s.user), 200, setSession(s));
+  };
+  /* الباسورد من تاني للي داخل. بيرجّع {token, user, cookies} أو {res} */
+  const sure = async password => {
+    const token = await session(); if (!token) return { res: no('auth', 200, clear) };
+    const m = await sb('/auth/v1/user', { method: 'GET', token });
+    if (m.status !== 200) return { res: m.status === 401 || m.status === 403 ? no('auth', 200, clear) : no('server', 502) };
+    if (typeof password !== 'string' || !password || password.length > 200) return { res: json({ ok: false, code: 'bad_login' }, 200, fresh) };
+    const l = await passLogin(m.data.email, password);
+    if (l.status !== 200) return { res: failed(l) };
+    return { token: l.data.access_token, cookies: setSession(l.data) };
+  };
 
   try {
     if (Object.hasOwn(RPC, fn)) { // كود المزامنة بيبعت الخانات بالترتيب (قايمة)، والشاشات بأسمائها
@@ -148,7 +181,48 @@ export async function handle(req, env, net = fetch) {
       }
       return json({ ok: true }, 200, fresh);
     }
+    if (fn === 'site' || fn === 'feedback' || fn === 'vote') {
+      if (!env.SUPABASE_SECRET) return no('none', 404);
+      const v = typeof body.v === 'string' && UUID.test(body.v) ? body.v : null, member = !!readCookies(req)[RT];
+      if (fn === 'site') return json(await gate('site', { p_visitor: v, p_net: await netId(), p_mobile: body.m === true, p_member: member, p_count: body.count === true && !/bot|crawl|spider|headless/i.test(req.headers.get('user-agent') || '') }));
+      if (fn === 'vote') return json(await gate('vote', { p_visitor: v, p_net: await netId(), p_poll: Number.isSafeInteger(body.poll) ? body.poll : null, p_choice: Number.isInteger(body.choice) && body.choice >= 0 && body.choice < 6 ? body.choice : null }));
+      let user = null; // اسم صاحب الشكوى من جلسة متأكدين منها، مش من اللي المتصفح باعته
+      if (member) { const t = await session().catch(() => null); if (t) { const m = await sb('/auth/v1/user', { method: 'GET', token: t }); if (m.status === 200) user = m.data.id; } }
+      return json(await gate('feedback', { p_visitor: v, p_user: user, p_net: await netId(), p_body: typeof body.text === 'string' ? body.text.slice(0, 2000) : null }), 200, fresh);
+    }
+    if (fn.startsWith('adm_')) {
+      const k = fn.slice(4), args = keys => Object.fromEntries(keys.filter(x => body[x] !== undefined).map(x => [x, body[x]]));
+      const adm = async (name, a) => { const x = await db(name, a, 'adm'); return x.res || json(x.data, 200, fresh); };
+      if (Object.hasOwn(ADM, k)) return await adm(k, args(ADM[k]));
+      if (Object.hasOwn(ADM_SURE, k)) {
+        const s = await sure(body.password); if (s.res) return s.res;
+        const r = await sb('/rest/v1/rpc/' + k, { token: s.token, data: args(ADM_SURE[k]), headers: { 'content-profile': 'adm' } });
+        return r.status === 200 ? json(r.data, 200, s.cookies) : no('server', 502);
+      }
+      if (k === 'add') { // أدمن جديد: لو ملوش حساب بنعمله بالإيميل والباسورد اللي صاحب الموقع كتبهم
+        if (!env.SUPABASE_SECRET) return no('setup', 500);
+        if (!EMAIL.test(email)) return no('email');
+        if (body.role !== 'manager' && body.role !== 'viewer') return no('role');
+        const s = await sure(body.password); if (s.res) return s.res;
+        const owner = (name, data) => sb('/rest/v1/rpc/' + name, { token: s.token, data, headers: { 'content-profile': 'adm' } });
+        const f = await owner('find', { p_email: email });
+        if (f.status !== 200) return no('server', 502); if (!f.data.ok) return json(f.data, 200, s.cookies);
+        let uid = f.data.id, created = false;
+        if (!uid) {
+          const name = typeof body.name === 'string' ? body.name.trim().slice(0, 60) : '';
+          if (!name) return json({ ok: false, code: 'name' }, 200, s.cookies);
+          const w = weakPassword(body.next, email, name); if (w) return json({ ok: false, code: w }, 200, s.cookies);
+          const c = await net(env.SUPABASE_URL.replace(/\/$/, '') + '/auth/v1/admin/users', { method: 'POST', headers: { apikey: env.SUPABASE_SECRET, authorization: 'Bearer ' + env.SUPABASE_SECRET, 'content-type': 'application/json' }, body: JSON.stringify({ email, password: body.next, email_confirm: true, user_metadata: { name } }) });
+          if (c.status !== 200 && c.status !== 201) return json({ ok: false, code: 'server' }, 502, s.cookies);
+          uid = (await c.json()).id; created = true;
+        } else if (!f.data.confirmed) return json({ ok: false, code: 'unconfirmed' }, 200, s.cookies);
+        const a = await owner('add_admin', { p_id: uid, p_role: body.role });
+        return a.status === 200 ? json({ ...a.data, created }, 200, s.cookies) : no('server', 502);
+      }
+      return no('none', 404);
+    }
     if (fn === 'signup') {
+      if (env.SUPABASE_SECRET) { const s = await gate('site', { p_visitor: null, p_net: '', p_mobile: false, p_member: false, p_count: false }); if (s.config?.signups === false) return no('closed'); }
       const name = typeof body.name === 'string' ? body.name.trim() : '';
       if (!name || [...name].length > 60) return no('name');
       if (!EMAIL.test(email)) return no('email');
@@ -162,7 +236,7 @@ export async function handle(req, env, net = fetch) {
       if (!EMAIL.test(email) || !/^\d{6,10}$/.test(code)) return no('code');
       const r = await sb('/auth/v1/verify', { data: { type: 'signup', email, token: code, ...captcha }, auth: true });
       if (r.status !== 200 || !r.data?.access_token) return r.status >= 500 ? no('server', 502) : no(r.status === 429 ? 'slow' : 'code');
-      return json(who(r.data.user), 200, setSession(r.data));
+      return await enter(r.data);
     }
     if (fn === 'resend' || fn === 'forgot') {
       if (!EMAIL.test(email)) return no('email');
@@ -174,7 +248,7 @@ export async function handle(req, env, net = fetch) {
       if (!EMAIL.test(email) || typeof body.password !== 'string' || !body.password || body.password.length > 200) return no('bad_login');
       const r = await passLogin(email, body.password);
       if (r.status !== 200 || !r.data?.access_token) return failed(r);
-      return json(who(r.data.user), 200, setSession(r.data));
+      return await enter(r.data);
     }
     if (fn === 'reset') { // نسيت الباسورد: الكود اللي على الإيميل والباسورد الجديد مع بعض
       if (!EMAIL.test(email) || !/^\d{6,10}$/.test(code)) return no('code');

@@ -13,7 +13,7 @@ breaks('ملف ناقص بيوقف البناء', () => fs.renameSync(s('feature
 breaks('ملف زيادة مش متوصل بيوقف البناء', () => fs.writeFileSync(s('features/x.js'), ''), () => fs.rmSync(s('features/x.js')));
 breaks('غلاف ناقص بيوقف البناء', () => fs.renameSync(path.join(d, 'covers/0.webp'), path.join(d, '0.off')), () => fs.renameSync(path.join(d, '0.off'), path.join(d, 'covers/0.webp')));
 test('مفيش تخزين غير من باب البيانات', () => {
-  const src = path.join(R, 'src'), DOOR = ['data/store.js', 'data/media.js', 'platform/lock-early.html'], bad = []; // lock-early بيشتغل قبل أي كود، عشان الصفحة ماتبانش وهي مقفولة
+  const src = path.join(R, 'src'), DOOR = ['data/store.js', 'data/media.js', 'admin/store.js', 'platform/lock-early.html'], bad = []; // lock-early بيشتغل قبل أي كود، عشان الصفحة ماتبانش وهي مقفولة
   for (const f of fs.readdirSync(src, { recursive: true }).map(x => x.replaceAll('\\', '/')).filter(x => /\.(js|html)$/.test(x))) {
     const t = fs.readFileSync(path.join(src, f), 'utf8');
     if (!DOOR.includes(f) && /localStorage\s*[.[]|sessionStorage\s*[.[]|indexedDB\s*\./.test(t)) bad.push(f + ': بيكلّم التخزين مباشرة');

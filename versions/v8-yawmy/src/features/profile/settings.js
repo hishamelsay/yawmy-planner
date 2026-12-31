@@ -1,10 +1,10 @@
 /* ═════════ الإعدادات ═════════ [القيمة دلوقتي, لما تتغير] */
 const thMq=matchMedia('(prefers-color-scheme:dark)'), PFQ={
-  theme:[()=>S.prefs.auto?'auto':S.theme==='night'?'night':'day',v=>{S.prefs.auto=v==='auto';if(v!=='auto')S.theme=v}],
+  theme:[()=>S.prefs.auto?'auto':S.theme==='night'?'night':'day',v=>{S.prefs.themed=true;S.prefs.auto=v==='auto';if(v!=='auto')S.theme=v}],
   ac:[()=>S.prefs.ac||'',v=>S.prefs.ac=v],
   big:[()=>S.prefs.big?'1':'',v=>S.prefs.big=!!v],
   snow:[()=>wnS(),v=>{S.prefs.snow=v;setTimeout(()=>toast(SHTA[v][1]))}],
-  zina:[()=>S.prefs.rz!==false,v=>S.prefs.rz=v],still:[()=>!S.prefs.still,v=>S.prefs.still=!v],
+  still:[()=>!S.prefs.still,v=>S.prefs.still=!v],
   hm:[()=>!!S.prefs.hm,v=>S.prefs.hm=v],np:[()=>!!S.prefs.np,v=>S.prefs.np=v],pv:[()=>!!S.prefs.pv,v=>S.prefs.pv=v],be:[()=>!!S.prefs.be,v=>S.prefs.be=v],pray:[()=>!!S.pray,v=>S.pray=v]};
 thMq.addEventListener('change',()=>{if(S.prefs.auto){paint();save()}});
 $('#pfG').addEventListener('click',e=>{const r=e.target.closest('.pfr'),b=e.target.closest('[data-q] button');

@@ -1,7 +1,7 @@
 /* ── النتيجة ── */
 function leaf(el,d){const p=prayers(d),live=key(d)===key(noon()),nx=live?p.findIndex(x=>mins(x[1])>nowM()):-1;
   el.classList.toggle('fri',d.getDay()===5);
-  el.innerHTML=`<div class="m"><span>${fmt(d,{month:'long'})}</span><span>${live?'النهاردة':''}</span><span>${ar(d.getFullYear())}</span></div><div class="dname">${fmt(d,{weekday:'long'})}</div><div class="big">${ar(d.getDate())}</div><div class="alt"><span>${cal(d,'islamic-umalqura')}</span><span>${cal(d,'coptic')}</span></div><div class="pray num">${p.map((x,i)=>`<span class="${i===nx?'next':''}">${x[0]}<b>${clock(x[1]).slice(0,-2)}</b></span>`).join('')}</div><q>${SAY[Math.floor(d/864e5)%SAY.length]}</q>`}
+  el.innerHTML=`<div class="m"><span>${fmt(d,{month:'long'})}</span><span>${live?'النهاردة':''}</span><span>${ar(d.getFullYear())}</span></div><div class="dname">${fmt(d,{weekday:'long'})}</div><div class="big">${ar(d.getDate())}</div><div class="alt"><span>${cal(d,'islamic-umalqura')}</span><span>${cal(d,'coptic')}</span></div><div class="pray num">${p.map((x,i)=>`<span class="${i===nx?'next':''}">${x[0]}<b>${clock(x[1]).slice(0,-2)}</b></span>`).join('')}</div><q>${siteSay(d)||SAY[Math.floor(d/864e5)%SAY.length]}</q>`}
 function setDay(d){day=d;render()}
 /* الشهر أو الأسبوع الجديد بيدخل من ناحيته: الجاي من الشمال */
 function slideX(el,n){if(!calm.matches)el.animate([{transform:`translateX(${n>0?-32:32}px)`,opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})}

@@ -21,6 +21,17 @@ const store={
 /* يفتح أكونت (أو '' من غير أكونت). التابات كلها بتفتح من الأول على بيانات الأكونت الجديد */
 function whoGo(id){if(id&&!/^[\w-]{1,64}$/.test(id))throw Error('رقم أكونت مش مظبوط');id?localStorage.setItem(K+'.who',id):localStorage.removeItem(K+'.who');location.reload()}
 addEventListener('storage',e=>{if((e.key===K+'.who'||e.key===null)&&(store.old(K+'.who')||'')!==ACC)location.reload()});
+/* إعدادات صاحب الموقع (مشتركة لكل الأكونتات)، ورقم الزائر العشوائي، وعلامة إن ده جهاز أدمن فمايتعدش */
+const siteBox={
+  get(){try{return JSON.parse(localStorage.getItem(K+'.site'))||{}}catch{return{}}},
+  set(c){try{localStorage.setItem(K+'.site',JSON.stringify(c))}catch{}},
+  vid(){try{const v=localStorage.getItem(K+'.vid');if(v)return v}catch{}return siteBox.tmp??=crypto.randomUUID?.()},
+  keep(v){try{v&&localStorage.setItem(K+'.vid',v)}catch{}},
+  own(){try{return!!localStorage.getItem(K+'.own')}catch{return false}},
+  mine(){try{localStorage.setItem(K+'.own','1')}catch{}},
+  seen(){try{return JSON.parse(localStorage.getItem(K+'.seen'))||[]}catch{return[]}},
+  see(x){try{localStorage.setItem(K+'.seen',JSON.stringify([x,...siteBox.seen()].slice(0,20)))}catch{}}
+};
 /* اسم وإيميل أكونت للعرض، بيتكتبوا في أماكنه قبل ما نفتحه. ومعلومة إن صاحبه وافق وهو بيسجّل */
 const whoNote=(id,u)=>{try{localStorage.setItem(K+'@'+id+STK.me,JSON.stringify(u))}catch{}},
   agreed={get:()=>sessionStorage.getItem(K+'.agree'),set:()=>sessionStorage.setItem(K+'.agree','1'),drop:()=>sessionStorage.removeItem(K+'.agree')};

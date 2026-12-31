@@ -7,7 +7,7 @@ function device(U) {
   const D = { mode: '', n: {}, lose: 0 };
   D.api = async (q, r) => {
     let b = ''; for await (const x of q) b += x; const f = q.url.slice(5); D.n[f] = (D.n[f] || 0) + 1;
-    if (f === 'me') { r.writeHead(404); return r.end(); } // سؤال شاشة الحساب "فيه بوابة؟"، مش من المزامنة
+    if (f === 'me' || f === 'site') { r.writeHead(404); return r.end(); } // سؤال شاشة الحساب "فيه بوابة؟"، مش من المزامنة
     if (D.mode === 'down') return q.socket.destroy();
     const a = JSON.parse(b).map(x => x && typeof x === 'object' ? JSON.stringify(x) : x); let o; try { o = await call(pg, U.u, f, ...a); } catch (e) { console.log('   غلطة في الداتابيز: ' + e.message); r.writeHead(500); return r.end(); }
     if (f === 'push' && (D.mode === 'lost' || D.lose && D.n.push % D.lose === 0)) { D.mode = ''; r.writeHead(502); return r.end(); } // قطع الخط نفسه المتصفح بيعيده لوحده

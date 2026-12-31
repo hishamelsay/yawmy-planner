@@ -27,7 +27,7 @@ test('بيانات v7 وصورها وسلتها بتتنقل، و v7 تفضل ز
 test('كاش v8 بيفضل بعد ما v7 يشتغل، والعكس', async () => {
   const p = await br.page(); await p.go(srv.url + V8 + '/'); await p.ev(`await navigator.serviceWorker.ready;return 1`);
   await p.go(srv.url + V7 + '/'); await p.ev(`await navigator.serviceWorker.ready;return 1`); await wait(2500);
-  const k = await p.ev(`return (await caches.keys()).sort()`); assert.deepEqual(k, ['yawmy-7', 'ywm8-1']); await p.close();
+  const k = await p.ev(`return (await caches.keys()).sort()`); assert.deepEqual(k, ['yawmy-7', 'ywm8-2']); await p.close();
 });
 test('لو v7 مقفول برقم، v8 بيفتح مقفول', async () => {
   const p = await br.page(); await p.go(srv.url + V7 + '/'); await p.ev(`localStorage.setItem('yawmy.v7.lk',JSON.stringify({h:'x',s:'eA==',r:'y'}));for(const k of Object.keys(localStorage))if(k.startsWith('yawmy.v8'))localStorage.removeItem(k);sessionStorage.clear();return 1`);

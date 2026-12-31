@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-o0paMgXWxRfsfJv6idcf9MBnryMIXRdE7v/D4LZmGd8='; worker-src 'self'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="script-src 'sha256-g23EEoGT/bpkx4dbWyYY9XvFLG/KBZX8Iwhd1kGh1/Y=' 'sha256-fstT2Lb+3I1Z1WYzMmD/WNhPhXYCe0y+4S1qP+QU3ss='; worker-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>يومي</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -238,8 +238,6 @@ body{padding-bottom:130px}
 main{display:block;padding:0 24px}
 [hidden]{display:none!important}
 .icon svg,.nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.zina{position:absolute;top:0;inset-inline:0;width:100%;height:54px;pointer-events:none;transition:transform .6s var(--ease-out)}
-.nozina .zina{transform:translateY(-100%)}
 .nozina .hd{padding-top:16px}
 .hd{max-width:1240px;margin:auto;padding:52px 24px 8px;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:padding .01s}
 .logo svg{width:158px;height:57px;display:block}
@@ -439,8 +437,6 @@ input,select,textarea{font-weight:600}
 .off *{animation-play-state:paused!important}
 
 /* الهيدر */
-.zina i,.zina circle{transform-box:fill-box}
-.zina circle{animation:blink 2.600s ease-in-out infinite}.zina circle:nth-child(2n){animation-delay:.9s}.zina circle:nth-child(3n){animation-delay:1.700s}
 @keyframes blink{50%{opacity:.35}}
 .nav,.wk .week,.wk .btn{border:1px solid var(--line)}
 .logo svg{width:146px;height:48px}
@@ -1476,6 +1472,21 @@ html[data-ac] :is(.sf input,.sf textarea,.fin):focus{border-color:var(--ac)}
 [data-theme=day] #cTasks .row:not(.sw) .fg{background:none}
 /* أيقونة زرار الشتا على الموبايل تبان في كل وضع */
 .sub .mwn[data-state=snow]{--a:#17506E}.sub .mwn[data-state=lit]{--a:#17233F}
+/* إعلان صاحب الموقع، والقفل */
+#siteBar{display:grid;gap:6px;max-width:1180px;margin:0 auto;padding:8px 14px 0}
+#siteBar[hidden]{display:none}
+.sbr{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:var(--r-m);background:var(--surface);border-inline-start:6px solid var(--sky)}
+.sbr[data-tone=warn]{border-color:var(--mango)}.sbr[data-tone=party]{border-color:var(--red)}
+.sbr p{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.sbx{width:44px;height:44px;flex:none;color:var(--muted)}
+[data-slk]{position:relative;isolation:isolate}
+[data-slk]>*{filter:blur(5px);opacity:.45;user-select:none}
+[data-slk]::after{content:"🔒 " attr(data-slk);position:absolute;inset:0;z-index:5;display:grid;place-content:center;text-align:center;padding:16px;font:600 1rem/1.6 var(--body);color:var(--ink)}
+body.slkp main>:not(#siteLock){display:none!important}
+#siteLock{display:grid;justify-items:center;gap:10px;text-align:center;padding:64px 20px}
+#siteLock[hidden]{display:none}
+#siteLock svg{width:56px;height:56px;fill:none;stroke:var(--mango);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#siteLock .btn{display:inline-grid;place-items:center;text-decoration:none}
 /* الموبايل بس: مقاسات وطريقة عرض. الترتيب والكلام زي ما هم، ومفيش حاجة هنا بتوصل للتابلت أو الكمبيوتر */
 @media(max-width:620px){
 .g{gap:12px}.side,.two.page,.rgr,.s7g,.s7k,#jMain,.jcols{gap:14px}
@@ -1570,10 +1581,6 @@ html[data-ac] :is(.sf input,.sf textarea,.fin):focus{border-color:var(--ac)}
   <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 9h16v4H4zM6 13h12v8H6zM12 9v12M12 9Q6 9 7 5t5 4q4-8 5-4t-5 4"/></symbol>
 <symbol id="glassArt" viewBox="0 0 118 150"><defs><clipPath id="gl"><path d="M27 42h64l-7 88q-1 7-8 7H42q-7 0-8-7z"/></clipPath></defs><g class="steam"><path d="M46 30q-7-8 0-15t0-13"/><path d="M60 28q-7-8 0-15t0-13"/><path d="M74 30q-7-8 0-15t0-13"/></g><g clip-path="url(#gl)"><rect x="20" y="36" width="78" height="104" fill="#fff" opacity=".14"/><rect id="liquid" x="20" y="50" width="78" height="88" fill="#C4511B"/><path d="M38 40l6 100" stroke="#fff" stroke-width="5" opacity=".3"/></g><path d="M25 40h68l-7.500 91q-1 9-10 9h-33q-9 0-10-9z" fill="none" stroke="#F2F8F4" stroke-width="3.500" stroke-linejoin="round"/><path d="M14 146h90" stroke="#F2F8F4" stroke-width="4" stroke-linecap="round"/></symbol></defs></svg>
 
-<svg class="zina" aria-hidden="true"><defs><pattern id="zn" width="300" height="54" patternUnits="userSpaceOnUse">
-  <path d="M0 2Q150 40 300 2" fill="none" stroke="var(--muted)" stroke-width="1.500"/>
-  <path d="M14 5l26 5-9 21z" fill="#C41F2B"/><path d="M56 13l27 4-11 21z" fill="#F5B01C"/><path d="M98 18l28 2-13 21z" fill="#2F7FA8"/><path d="M136 20.500h28l-14 22z" fill="#0E7A5F"/><path d="M174 20l28-2-15 23z" fill="#C41F2B"/><path d="M217 17l27-4-16 25z" fill="#F5B01C"/><path d="M260 10l26-5-17 26z" fill="#2F7FA8"/>
-  <g fill="#FFD873"><circle cx="48" cy="17" r="3.500"/><circle cx="90.500" cy="22.500" r="3.500"/><circle cx="131" cy="24" r="3.500"/><circle cx="169" cy="24" r="3.500"/><circle cx="209.500" cy="22.500" r="3.500"/><circle cx="252" cy="17" r="3.500"/><circle cx="0" cy="6" r="3.500"/><circle cx="300" cy="6" r="3.500"/></g></pattern></defs><rect width="100%" height="54" fill="url(#zn)"/></svg>
 
 <header class="hd">
   <a class="logo" href="#today" aria-label="يومي، الصفحة الرئيسية"><h1><svg viewBox="0 0 158 52" role="img" aria-label="يومي"><use href="#logo"/></svg></h1></a>
@@ -1811,7 +1818,7 @@ html[data-ac] :is(.sf input,.sf textarea,.fin):focus{border-color:var(--ac)}
   <section class="pfk" aria-labelledby="rsH"><div class="head"><svg aria-hidden="true"><use href="#i-prsl"/></svg><h2 id="rsH">رسالة لنفسي</h2><button class="plus" id="rsA"><svg aria-hidden="true"><use href="#i-plus"/></svg>اكتب رسالة</button></div><ul class="rsl" id="rsL" tabindex="0" aria-labelledby="rsH"></ul></section></div>
   <section class="pft" aria-labelledby="pfH"><h2 id="pfH">الإعدادات</h2><div class="pfg" id="pfG">
     <button class="pfr" data-g="look" aria-controls="pf-look" style="--c:var(--mango)"><span><svg aria-hidden="true"><use href="#i-ppal"/></svg></span><span><b>الشكل</b><small id="pf1"></small></span><svg aria-hidden="true"><use href="#i-pdn"/></svg></button>
-    <div class="pfp" id="pf-look" hidden><h3>الشكل</h3><div class="pfl"><span>الألوان</span><div class="pfq" role="group" aria-label="الألوان" data-q="theme"><button data-v="day">نهار</button><button data-v="night">ليل</button><button data-v="auto">زي الجهاز</button></div></div><div class="pfl acl"><span>لون الموقع</span><div class="acq" role="group" aria-label="لون الموقع" data-q="ac"><button data-v="" style="--c:#F5B01C"><i></i>مانجة</button><button data-v="hib" style="--c:#C52C61"><i></i>كركديه</button><button data-v="nil" style="--c:#3F66DE"><i></i>نيلي</button><button data-v="mint" style="--c:#35C493"><i></i>نعناعي</button><button data-v="vio" style="--c:#7F52DC"><i></i>بنفسجي</button></div></div><div class="pfl"><span>حجم الكلام</span><div class="pfq" role="group" aria-label="حجم الكلام" data-q="big"><button data-v="">عادي</button><button data-v="1">كبير</button></div></div><div class="pfl"><span>الشتا</span><div class="pfq" role="group" aria-label="الشتا" data-q="snow"><button data-v="off">مقفول</button><button data-v="snow">تلج</button><button data-v="lit">أنوار بس</button></div></div><label class="pfl"><span>زينة رمضان</span><input type="checkbox" class="sw" data-q="zina"></label><label class="pfl"><span>الحركة</span><input type="checkbox" class="sw" data-q="still"></label></div>
+    <div class="pfp" id="pf-look" hidden><h3>الشكل</h3><div class="pfl"><span>الألوان</span><div class="pfq" role="group" aria-label="الألوان" data-q="theme"><button data-v="day">نهار</button><button data-v="night">ليل</button><button data-v="auto">زي الجهاز</button></div></div><div class="pfl acl"><span>لون الموقع</span><div class="acq" role="group" aria-label="لون الموقع" data-q="ac"><button data-v="" style="--c:#F5B01C"><i></i>مانجة</button><button data-v="hib" style="--c:#C52C61"><i></i>كركديه</button><button data-v="nil" style="--c:#3F66DE"><i></i>نيلي</button><button data-v="mint" style="--c:#35C493"><i></i>نعناعي</button><button data-v="vio" style="--c:#7F52DC"><i></i>بنفسجي</button></div></div><div class="pfl"><span>حجم الكلام</span><div class="pfq" role="group" aria-label="حجم الكلام" data-q="big"><button data-v="">عادي</button><button data-v="1">كبير</button></div></div><div class="pfl"><span>الشتا</span><div class="pfq" role="group" aria-label="الشتا" data-q="snow"><button data-v="off">مقفول</button><button data-v="snow">تلج</button><button data-v="lit">أنوار بس</button></div></div><label class="pfl"><span>الحركة</span><input type="checkbox" class="sw" data-q="still"></label></div>
     <button class="pfr" data-g="fit" aria-controls="pf-fit" style="--c:var(--teal)"><span><svg aria-hidden="true"><use href="#i-grid"/></svg></span><span><b>يومي على مقاسي</b><small id="pf2"></small></span><svg aria-hidden="true"><use href="#i-pdn"/></svg></button>
     <div class="pfp" id="pf-fit" hidden><h3>يومي على مقاسي</h3><div class="pfl"><span>الأقسام<small id="pf2b"></small></span><button class="btn quiet" data-prefs="1">اختار</button></div><div class="pfl"><span>كروت النهاردة</span><button class="btn quiet" id="pfLy">رتّب</button></div><label class="pfl"><span>أول صفحة تفتح</span><select class="fin" id="pfSt"></select></label><div class="pfl"><span>تفضيلاتي<small>شغلك إيه، ومصروفك، وأهداف النوم والمية</small></span><button class="btn quiet" data-prefs="0">عدّلها</button></div><div class="pfl" id="pwa" hidden><span>يومي على جهازك</span><button class="btn quiet">نزّله</button></div></div>
     <button class="pfr" data-g="bell" aria-controls="pf-bell" style="--c:var(--coral)"><span><svg aria-hidden="true"><use href="#i-bell"/></svg></span><span><b>التنبيهات والصلاة</b><small id="pf3"></small></span><svg aria-hidden="true"><use href="#i-pdn"/></svg></button>
@@ -1950,6 +1957,17 @@ const store={
 /* يفتح أكونت (أو '' من غير أكونت). التابات كلها بتفتح من الأول على بيانات الأكونت الجديد */
 function whoGo(id){if(id&&!/^[\w-]{1,64}$/.test(id))throw Error('رقم أكونت مش مظبوط');id?localStorage.setItem(K+'.who',id):localStorage.removeItem(K+'.who');location.reload()}
 addEventListener('storage',e=>{if((e.key===K+'.who'||e.key===null)&&(store.old(K+'.who')||'')!==ACC)location.reload()});
+/* إعدادات صاحب الموقع (مشتركة لكل الأكونتات)، ورقم الزائر العشوائي، وعلامة إن ده جهاز أدمن فمايتعدش */
+const siteBox={
+  get(){try{return JSON.parse(localStorage.getItem(K+'.site'))||{}}catch{return{}}},
+  set(c){try{localStorage.setItem(K+'.site',JSON.stringify(c))}catch{}},
+  vid(){try{const v=localStorage.getItem(K+'.vid');if(v)return v}catch{}return siteBox.tmp??=crypto.randomUUID?.()},
+  keep(v){try{v&&localStorage.setItem(K+'.vid',v)}catch{}},
+  own(){try{return!!localStorage.getItem(K+'.own')}catch{return false}},
+  mine(){try{localStorage.setItem(K+'.own','1')}catch{}},
+  seen(){try{return JSON.parse(localStorage.getItem(K+'.seen'))||[]}catch{return[]}},
+  see(x){try{localStorage.setItem(K+'.seen',JSON.stringify([x,...siteBox.seen()].slice(0,20)))}catch{}}
+};
 /* اسم وإيميل أكونت للعرض، بيتكتبوا في أماكنه قبل ما نفتحه. ومعلومة إن صاحبه وافق وهو بيسجّل */
 const whoNote=(id,u)=>{try{localStorage.setItem(K+'@'+id+STK.me,JSON.stringify(u))}catch{}},
   agreed={get:()=>sessionStorage.getItem(K+'.agree'),set:()=>sessionStorage.setItem(K+'.agree','1'),drop:()=>sessionStorage.removeItem(K+'.agree')};
@@ -2072,7 +2090,7 @@ const nowM=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()}, isTod
 /* ── النتيجة ── */
 function leaf(el,d){const p=prayers(d),live=key(d)===key(noon()),nx=live?p.findIndex(x=>mins(x[1])>nowM()):-1;
   el.classList.toggle('fri',d.getDay()===5);
-  el.innerHTML=`<div class="m"><span>${fmt(d,{month:'long'})}</span><span>${live?'النهاردة':''}</span><span>${ar(d.getFullYear())}</span></div><div class="dname">${fmt(d,{weekday:'long'})}</div><div class="big">${ar(d.getDate())}</div><div class="alt"><span>${cal(d,'islamic-umalqura')}</span><span>${cal(d,'coptic')}</span></div><div class="pray num">${p.map((x,i)=>`<span class="${i===nx?'next':''}">${x[0]}<b>${clock(x[1]).slice(0,-2)}</b></span>`).join('')}</div><q>${SAY[Math.floor(d/864e5)%SAY.length]}</q>`}
+  el.innerHTML=`<div class="m"><span>${fmt(d,{month:'long'})}</span><span>${live?'النهاردة':''}</span><span>${ar(d.getFullYear())}</span></div><div class="dname">${fmt(d,{weekday:'long'})}</div><div class="big">${ar(d.getDate())}</div><div class="alt"><span>${cal(d,'islamic-umalqura')}</span><span>${cal(d,'coptic')}</span></div><div class="pray num">${p.map((x,i)=>`<span class="${i===nx?'next':''}">${x[0]}<b>${clock(x[1]).slice(0,-2)}</b></span>`).join('')}</div><q>${siteSay(d)||SAY[Math.floor(d/864e5)%SAY.length]}</q>`}
 function setDay(d){day=d;render()}
 /* الشهر أو الأسبوع الجديد بيدخل من ناحيته: الجاي من الشمال */
 function slideX(el,n){if(!calm.matches)el.animate([{transform:`translateX(${n>0?-32:32}px)`,opacity:0},{transform:'none',opacity:1}],{duration:240,easing:'cubic-bezier(.23,1,.32,1)'})}
@@ -2196,8 +2214,8 @@ const openAdd=()=>{$('#dock').classList.add('open');$('#q').focus()};$('#bNew').
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openAdd()}});
 /* المايك في fadfada.js: بيفتح فضفض ويسمع */
 document.querySelectorAll('[data-soon]').forEach(b=>b.onclick=()=>toast(b.dataset.soon+' هتتعمل بعد اعتماد التصميم'));
-function paint(){look();if(S.prefs.auto)S.theme=thMq.matches?'night':'day';document.documentElement.dataset.theme=S.theme;document.querySelector('meta[name=theme-color]').content=S.theme==='night'?'#08111A':'#A9D3EC';document.body.classList.toggle('nozina',!zinaOn());document.body.classList.toggle('noPray',!S.pray);}
-$('#theme').onclick=()=>{S.prefs.auto=false;S.theme=S.theme==='night'?'day':'night';paint();save();V==='me'&&pfDraw()};
+function paint(){look();const th=!S.prefs.themed&&SITE.look?.theme;if(th==='day'||th==='night')S.theme=th;if(th==='auto'||!th&&S.prefs.auto)S.theme=thMq.matches?'night':'day';document.documentElement.dataset.theme=S.theme;document.querySelector('meta[name=theme-color]').content=S.theme==='night'?'#08111A':'#A9D3EC';document.body.classList.toggle('noPray',!S.pray);}
+$('#theme').onclick=()=>{S.prefs.auto=false;S.prefs.themed=true;S.theme=S.theme==='night'?'day':'night';paint();save();V==='me'&&pfDraw()};
 /* ═════════ كارت النتيجة: القطة، الهزّة، وختم التقفيل ═════════ */
 const JOKE=['أول يوم شغل: الجسم حضر، والروح لسه في الإجازة','الاتنين يعني اتنين قهوة، واحدة ماتكفيش','التلات: لا إحنا في الأول ولا شايفين الآخر','نص الأسبوع عدّى، والنص التاني اسمه «هخلّصه بكرة»','النهاردة الخميس، محدش يبدأ حاجة جديدة','الجمعة: الخطة الوحيدة هي الغدا','السبت: إجازة عند ناس، ومنبّه عند ناس'],
   MEOW=['نَو! يعني قوم خلّص اللي وراك','اقطع الورقة بالراحة، أنا نايمة وراها','أنا بنام ١٦ ساعة وعمري ما اتأخرت على حاجة','لو خلّصت كله، ليك عندي سمكة'];
@@ -2731,8 +2749,6 @@ function ramaInfo(adj=S?.rama?.adj||0){const t=noon(),id=key(t)+adj,C=ramaInfo.c
   let s=-1;for(let i=-32;i<400;i++)if(mo(add(t,i))==='9'&&mo(add(t,i-1))!=='9'){let n=29;while(mo(add(t,i+n))==='9')n++;if(i+adj+n>0){s=i;var len=n;break}}
   return ramaInfo.c={id,start:add(t,s+adj),len,to:s+adj}}
 const ramaIn=()=>ramaInfo().to<=0, ramaMode=ramaIn;
-/* زينة الشارع بتطلع لوحدها في رمضان بس، والمستخدم يقدر يقفلها */
-function zinaOn(v=S.prefs.rz!==false){return v&&ramaIn()}
 const ramaDayOf=d=>{const R=ramaInfo(),n=Math.round((d-R.start)/864e5);return n>=0&&n<R.len?n+1:0};
 const gen=n=>nDay(n);
 const FAN=(c1,c2)=>`<path d="M50 2v14" stroke="#F5B01C" stroke-width="3"/><circle cx="50" cy="18" r="6" fill="none" stroke="#F5B01C" stroke-width="4"/><path d="M30 46Q32 26 50 24q18 2 20 22z" fill="#F5B01C"/><path d="M24 46h52l10 30-16 42H30L14 76z" fill="${c1}"/><path d="M40 46h20l6 30-6 42H40l-6-42z" fill="${c2}"/><path d="M50 60q9 12 0 22-9-10 0-22z" fill="#FFF3C9"/><path d="M24 46h52M14 76h72M30 118h40M40 46l-6 30 6 42M60 46l6 30-6 42M24 46L14 76l16 42M76 46l10 30-16 42" fill="none" stroke="#F5B01C" stroke-width="3.500" stroke-linejoin="round"/><path d="M28 118h44l6 14H22z" fill="#F5B01C"/>`;
@@ -4998,7 +5014,15 @@ const MODS=[
   ['صحتك',[['move','الحركة','i-bolt','مشيك وتمارينك، وهدفك في الأسبوع',[],['move']],['body','القياسات والكشوفات','i-heart','وزنك وضغطك ومواعيد الدكاترة',[],['body']],['care','العناية','i-sun','روتين الصبح وبالليل، وحاجات كل فترة',[],['care']],['water','المية','i-drop','كام كوباية شربت',['water'],[]],['sleep','النوم','i-moon','نمت كام ساعة وهدفك كام',['sleep'],[]],['mood','المزاج والفيتامينات','i-smile','عامل إيه، والدوا في ميعاده',['mood'],['meds']],['batt','بطاريتك','i-bolt','طاقتك زادت ولا نقصت',['batt'],[]],['habits','بلاط العادات','i-tile','عادة كل يوم تركّب بلاطة',['habits'],['habits']]]],
   ['بيتك وفلوسك',[['money','مصروف اليوم','i-wallet','صرفت كام وفاضل كام',['money'],[]],['month','دفتر الشهر','i-ledger','الدخل والمصروف والباقي',['month'],['month']],['bill','الفواتير','i-bill','مواعيد الدفع وعلّم على اللي اتدفع',['bill'],[]],['gam','الجمعية','i-ring','أقساطك ودورك هييجي إمتى',['gam'],[]],['pot','الحصّالة','i-pot','تحوّش لحاجة معينة',['pot'],[]],['shop','طلبات البيت','i-cart','قايمة تتبعت على الواتساب',['shop'],[]],['cook','هنطبخ إيه؟ والمنيو','i-pan','أكلة كل يوم ومنيو الأسبوع وطلباته',['cook'],['menu']]]],
   ['ناسك ومراجعاتك',[['people','الناس والواجب','i-hand','ليك وعليك، والنقوط، ومين تسأل عليه',['people'],['people']],['rama','رمضان','i-lamp','إمساكية وفوانيس وعزومات وختمة',[],['ramadan']],['week','جرد الأسبوع','i-chart','أسبوعك في ورقة واحدة',['week'],['week']],['year','السنة في بلاطة','i-tile','كل يوم مربع ملوّن بيومك',[],['year']]]]];
-const MODL=MODS.flatMap(g=>g[1]).map(([k,n,i,d,c,p,lock])=>({k,n,i,d,c,p,lock})), modOff=k=>S.prefs.off.includes(k), modOfPage=p=>MODL.find(m=>m.p.includes(p)), pageOn=p=>{const m=modOfPage(p);return!m||!modOff(m.k)}, cardOn=c=>{const m=MODL.find(m=>m.c.includes(c));return!m||!modOff(m.k)};
+/* إعدادات صاحب الموقع (features/site). آخر نسخة وصلت محفوظة، فبتشتغل من غير نت */
+let SITE=siteBox.get();
+function siteLock(k){const l=SITE.locks?.[k];if(!l||!['locked','hidden','soon','season'].includes(l.mode))return null;
+  if(l.mode==='soon'&&l.until&&key(noon())>=l.until)return null;
+  if(l.mode==='season'&&ramaOpen(+l.before||0))return null;return l}
+/* رمضان مفتوح: قبله بعدد الأيام اللي صاحب الموقع كتبه، وطوله، ولحد تالت يوم العيد */
+function ramaOpen(before){const F=dtf('en-u-ca-islamic-umalqura',{month:'numeric',day:'numeric'}),p=Object.fromEntries(F.formatToParts(noon()).map(x=>[x.type,x.value]));return p.month==='9'||p.month==='10'&&+p.day<=3||ramaInfo().to<=before}
+const siteSay=d=>SITE.daily?.text&&key(d)===key(noon())?esc(SITE.daily.text):'';
+const MODL=MODS.flatMap(g=>g[1]).map(([k,n,i,d,c,p,lock])=>({k,n,i,d,c,p,lock})), modOff=k=>S.prefs.off.includes(k)||siteLock(k)?.mode==='hidden', modOfPage=p=>MODL.find(m=>m.p.includes(p)), pageOn=p=>{const m=modOfPage(p);return!m||!modOff(m.k)}, cardOn=c=>{const m=MODL.find(m=>m.c.includes(c));return!m||!modOff(m.k)};
 
 /* القوايم: كل تبويب ممكن يضم أكتر من صفحة */
 const TABS={health:[['صحتك النهاردة',['health']],['العادات',['habits']],['الدوا والفيتامين',['meds']],['الحركة',['move']],['القياسات والكشوفات',['body']],['العناية',['care']]],today:[['النهاردة',['today']],['المهام',['tasks']],['التقويم',['calendar']],['الشغل',['work']],['المؤقّت',['timer']],['مذاكرتي',['study','library','courses']],['جرد الأسبوع',['week']],['السنة في بلاطة',['year']],['رمضان',['ramadan']]],home:[['البيت',['home']],['دفتر الشهر',['month']],['منيو الأسبوع',['menu']],['الناس والواجب',['people']]],notes:[['الملاحظات',['notes']],['لوحة الأحلام',['board']]]};
@@ -5009,11 +5033,12 @@ function nav(){const sec=Object.keys(TABS).find(s=>TABS[s].some(t=>t[1].includes
   const L=(TABS[sec]||[]).map(([n,p])=>[n,p.filter(x=>pageOn(x)||x===V)]).filter(([n,p])=>p.length),cur=L.find(t=>t[1].includes(V));
   $('#subL').innerHTML=L.map(([n,p])=>`<a href="#${p.includes(V)?V:p[0]}" ${p.includes(V)?'aria-current="page"':''}>${n}</a>`).join('');$('#sub').hidden=!TABS[sec];
   const g=$('#subG');g.hidden=!cur||cur[1].length<2;g.innerHTML=g.hidden?'':cur[1].map(p=>`<a href="#${p}" ${p===V?'aria-current="page"':''}>${PNAME[p]}</a>`).join('');
-  $('#subL [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})}
+  /* مش scrollIntoView: جوه معاينة غرفة التحكم كانت بتزحزح الموبايل كله */
+  const S_=$('#subL'),A=S_.querySelector('[aria-current]');if(A){const b=S_.getBoundingClientRect(),r=A.getBoundingClientRect();S_.scrollLeft+=r.left+r.width/2-b.left-b.width/2}}
 
 /* كل الصفحات في مكان واحد */
 function allPages(){const X=[['today','i-sun','يومك كله في صفحة واحدة'],['health','i-heart','مية ونوم ومزاج وعادات'],['home','i-home','الفواتير والطلبات والأكل والفلوس']],row=(p,i,n,d,off,k)=>`<button data-p="${p}" ${off?`data-m="${k}" class="off"`:''} ${p===V?'aria-current="page"':''}><svg aria-hidden="true"><use href="#${i}"/></svg><span><b>${n}</b><small>${off?'مقفول من تفضيلاتك، دوس تشغّله وتفتحه':d}</small></span></button>`;
-  $('#allL').innerHTML=X.map(([p,i,d])=>row(p,i,PNAME[p],d)).join('')+MODL.flatMap(m=>m.p.map(p=>row(p,m.i,PNAME[p],{library:'كتبك على الرف، وكل واحد واقف لحد فين',courses:'كورساتك شرايط، والشهادة في الآخر',meds:'علبة الأسبوع، وفاضل عندك كام حباية'}[p]||m.d,modOff(m.k),m.k))).join('')}
+  $('#allL').innerHTML=X.map(([p,i,d])=>row(p,i,PNAME[p],d)).join('')+MODL.filter(m=>siteLock(m.k)?.mode!=='hidden').flatMap(m=>m.p.map(p=>row(p,m.i,PNAME[p],siteLock(m.k)?'مقفول دلوقتي':{library:'كتبك على الرف، وكل واحد واقف لحد فين',courses:'كورساتك شرايط، والشهادة في الآخر',meds:'علبة الأسبوع، وفاضل عندك كام حباية'}[p]||m.d,modOff(m.k),m.k))).join('')}
 $('#allB').onclick=()=>{allPages();$('#all').showModal()};$('#allX').onclick=()=>$('#all').close();
 $('#allL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){S.prefs.off=S.prefs.off.filter(k=>k!==b.dataset.m);save()}$('#all').close();location.hash===`#${b.dataset.p}`?go():location.hash=b.dataset.p};
 /* ═════════ أول مرة: ٤ أسئلة ═════════ */
@@ -5021,15 +5046,15 @@ const WHO=[['study','بدرس','i-book',['study','metro','tea','tasks','habits',
 /* المقترح لكل واحد. اللي مش هنا بيبدأ مقفول، والمستخدم بيغيّر براحته */
 const WMOD={study:['move','tea','study','notes','board','habits','sleep','water','week','year','money','rama','goal','occ'],emp:['move','body','work','tea','notes','board','water','sleep','money','month','gam','bill','occ','week','year','goal','rama'],house:['body','care','habits','mood','shop','cook','bill','month','money','gam','pot','people','occ','notes','board','water','week','rama'],free:['move','work','tea','month','money','bill','notes','board','goal','people','sleep','week','year','occ','rama'],mix:MODL.map(m=>m.k)};
 let W=null;const WN=4;
-function look(p=S.prefs){const r=document.documentElement;r.classList.toggle('bigt',!!p.big);r.classList.toggle('still',!!p.still);window.__still=!!p.still;const ac=S.prefs.ac;/^(hib|nil|mint|vio)$/.test(ac)?r.dataset.ac=ac:delete r.dataset.ac}
-function wzOpen(step=0){const p=S.prefs;W={step,first:!p.done,who:p.who,off:new Set(p.off),size:p.size,big:!!p.big,still:!!p.still,zina:p.rz!==false,theme:S.theme,name:S.name,gov:S.gov,budget:S.budget,sleep:S.sleepGoal,water:S.waterGoal,pray:S.pray,t0:S.theme};wz();$('#wz').showModal()}
+function look(p=S.prefs){const r=document.documentElement;r.classList.toggle('bigt',!!p.big);r.classList.toggle('still',!!p.still);window.__still=!!p.still;const ac=S.prefs.ac||SITE.look?.accent;/^(hib|nil|mint|vio)$/.test(ac)?r.dataset.ac=ac:delete r.dataset.ac}
+function wzOpen(step=0){const p=S.prefs;W={step,first:!p.done,who:p.who,off:new Set(p.off),size:p.size,big:!!p.big,still:!!p.still,theme:S.theme,name:S.name,gov:S.gov,budget:S.budget,sleep:S.sleepGoal,water:S.waterGoal,pray:S.pray,t0:S.theme};wz();$('#wz').showModal()}
 const pickB=(k,v,h,on,c='')=>`<button type="button" class="wb ${c}" data-k="${k}" data-v="${v}" aria-pressed="${!!on}">${h}</button>`;
 function wz(){const s=W.step,on=MODL.filter(m=>!W.off.has(m.k)).length;$('#wzP').innerHTML=[...Array(WN)].map((_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('');$('#wzP').setAttribute('aria-label',`خطوة ${ar(s+1)} من ${ar(WN)}`);
   const H=[['أهلاً بيك في يومي','كام سؤال صغيرين، والموقع يترتب على مقاسك. كله بيتغير بعدين من حسابك.'],['يهمك إيه؟','دي كل الأقسام اللي عندنا. افتح اللي هتستخدمه واقفل الباقي، ومفيش بيانات بتتمسح.'],['تحب الشكل إزاي؟','التغيير بيبان وراك على طول.'],['أساسياتك','عشان الأرقام والمواقيت تطلع مظبوطة ليك.']][s];
   $('#wzT').textContent=H[0];$('#wzN').textContent=H[1];
   $('#wzB').innerHTML=s===0?`<label class="sf w">ينادوك إيه؟<input id="wName" value="${esc(W.name)}" maxlength="24" autocomplete="off"></label><h3>أقرب حاجة ليك</h3><div class="wwho">${WHO.map(([k,n,i])=>pickB('who',k,`<svg aria-hidden="true"><use href="#${i}"/></svg>${n}`,W.who===k)).join('')}</div>`
   :s===1?`<div class="wtop"><b>مفتوح ${ar(on)} من ${ar(MODL.length)}</b><button type="button" class="btn quiet" data-all="1">افتح الكل</button></div>`+MODS.map(([g,l])=>`<h3>${g}</h3><div class="wmods">${l.map(([k,n,i,d,,,lock])=>`<button type="button" class="wm" data-mod="${k}" aria-pressed="${!W.off.has(k)}" ${lock?'disabled':''}><svg aria-hidden="true"><use href="#${i}"/></svg><span><b>${n}</b><small>${lock?'أساسي، مفتوح دايمًا':d}</small></span><em aria-hidden="true">${CHECK}</em></button>`).join('')}</div>`).join('')
-  :s===2?`<h3>الرئيسية</h3><div class="w2">${pickB('size','simple','<b>بسيطة</b><small>أهم ٧ كروت ليك، والباقي في أقسامه</small>',W.size==='simple','tall')}${pickB('size','full','<b>كاملة</b><small>كل الأقسام اللي اخترتها قدامك</small>',W.size==='full','tall')}</div><h3>الألوان</h3><div class="w2">${pickB('theme','light','نهار',W.theme==='light')}${pickB('theme','night','ليل',W.theme==='night')}</div><h3>حجم الكلام</h3><div class="w2">${pickB('big','',' عادي',!W.big)}${pickB('big','1','<span style="font-size:1.2em">كبير</span>',W.big)}</div><label class="sf ck">زينة رمضان<input type="checkbox" class="sw" data-c="zina" ${W.zina?'checked':''}></label><label class="sf ck">الحركة والأنيميشن<input type="checkbox" class="sw" data-c="still" ${W.still?'':'checked'}></label>`
+  :s===2?`<h3>الرئيسية</h3><div class="w2">${pickB('size','simple','<b>بسيطة</b><small>أهم ٧ كروت ليك، والباقي في أقسامه</small>',W.size==='simple','tall')}${pickB('size','full','<b>كاملة</b><small>كل الأقسام اللي اخترتها قدامك</small>',W.size==='full','tall')}</div><h3>الألوان</h3><div class="w2">${pickB('theme','light','نهار',W.theme==='light')}${pickB('theme','night','ليل',W.theme==='night')}</div><h3>حجم الكلام</h3><div class="w2">${pickB('big','',' عادي',!W.big)}${pickB('big','1','<span style="font-size:1.2em">كبير</span>',W.big)}</div><label class="sf ck">الحركة والأنيميشن<input type="checkbox" class="sw" data-c="still" ${W.still?'':'checked'}></label>`
   :`<div class="shb"><label class="sf w">محافظتك (لمواقيت الصلاة والإمساكية)<select class="fin" id="wGov">${govO(W.gov)}</select></label><label class="sf">مصروف اليوم بالجنيه<input id="wBud" inputmode="numeric" value="${ar(W.budget)}"></label><label class="sf">هدف النوم بالساعات<input id="wSl" inputmode="numeric" value="${ar(W.sleep)}"></label><label class="sf">هدف المية بالكوباية<input id="wWa" inputmode="numeric" value="${ar(W.water)}"></label><label class="sf ck w">مواقيت الصلاة على ورقة النتيجة<input type="checkbox" class="sw" data-c="pray" ${W.pray?'checked':''}></label></div>${W.first&&isDemo(S)?`<h3>تبدأ بإيه؟</h3><div class="w2">${pickB('st','new','<b>صفحتي أنا</b><small>فاضية وجاهزة لكلامك</small>',W.st==='new','tall')}${pickB('st','demo','<b>صفحة فيها أمثلة</b><small>تتفرج الأول، وتمسحها وقت ما تحب</small>',W.st!=='new','tall')}</div>`:''}`;
   $('#wzBack').hidden=!s;$('#wzGo').textContent=s===WN-1?'خلاص، افتح يومي':'اللي بعده';$('#wzSkip').textContent=W.first?'بعدين':'الغي';$('#wzE').textContent=''}
 /* قراية الخانات قبل ما نسيب الخطوة */
@@ -5038,11 +5063,11 @@ $('#wzB').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{k,v,
   if(all)W.off.clear();else if(mod)W.off.has(mod)?W.off.delete(mod):W.off.add(mod);
   else if(k==='who'){W.who=v;W.off=new Set(MODL.filter(m=>!m.lock&&!WMOD[v].includes(m.k)).map(m=>m.k))}else if(k==='big')W.big=!!v;else W[k]=v;
   if(k==='theme')document.documentElement.dataset.theme=v;if(k==='big')look(W);wz();$('#wzB').scrollTop=top;$(mod?`#wzB [data-mod="${mod}"]`:all?'#wzB [data-all]':`#wzB [data-k="${k}"][data-v="${v}"]`)?.focus({preventScroll:true})};
-$('#wzB').onchange=e=>{const c=e.target.dataset.c;if(!c)return;W[c]=c==='still'?!e.target.checked:e.target.checked;if(c==='zina')document.body.classList.toggle('nozina',!zinaOn(W.zina));if(c==='still')look(W)};
+$('#wzB').onchange=e=>{const c=e.target.dataset.c;if(!c)return;W[c]=c==='still'?!e.target.checked:e.target.checked;if(c==='still')look(W)};
 $('#wzBack').onclick=()=>{wzRead();W.step--;wz();$('#wzB').scrollTop=0};
 $('#wzF').onsubmit=e=>{e.preventDefault();const er=wzRead();if(er)return $('#wzE').textContent=er;if(W.step<WN-1){W.step++;wz();$('#wzB').scrollTop=0;$('#wzT').focus();return}
   const s=snap(),p=S.prefs,off=[...W.off],chg=W.who!==p.who||W.size!==p.size||off.slice().sort().join()!==p.off.slice().sort().join();
-  Object.assign(S,{name:W.name,theme:W.theme,gov:W.gov,budget:W.budget,sleepGoal:W.sleep,waterGoal:W.water,pray:W.pray});Object.assign(p,{done:1,rz:W.zina,auto:W.theme===W.t0&&!!p.auto,who:W.who,off,size:W.size,big:W.big,still:W.still});
+  Object.assign(S,{name:W.name,theme:W.theme,gov:W.gov,budget:W.budget,sleepGoal:W.sleep,waterGoal:W.water,pray:W.pray});Object.assign(p,{done:1,auto:W.theme===W.t0&&!!p.auto,who:W.who,off,size:W.size,big:W.big,still:W.still});
   /* الترتيب بيتعمل من جديد بس لو اختياراته هي اللي اتغيرت، عشان ترتيبه اليدوي مايضيعش */
   if(chg){const f=(WHO.find(w=>w[0]===W.who)||WHO[4])[3],o=[...f,...DEF.filter(k=>!f.includes(k))],on=o.filter(cardOn);S.layout={order:o,hide:W.size==='simple'?on.slice(7):[]}}
   if(W.first&&W.st==='new'&&isDemo(S))freshS();W.saved=1;$('#wz').close();put(s,'يومي اترتب على مقاسك');go()};
@@ -5050,12 +5075,12 @@ $('#wzSkip').onclick=()=>$('#wz').close();
 $('#wz').onclose=()=>{if(!W.saved){paint();if(!S.prefs.done){S.prefs.done=1;save();toast('تلاقي الأسئلة دي في «تفضيلاتي» من حسابك')}}};
 document.querySelectorAll('[data-prefs]').forEach(b=>b.onclick=()=>{$('#lay').close();wzOpen(+b.dataset.prefs)});
 /* صاحب الأكونت: نستنى بياناته تنزل الأول (features/account) */
-if(!S.prefs.done&&!ACC)setTimeout(()=>wzOpen(),600);
+if(!S.prefs.done&&!ACC)setTimeout(()=>SITE_PREVIEW||wzOpen(),600); /* معاينة غرفة التحكم من غير أسئلة */
 /* ═════════ الشتا: تلج على الكروت، أو لمبات فرح فوق. كل واحد لوحده ═════════
    التلج طبقة لوحدها فوق الصفحة: بتقيس مكان كل كارت وترسم حافته، والكروت نفسها ما بتتلمسش */
-const SHTA={off:['مقفول','الشمس طلعت، والتلج ساح'],snow:['تلج','تلج في القاهرة؟ البس تقيل'],lit:['أنوار بس','نوّرت الشارع']}, wnS=()=>SHTA[S.prefs.snow]?S.prefs.snow:'off';
+const SHTA={off:['مقفول','الشمس طلعت، والتلج ساح'],snow:['تلج','تلج في القاهرة؟ البس تقيل'],lit:['أنوار بس','نوّرت الشارع']}, wnS=()=>SHTA[S.prefs.snow]?S.prefs.snow:SHTA[SITE.look?.winter]?SITE.look.winter:'off';
 document.body.insertAdjacentHTML('beforeend','<div id="tlg" aria-hidden="true"></div><canvas id="tlf" aria-hidden="true"></canvas>');
-document.querySelector('.zina').insertAdjacentHTML('afterend',`<svg class="lmb" aria-hidden="true"><defs><pattern id="lmp" width="300" height="50" patternUnits="userSpaceOnUse" x="150"><path d="M0 3Q75 34 150 3T300 3" fill="none" stroke="#1E3A34" stroke-width="1.600"/><path d="M0 3Q75 34 150 3Q225 34 300 3" fill="none" stroke="#1E3A34" stroke-width="1.600"/>${[[20,10.200],[48,16.400],[75,18.500],[102,16.400],[130,10.200],[170,10.200],[198,16.400],[225,18.500],[252,16.400],[280,10.200]].map(([x,y],i)=>`<g class="lm${i%3}" style="--c:${['#FFD873','#FF7A6B','#5FE0C0','#7CC4FF','#FFB04A'][i%5]}"><circle cx="${x}" cy="${y+7}" r="11" fill="var(--c)" opacity=".22"/><path d="M${x-2} ${y}h4v3h-4z" fill="#1E3A34"/><path d="M${x} ${y+2.500}q4.500 4 3 8q-1 3-3 4.500q-2-1.500-3-4.500q-1.500-4 3-8z" fill="var(--c)"/></g>`).join('')}</pattern></defs><rect width="100%" height="50" fill="url(#lmp)"/></svg>`);
+document.querySelector('header.hd').insertAdjacentHTML('beforebegin',`<svg class="lmb" aria-hidden="true"><defs><pattern id="lmp" width="300" height="50" patternUnits="userSpaceOnUse" x="150"><path d="M0 3Q75 34 150 3T300 3" fill="none" stroke="#1E3A34" stroke-width="1.600"/><path d="M0 3Q75 34 150 3Q225 34 300 3" fill="none" stroke="#1E3A34" stroke-width="1.600"/>${[[20,10.200],[48,16.400],[75,18.500],[102,16.400],[130,10.200],[170,10.200],[198,16.400],[225,18.500],[252,16.400],[280,10.200]].map(([x,y],i)=>`<g class="lm${i%3}" style="--c:${['#FFD873','#FF7A6B','#5FE0C0','#7CC4FF','#FFB04A'][i%5]}"><circle cx="${x}" cy="${y+7}" r="11" fill="var(--c)" opacity=".22"/><path d="M${x-2} ${y}h4v3h-4z" fill="#1E3A34"/><path d="M${x} ${y+2.500}q4.500 4 3 8q-1 3-3 4.500q-2-1.500-3-4.500q-1.500-4 3-8z" fill="var(--c)"/></g>`).join('')}</pattern></defs><rect width="100%" height="50" fill="url(#lmp)"/></svg>`);
 /* حافة تلج واحدة: فوقها تِلال وتحتها نقط سايحة، وماشية مع دوران الكارت */
 function tlCap(w,r,n){let q=n*7919+Math.round(w);const rnd=()=>(q=(q*16807+11)%2147483647)/2147483647,ph=rnd()*9,b=Math.min(1,.62+w/1400),edge=x=>{const d=Math.min(x,w-x);return d<r?r-Math.sqrt(Math.max(0,r*r-(r-d)**2)):0},fade=x=>Math.min(1,Math.min(x,w-x)/(r+16))**.6,x0=r*.3,N=Math.max(10,Math.round(w/14)),T=[],B=[];
   for(let i=0;i<=N;i++){const x=x0+(w-2*x0)*i/N,f=i&&i<N?fade(x):0;T.push([x,16+edge(x)-f*b*(7+3.500*Math.sin(x/47+ph)+2.500*Math.sin(x/19+ph*2))]);B.push([x,16+edge(x)+f*b*(3.500+2.200*Math.sin(x/31+ph)+(rnd()<.2?4+rnd()*5:rnd()*1.800))])}
@@ -5171,11 +5196,11 @@ pfUp('#krP',480,id=>{S.prefs.ph=id;return'منوّر يا '+(S.name||'باشا')
 $('#pfVb').onclick=()=>sheet({i:'i-pcam',h:'غيّر الغلاف',btn:'علّقه',f:[{k:'c',l:'اختار',t:'seg',v:S.prefs.cv||'nile',o:[...Object.entries(PCV).map(([k,n])=>[k,`<span class="pfth">${pcArt(k)}</span>${n}`]),['my','<span class="pfth my"><svg aria-hidden="true"><use href="#i-pcam"/></svg></span>صورة من عندك']]}],ok(v){if(v.c==='my')return void $('#pfCf').click();const s=snap();S.prefs.cv=v.c;put(s,'الغلاف الجديد اتعلّق')}});
 /* ═════════ الإعدادات ═════════ [القيمة دلوقتي, لما تتغير] */
 const thMq=matchMedia('(prefers-color-scheme:dark)'), PFQ={
-  theme:[()=>S.prefs.auto?'auto':S.theme==='night'?'night':'day',v=>{S.prefs.auto=v==='auto';if(v!=='auto')S.theme=v}],
+  theme:[()=>S.prefs.auto?'auto':S.theme==='night'?'night':'day',v=>{S.prefs.themed=true;S.prefs.auto=v==='auto';if(v!=='auto')S.theme=v}],
   ac:[()=>S.prefs.ac||'',v=>S.prefs.ac=v],
   big:[()=>S.prefs.big?'1':'',v=>S.prefs.big=!!v],
   snow:[()=>wnS(),v=>{S.prefs.snow=v;setTimeout(()=>toast(SHTA[v][1]))}],
-  zina:[()=>S.prefs.rz!==false,v=>S.prefs.rz=v],still:[()=>!S.prefs.still,v=>S.prefs.still=!v],
+  still:[()=>!S.prefs.still,v=>S.prefs.still=!v],
   hm:[()=>!!S.prefs.hm,v=>S.prefs.hm=v],np:[()=>!!S.prefs.np,v=>S.prefs.np=v],pv:[()=>!!S.prefs.pv,v=>S.prefs.pv=v],be:[()=>!!S.prefs.be,v=>S.prefs.be=v],pray:[()=>!!S.pray,v=>S.pray=v]};
 thMq.addEventListener('change',()=>{if(S.prefs.auto){paint();save()}});
 $('#pfG').addEventListener('click',e=>{const r=e.target.closest('.pfr'),b=e.target.closest('[data-q] button');
@@ -5292,7 +5317,7 @@ async function mdRun(){const used=[...ksUsed()].filter(i=>/^[\w-]{1,64}$/.test(i
 /* ═════════ الأكونت: إنشاء ودخول وإعدادات ═════════
    بيظهر بس لو الموقع وراه بوابة (/api). من غيرها يومي زي ما هو بالظبط، ومفيش زرار ولا طلب بيتكرر */
 const AC_ERR={bad_login:'الإيميل أو الباسورد مش مظبوط',unconfirmed:'لسه ماأكدتش الإيميل، اكتب الكود اللي وصلك',short:`الباسورد لازم ${ar(15)} حرف على الأقل، جملة سهلة تفتكرها كويسة`,long:'الباسورد أطول من اللازم',common:'الباسورد ده سهل يتخمّن، جرّب جملة من دماغك',
-  same:'ده نفس الباسورد القديم',code:'الكود غلط أو خلص وقته',email:'الإيميل مش مكتوب صح',name:'اكتب اسمك',slow:'محاولات كتير، استنى شوية',closed:'التسجيل مقفول دلوقتي',captcha:'أكّد إنك مش روبوت',auth:'ادخل تاني',origin:'افتح يومي من عنوانه الأصلي',server:'مفيش اتصال دلوقتي، جرّب كمان شوية'};
+  same:'ده نفس الباسورد القديم',code:'الكود غلط أو خلص وقته',email:'الإيميل مش مكتوب صح',name:'اكتب اسمك',slow:'محاولات كتير، استنى شوية',closed:'التسجيل مقفول دلوقتي',blocked:'الحساب ده موقوف. كلّم صاحب يومي',captcha:'أكّد إنك مش روبوت',auth:'ادخل تاني',origin:'افتح يومي من عنوانه الأصلي',server:'مفيش اتصال دلوقتي، جرّب كمان شوية'};
 const AC_ST={off:'',run:'بيتزامن',ok:'كله متزامن',part:'في حاجة ماترفعتش',wait:'مفيش نت، هيتزامن لما يرجع',auth:'ادخل تاني عشان يتزامن',revoked:'الجهاز ده اتشال من الأكونت',demo:'اللي قدامك أمثلة، ومابتترفعش',terms:'محتاج موافقتك',deleting:'الحساب مستني يتمسح',old_app:'حدّث الصفحة',space:'المساحة على الجهاز مليانة',full:'المساحة على السيرفر خلصت',busy:'بيتزامن',devices:'وصلت لأقصى عدد أجهزة'};
 const MD_ST={media_closed:'الكلام متزامن، والصور لسه على الجهاز بس',full:'مساحة الصور على السيرفر خلصت',server:'الكلام متزامن، وفي صور لسه ماوصلتش'};
 let acOn=!!ACC, acMe=null;
@@ -5356,7 +5381,7 @@ function acDraw(){if(!acOn)return;acBuild();const row=(t,b,small='')=>`<div clas
   const st=cloud.st,on=ACC&&acMe;$('#pfAs').textContent=on?AC_ST[st]||acMe.email:'من غير حساب';
   $('#pf-acc').innerHTML='<h3>حسابي</h3>'+(!ACC?row('حساب على يومي',[['up','اعمل حساب'],['in','دخول']],'بياناتك على كل أجهزتك'):
     row(esc(acMe?.name||''),st==='auth'?[['in','ادخل']]:[['out','خروج']],esc(acMe?.email||''))+row('المزامنة',st==='deleting'?[['keep','رجّع الحساب']]:[['sync','زامن دلوقتي']],(st==='ok'&&MD_ST[cloud.media])||AC_ST[st]||'')+
-    row('أجهزتي',[['dev','اعرضها'],['all','خروج من الكل']])+row('الباسورد',[['pass','غيّره']])+row('امسح الحساب',[['del','امسح']]))}
+    row('أجهزتي',[['dev','اعرضها'],['all','خروج من الكل']])+row('الباسورد',[['pass','غيّره']])+row('امسح الحساب',[['del','امسح']]))+(siteAdmin&&ACC?'<div class="pfl"><span>غرفة التحكم<small>صفحة الإدارة</small></span><span class="pfbs"><a class="btn quiet" href="admin.html">افتحها</a></span></div>':'')}
 DRAW.push(()=>{if(V==='me')acDraw()});
 $('#sh').addEventListener('close',()=>$('#shB').querySelectorAll('[autocomplete$="password"]').forEach(i=>i.value=''));
 
@@ -5364,6 +5389,66 @@ $('#sh').addEventListener('close',()=>$('#shB').querySelectorAll('[autocomplete$
 function accBoot(){cloud.on=acStatus;if(ACC){$('footer p').textContent='كل حاجة بتضيفها بتتحفظ لوحدها على الجهاز ده، وبتتزامن مع حسابك.';cloudOn();return}
   if(!/^https?:/.test(location.protocol))return;
   fetch('/api/me',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}).then(r=>r.json()).then(r=>{if(r.ok||r.code==='auth'){acOn=true;if(V==='me')pfDraw(),acDraw()}}).catch(()=>{})}
+/* ═════════ إعدادات صاحب الموقع ═════════
+   من غير بوابة (/api) مفيش أي حاجة من دي. معاها: الإعلان، وقفل الأقسام، والبلاغات، والتصويت، وعدّ الزيارة.
+   القفل هنا شكل بس: بيانات القسم على جهاز صاحبها وبتفضل زي ما هي */
+const SITE_PREVIEW=/[?&]preview\b/.test(location.search)&&window.parent!==window;
+let siteExtra={poll:null,replies:[]}, siteLive=false, siteAdmin='';
+
+document.querySelector('header.hd').insertAdjacentHTML('beforebegin','<div id="siteBar" hidden></div>');
+document.querySelector('main').insertAdjacentHTML('afterbegin',`<section id="siteLock" hidden><svg aria-hidden="true"><use href="#i-plock"/></svg><h2></h2><p></p><a class="btn solid" href="#today">ارجع للنهاردة</a></section>`);
+
+const siteUntil=l=>l.mode==='soon'&&l.until?`بيفتح ${fmt(dk(l.until),{weekday:'long',day:'numeric',month:'long'})}`:'';
+const siteSay2=l=>l.msg||siteUntil(l)||(l.mode==='soon'?'قريب':l.mode==='season'?'بيفتح في موسمه':'مقفول دلوقتي');
+
+function siteCards(){
+  for(const m of MODL){const l=siteLock(m.k);for(const c of m.c){const e=CEL[c];if(!e)continue;const on=!!l&&l.mode!=='hidden';
+    if(on)e.dataset.slk=siteSay2(l)+(l.msg&&siteUntil(l)?` · ${siteUntil(l)}`:'');else delete e.dataset.slk;
+    if(e.inert!==on)e.inert=on}}
+  const m=modOfPage(V),l=m&&siteLock(m.k),P=$('#siteLock');P.hidden=!l;document.body.classList.toggle('slkp',!!l);
+  if(l){P.querySelector('h2').textContent=m.n;P.querySelector('p').textContent=l.mode==='hidden'?'القسم ده مش متاح دلوقتي':siteSay2(l)+(l.msg&&siteUntil(l)?`، ${siteUntil(l)}`:'')}}
+DRAW.push(siteCards);
+
+function siteBar(){const B=$('#siteBar'),R=[],b=SITE.banner,t=key(noon()),seen=siteBox.seen();
+  const row=(id,tone,text,btn)=>`<div class="sbr" data-tone="${tone}"><p>${esc(text)}</p>${btn?`<button class="btn quiet" data-sb="${id}">${btn}</button>`:''}<button class="sbx" data-sx="${esc(id+'|'+text)}" aria-label="اقفل">✕</button></div>`;
+  const show=(id,text)=>!seen.includes(id+'|'+text);
+  if(b?.on&&b.text&&(!b.from||t>=b.from)&&(!b.to||t<=b.to)&&show('ban',b.text))R.push(row('ban',['info','warn','party'].includes(b.tone)?b.tone:'info',b.text));
+  const p=siteExtra.poll;if(p&&!p.voted&&show('poll',p.question))R.push(row('poll','info',p.question,'جاوب'));
+  const r=siteExtra.replies?.[0];if(r&&show('rep',r.reply))R.push(row('rep','party',r.reply,'بلاغك'));
+  B.innerHTML=R.join('');B.hidden=!R.length}
+$('#siteBar').onclick=e=>{const x=e.target.closest('[data-sx]');if(x){siteBox.see(x.dataset.sx);return siteBar()}
+  const k=e.target.closest('[data-sb]')?.dataset.sb;
+  if(k==='rep'){const r=siteExtra.replies[0];sheet({i:'i-bug',h:'رد على بلاغك',note:`كتبت: ${r.body}\n\nالرد: ${r.reply}`,btn:'تمام',f:[],ok(){siteBox.see('rep|'+r.reply);siteBar()}})}
+  if(k==='poll'){const p=siteExtra.poll;sheet({i:'i-chart',h:p.question,btn:'ابعت صوتي',f:[{k:'c',l:'اختار',t:'seg',v:'',o:p.options.map((o,i)=>[i,esc(o)])}],
+    async ok(){const c=$('#shB input:checked');if(!c)return'اختار إجابة';const r=await acApi('vote',{v:siteBox.vid(),poll:p.id,choice:+c.value});if(!r.ok)return acErr(r);p.voted=true;siteBar();toast('صوتك وصل')}})}};
+
+function siteBugs(){document.querySelectorAll('[data-bug]').forEach(b=>b.onclick=()=>sheet({i:'i-bug',h:'بلّغ عن مشكلة',note:'بيوصل لصاحب يومي، ولو رد هتلاقي الرد فوق في الصفحة.',btn:'ابعت',
+  f:[{k:'x',l:'إيه اللي حصل؟',t:'area',p:'دوست على كذا، وكان المفروض يحصل كذا',req:'اكتب المشكلة'}],
+  async ok(v){const r=await acApi('feedback',{v:siteBox.vid(),text:v.x.slice(0,1000)});if(!r.ok)return r.code==='slow'?'بعت كتير النهاردة، كمّل بكرة':acErr(r);toast('وصلت، شكرًا')}}))}
+
+/* إعدادات جديدة: بنعيد رسم الصفحة كلها */
+function siteApply(c){SITE=c&&typeof c==='object'?c:{};siteBar();go();paint();wnPaint()}
+
+/* المعاينة: يفتح القسم اللي صاحب الموقع دايس عليه. scrollTo مش scrollIntoView عشان صفحة غرفة التحكم ماتتحركش */
+let siteAt='';
+function siteShow(k){const m=MODL.find(x=>x.k===k);if(!m)return;const c=CEL[m.c[0]],p=m.p[0]||c?.dataset.in.split(' ')[0];if(!p)return;
+  if(siteAt!==k){siteAt=k;if(V!==p)location.hash=p}
+  setTimeout(()=>scrollTo(0,!m.p[0]&&c?c.getBoundingClientRect().top+scrollY-140:0),120)}
+
+/* الموقع المفتوح بيسأل عن الجديد كل دقيقة، وأول ما ترجعله. مش وهو بيكتب أو فاتح نافذة */
+function siteWatch(v){const pull=()=>{if(document.hidden||document.querySelector('dialog[open]')||document.activeElement?.matches('input,textarea,select'))return;
+    fetch('/api/site',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({v,count:false})}).then(r=>r.ok?r.json():null).then(r=>{
+      if(!r?.ok)return;siteExtra={poll:r.poll,replies:r.replies};const was=JSON.stringify(SITE);siteBox.set(r.config);if(JSON.stringify(r.config)!==was)siteApply(r.config);else siteBar()}).catch(()=>{})};
+  setInterval(pull,60000);document.addEventListener('visibilitychange',pull)}
+
+function siteBoot(){
+  if(SITE_PREVIEW){addEventListener('message',e=>{if(e.origin===location.origin&&e.data?.yawmyPreview){siteApply(e.data.yawmyPreview);if(e.data.go)siteShow(e.data.go)}});siteBar();parent.postMessage({yawmyReady:1},location.origin);return}
+  if(!/^https?:/.test(location.protocol))return;
+  siteBar();const v=siteBox.vid();
+  fetch('/api/site',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({v,count:!siteBox.own(),m:/Mobi|Android/i.test(navigator.userAgent)})}).then(r=>r.ok?r.json():null).then(async r=>{
+    if(!r?.ok)return;siteLive=true;siteBox.keep(v);const was=JSON.stringify(SITE);siteExtra={poll:r.poll,replies:r.replies};siteBox.set(r.config);
+    if(JSON.stringify(r.config)!==was)siteApply(r.config);else siteBar();siteBugs();siteWatch(v);
+    if(!ACC)return;const a=await acApi('adm_me',{p_visitor:v});if(a.ok){siteAdmin=a.role;siteBox.mine();if(V==='me')acDraw()}}).catch(()=>{})}
 /* ═════════ حاجتي المفضلة: S.prefs.fav = [{k نوع, t اسم}] ═════════ */
 const FVT={
   team:['فريقي','#3FA66B','منتخب مصر','<circle cx="12" cy="12" r="9"/><path d="M12 7.500l4.300 3.100-1.600 5H9.300l-1.600-5ZM12 3v4.500M20.500 9.500l-4.200 1.100M17.500 19l-2.800-3.400M6.500 19l2.800-3.400M3.500 9.500l4.200 1.100"/>'],
@@ -5747,7 +5832,7 @@ async function bkLock(J){if(!crypto.subtle){toast('الباسورد محتاج �
   return JSON.stringify({yawmy:'enc',s:lk64(s),i:lk64(i),d:(await ksB64(new Blob([d]))).split(',')[1]})}
 async function bkOpen(o){for(let er='';;er='الباسورد غلط، جرّب تاني'){const p=await bkAsk({h:'النسخة دي بباسورد',note:er,btn:'افتحها',f:[{k:'p',l:'الباسورد',t:'password',req:'اكتب الباسورد'}]});if(!p)return null;try{return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:lk8(o.i)},await bkK(p,lk8(o.s),'decrypt'),lk8(o.d))))}catch{}}}
 if(!location.hash&&S.prefs.start&&S.prefs.start!=='today'&&ALLP().includes(S.prefs.start)&&pageOn(S.prefs.start))history.replaceState(null,'','#'+S.prefs.start);
-go();tmLoad();setInterval(()=>{train();sums();bell()},30000);
+go();tmLoad();siteBoot();setInterval(()=>{train();sums();bell()},30000);
 /* تطبيق على الجهاز: بيفتح من غير نت، وزرار التنزيل بيظهر لو المتصفح سامح */
 if('serviceWorker'in navigator&&/^http/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 {let pw=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();pw=e;$('#pwa').hidden=false});addEventListener('appinstalled',()=>{$('#pwa').hidden=true;toast('يومي بقى على جهازك')});$('#pwa').onclick=async()=>{if(!pw)return;pw.prompt();await pw.userChoice;pw=null;$('#pwa').hidden=true}}

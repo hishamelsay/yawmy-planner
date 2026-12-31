@@ -5,8 +5,6 @@ function ramaInfo(adj=S?.rama?.adj||0){const t=noon(),id=key(t)+adj,C=ramaInfo.c
   let s=-1;for(let i=-32;i<400;i++)if(mo(add(t,i))==='9'&&mo(add(t,i-1))!=='9'){let n=29;while(mo(add(t,i+n))==='9')n++;if(i+adj+n>0){s=i;var len=n;break}}
   return ramaInfo.c={id,start:add(t,s+adj),len,to:s+adj}}
 const ramaIn=()=>ramaInfo().to<=0, ramaMode=ramaIn;
-/* زينة الشارع بتطلع لوحدها في رمضان بس، والمستخدم يقدر يقفلها */
-function zinaOn(v=S.prefs.rz!==false){return v&&ramaIn()}
 const ramaDayOf=d=>{const R=ramaInfo(),n=Math.round((d-R.start)/864e5);return n>=0&&n<R.len?n+1:0};
 const gen=n=>nDay(n);
 const FAN=(c1,c2)=>`<path d="M50 2v14" stroke="#F5B01C" stroke-width="3"/><circle cx="50" cy="18" r="6" fill="none" stroke="#F5B01C" stroke-width="4"/><path d="M30 46Q32 26 50 24q18 2 20 22z" fill="#F5B01C"/><path d="M24 46h52l10 30-16 42H30L14 76z" fill="${c1}"/><path d="M40 46h20l6 30-6 42H40l-6-42z" fill="${c2}"/><path d="M50 60q9 12 0 22-9-10 0-22z" fill="#FFF3C9"/><path d="M24 46h52M14 76h72M30 118h40M40 46l-6 30 6 42M60 46l6 30-6 42M24 46L14 76l16 42M76 46l10 30-16 42" fill="none" stroke="#F5B01C" stroke-width="3.500" stroke-linejoin="round"/><path d="M28 118h44l6 14H22z" fill="#F5B01C"/>`;
